@@ -1,7 +1,9 @@
-# Copyright (c) 2026 madalone. Screensaver rule tests: three header-only programs, "Close on wake"
-# (src/ui/screensaverClosePolicy.h), the touch-slider steps (src/ui/screensaverTouchbar.h) and what a tap and the
-# remote's keys do (src/ui/screensaverInputPolicy.h, v1.6.5), plus the real ScreensaverConfig class that asks them
-# (v1.6.5) and the real InputController with the keys the screensaver still has down when it closes (v1.6.5).
+# Copyright (c) 2026 madalone. Screensaver rule tests: four header-only programs, "Close on wake"
+# (src/ui/screensaverClosePolicy.h), the touch-slider steps (src/ui/screensaverTouchbar.h), what a tap and the
+# remote's keys do (src/ui/screensaverInputPolicy.h, v1.6.5) and the one-time correction of stored settings
+# (src/ui/screensaverSettingsMigration.h, v1.6.6), plus the real ScreensaverConfig class that asks them (v1.6.5) and
+# the real InputController with the keys the screensaver still has down when it closes (v1.6.5).
+# Also here, as the fork's own CMake test folder: WiFi Diagnostics' counters on the real Wifi class (v1.6.6).
 # Links Qt5:: like upstream's test targets (docs/adr/0011-qmake-builds-the-app-cmake-builds-the-tests.md).
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -60,6 +62,19 @@ target_link_libraries(testScreensaverInputPolicy
     Qt5::Test
 )
 
+add_executable(testScreensaverSettingsMigration
+    "test_screensaver_settings_migration.cpp"
+)
+
+add_test(NAME testScreensaverSettingsMigration
+         COMMAND testScreensaverSettingsMigration)
+
+target_link_libraries(testScreensaverSettingsMigration
+    PUBLIC
+    Qt5::Core
+    Qt5::Test
+)
+
 # the real ScreensaverConfig with a real core::Api and Battery: upstream testBattery's source list
 # (test/hardware/CMakeLists.txt)
 find_package(Qt5 COMPONENTS Gui Qml WebSockets REQUIRED)
@@ -86,6 +101,37 @@ add_test(NAME testScreensaverConfig
          COMMAND testScreensaverConfig)
 
 target_link_libraries(testScreensaverConfig
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::WebSockets
+    Qt5::Test
+)
+
+# the real uc::hw::Wifi with a real core::Api: upstream testWifi's source list (test/hardware/CMakeLists.txt).
+# Upstream's own test file stays as it is.
+add_executable(testWifiDiagnostics
+    "test_wifi_diagnostics.cpp"
+    "../../src/system/wifi.cpp"
+    "../../src/core/core.cpp"
+    # header only: contains the Q_GADGET enums moc has to process
+    "../../src/core/enums.h"
+    "../../src/ui/notification.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+)
+
+target_include_directories(testWifiDiagnostics PRIVATE
+    ../..
+    ../../3rd-party/QR-Code-generator/cpp/
+)
+
+add_test(NAME testWifiDiagnostics
+         COMMAND testWifiDiagnostics)
+
+target_link_libraries(testWifiDiagnostics
     PUBLIC
     Qt5::Core
     Qt5::Gui

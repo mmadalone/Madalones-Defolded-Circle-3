@@ -9,6 +9,7 @@
 #include <QQuickWindow>
 #include <QSGGeometry>
 #include <QTimer>
+#include <QVariantMap>
 
 #include "glyphatlas.h"
 #include "gravitydirection.h"
@@ -373,9 +374,18 @@ public:
 
     // Unconditional wake-from-screen-off reset. Forces every sim to
     // refill blanked cells and kick all streams into respawn, regardless
-    // of the lazy cleanup flag. Called from QML on wake. Implementation
-    // in matrixrain.cpp — needs file-local TICK_* constants.
+    // of the lazy cleanup flag. Called from QML on wake.
     Q_INVOKABLE void resetAfterScreenOff();
+
+    /// @brief Where the rain is heading and why: a read-only report for tests and diagnostics (madalone v1.6.6).
+    /// Keys: "running", "displayOff", "ticking" (the tick timer runs), "autoRotating" (the rotation timer runs),
+    /// "heldDirection" (a d-pad or touch direction is in force until "restore"), "gravityMode", "direction" (the
+    /// Direction the rain is set to; in gravity mode "" unless the Direction was handed over after gravity mode came
+    /// on, as at an opening with Auto-rotate on), "dx" and "dy" (the vector the rain heads for), "rotationRate"
+    /// (radians per rotation tick), "bendRate" (share of the turn per rain tick), "tapStreams" (tap streams in
+    /// flight in the simulation that takes taps), "layersEnabled", and "layers": one map per Rain layer, far to
+    /// near, with "gravityMode", "direction", "dx", "dy" and "bendRate" (an empty list while Rain layers is off).
+    Q_INVOKABLE QVariantMap motionState() const;
 
     // Pause/resume the tick timer WITHOUT touching m_running or the QML
     // binding. Use these from QML hold-pause logic instead of writing
@@ -492,8 +502,11 @@ public:
     // Item-owned properties
     bool    m_running{false};  // must default false so QML setRunning(true) actually starts timer
     bool    m_displayOff{false};
-    int     m_autoRotateSpeed{50};  // 10-100%, maps to rotation radians/tick
-    int     m_autoRotateBend{50};   // 5-100%, maps to lerp rate
+    // madalone (v1.6.6): 30 and 13, the rates the rotation and, without Rain layers, the bend really ran at with the
+    // old starting values (50 and 50, which were never applied: see the constructor; the layers did use the 50).
+    // ScreensaverConfig's defaults are the same.
+    int     m_autoRotateSpeed{30};  // 10-100%, maps to rotation radians/tick
+    int     m_autoRotateBend{13};   // 5-100%, maps to lerp rate
 
     // updatePaintNode helpers (render thread)
     void uploadAtlasTexture(QSGNode *node);
@@ -582,8 +595,21 @@ public:
     // only at setDisplayOff(false)'s wake path (m_displayOff just cleared).
     void startTimerAtSpeed();
     void startTimerAt(int intervalMs);
-    // the tick interval at the current speed, TICK_MIN_MS..TICK_MAX_MS
+    // the tick interval at the current speed, RAIN_TICK_MIN_MS..RAIN_TICK_MAX_MS (rainTickIntervalMs())
     int speedIntervalMs() const;
+
+    // Rotation speed and Trail bend as the rates they stand for, pushed to the rotation and to the simulation(s).
+    // The setters and the constructor both come here, so the starting values take effect too (madalone v1.6.6).
+    void applyAutoRotateSpeed();
+    void applyAutoRotateBend();
+    // Starts the rotation if it may run now: the item runs, the display is on, the rain is in gravity mode and no
+    // d-pad or touch direction is held (madalone v1.6.6: one rule for the setting, a start, a wake and "restore").
+    void resumeAutoRotation();
+    // Ends a held d-pad or touch direction; "restore" and a stop both come here (madalone v1.6.6). Auto-rotate was
+    // on when the direction was taken: gravity mode stays, and the rotation goes on if it may run. Otherwise gravity
+    // mode, which only the held direction had switched on, goes off, for the primary rain and the layers alike.
+    // Returns true when it switched gravity mode off.
+    bool endSteer();
 
     QTimer m_timer;
     // madalone (v1.6.4): set by setSpeed() when the running timer is due no later than the new interval; the next
@@ -598,7 +624,7 @@ public:
     bool   m_atlasDirty{false};        // atlas QImage ready, needs GPU upload
     bool   m_needsReinit{true};
     bool   m_interactiveOverride{false}; // gravity mode enabled transiently by DPAD input
-    bool   m_autoRotateWasActive{false}; // was auto-rotate running before interactive override
+    bool   m_autoRotateWasActive{false}; // was Auto-rotate on (gravity mode) before the interactive override
     bool   m_slowOverride{false};        // speed slowed down by enter hold
 
     // Enter button state machine + DOUBLE_TAP_MS/HOLD_THRESHOLD_MS constants
@@ -606,8 +632,8 @@ public:
 
     // InputHandler accesses private state (m_sim, m_layerPipeline, m_gravity,
     // m_atlas, m_running, m_interactiveOverride, m_autoRotateWasActive,
-    // m_slowOverride, m_needsReinit) and private timer helpers (startTimerAt,
-    // startTimerAtSpeed) through its m_item back-pointer. Tightly-coupled
+    // m_slowOverride, m_needsReinit) and private helpers (startTimerAt,
+    // startTimerAtSpeed, speedIntervalMs, endSteer) through its m_item back-pointer. Tightly-coupled
     // internal helper — same friend pattern as MatrixRainTest below.
     friend class InputHandler;
 

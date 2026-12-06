@@ -14,14 +14,6 @@
 #include "../gravitydirection.h"
 #include "layerpipeline.h"
 
-// Tick-rate bounds — duplicated here from matrixrain.cpp:28-30 because handleSlowInput
-// computes a 3x-slowed interval relative to the same bounds that MatrixRainItem::
-// startTimerAtSpeed uses. If these ever change, both copies must move together.
-// Kept file-scope (not class-static) to mirror the matrixrain.cpp convention.
-static constexpr int TICK_BASE_MS = 50;    // baseline interval at speed 1.0 (20 FPS)
-static constexpr int TICK_MIN_MS  = 25;    // max-speed cap (~40 FPS)
-static constexpr int TICK_MAX_MS  = 300;   // min-speed cap (~3 FPS)
-
 InputHandler::InputHandler(MatrixRainItem* item)
     : QObject(item), m_item(item) {
     m_enterDoubleTapTimer.setSingleShot(true);
@@ -66,12 +58,17 @@ void InputHandler::handleDirectionInput(const QString& action) {
     // setGravityMode() on MatrixRainItem, which would start auto-rotation and
     // fight with DPAD input.
     if (!m_item->m_interactiveOverride) {
-        m_item->m_autoRotateWasActive = m_item->m_gravity.isAutoRotating();
+        // madalone (v1.6.6): Auto-rotate is on exactly when the rain is in gravity mode before a direction is taken
+        // (a held direction is the only other thing that puts it there). Up to v1.6.5 this asked whether the
+        // rotation timer ran, which display-off stops: after a direction taken in the dark, "restore" switched
+        // Auto-rotate off for the rest of the showing.
+        m_item->m_autoRotateWasActive = m_item->m_sim.gravityMode();
     }
-    if (!m_item->m_sim.gravityMode()) {
-        m_item->m_sim.setGravityMode(true);
-        if (m_item->m_layerPipeline.enabled()) m_item->m_layerPipeline.applyGravityMode(true);
-    }
+    m_item->m_sim.setGravityMode(true);  // no-op when the rain is in gravity mode already
+    // madalone (v1.6.6): the layers too, whenever they are on. Up to v1.6.5 only when the line above switched the
+    // primary rain over: with Auto-rotate on, layers that the first sync had not reached yet were not in gravity
+    // mode and ignored the direction below.
+    if (m_item->m_layerPipeline.enabled()) m_item->m_layerPipeline.applyGravityOn();
     m_item->m_interactiveOverride = true;
     m_item->m_gravity.stopAutoRotation();
 
@@ -104,8 +101,7 @@ void InputHandler::handleSlowInput(bool hold) {
     if (hold) {
         // Always 3x slower than current speed — no cap, so slow is visible at any speed setting
         m_item->m_slowOverride = true;
-        int normalInterval = qBound(TICK_MIN_MS, static_cast<int>(TICK_BASE_MS / m_item->m_sim.speed()), TICK_MAX_MS);
-        m_item->startTimerAt(normalInterval * 3);
+        m_item->startTimerAt(m_item->speedIntervalMs() * 3);
     } else {
         m_item->m_slowOverride = false;
         // Resume at normal speed — also handles recovery from setRunning(false) pause
@@ -118,17 +114,11 @@ void InputHandler::handleSlowInput(bool hold) {
 }
 
 void InputHandler::handleRestoreInput() {
-    if (m_item->m_interactiveOverride) {
-        m_item->m_interactiveOverride = false;
-        if (m_item->m_autoRotateWasActive) {
-            m_item->m_gravity.startAutoRotation();
-        } else {
-            m_item->m_sim.setGravityMode(false);
-            if (m_item->m_layerPipeline.enabled()) m_item->m_layerPipeline.applyGravityMode(false);
-            m_item->m_needsReinit = true;
-            m_item->update();
-        }
-        m_item->m_autoRotateWasActive = false;
+    // The held direction ends (MatrixRainItem::endSteer): the rotation goes on if Auto-rotate was on, otherwise the
+    // rain is back on its Direction and its streams start over for it
+    if (m_item->endSteer()) {
+        m_item->m_needsReinit = true;
+        m_item->update();
     }
     m_item->m_slowOverride = false;
     if (m_item->m_running) m_item->startTimerAtSpeed();

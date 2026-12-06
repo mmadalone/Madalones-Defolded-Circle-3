@@ -5,12 +5,11 @@
 // 1. WRITE setters added on Wifi.isConnected (production is READ-only — driven by
 //    core::Api signals). Mock's QML tests need WRITE access.
 //
-// 2. WifiNetwork.signalStrength is NOT CONSTANT in this mock (production declares it
-//    CONSTANT). The mock keeps a single persistent MockWifiNetwork parented to MockWifi,
-//    and mutates its signalStrength + emits signalStrengthChanged. This is simpler than
-//    production's pointer-swap approach (production swaps the WifiNetwork QObject* on
-//    every state change), and equivalent for the chip's binding chain since the prop's
-//    own NOTIFY triggers re-bind. Single-object lifetime keeps mock allocations bounded.
+// 2. The mock keeps a single persistent MockWifiNetwork parented to MockWifi and
+//    changes its signalStrength in place (emitting signalStrengthChanged, which
+//    production's WifiNetwork has too). Production swaps the Wifi.currentNetwork
+//    QObject* on a status change instead. Both re-evaluate a binding on
+//    Wifi.currentNetwork.signalStrength; the single object keeps the mock simple.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -56,6 +55,7 @@ class MockWifi : public QObject {
     Q_PROPERTY(int currentEstimatedThroughput MEMBER m_currentEstimatedThroughput NOTIFY currentLinkInfoChanged)
     Q_PROPERTY(QVariantList rssiHistory MEMBER m_rssiHistory NOTIFY rssiHistoryChanged)
     Q_PROPERTY(int disconnectCount MEMBER m_disconnectCount NOTIFY disconnectCountChanged)
+    Q_PROPERTY(bool disconnectCountReset MEMBER m_disconnectCountReset NOTIFY disconnectCountChanged)
     Q_PROPERTY(qint64 currentSessionDurationSec MEMBER m_currentSessionDurationSec NOTIFY connectionStatsChanged)
     Q_PROPERTY(qint64 secondsSinceLastDisconnect MEMBER m_secondsSinceLastDisconnect NOTIFY connectionStatsChanged)
     Q_PROPERTY(int statusRequests MEMBER m_statusRequests NOTIFY statusRequestsChanged)
@@ -90,6 +90,7 @@ class MockWifi : public QObject {
         m_rssiHistory.clear();
         emit rssiHistoryChanged();
         m_disconnectCount = 0;
+        m_disconnectCountReset = false;
         emit disconnectCountChanged();
         m_currentSessionDurationSec = 0;
         m_secondsSinceLastDisconnect = -1;
@@ -103,8 +104,10 @@ class MockWifi : public QObject {
         m_statusRequests++;
         emit statusRequestsChanged();
     }
+    // as the real one since v1.6.6: the drop counter and the signal history, nothing else
     Q_INVOKABLE void resetDiagnosticCounters() {
         m_disconnectCount = 0;
+        m_disconnectCountReset = true;
         emit disconnectCountChanged();
         m_rssiHistory.clear();
         emit rssiHistoryChanged();
@@ -129,6 +132,7 @@ class MockWifi : public QObject {
     int          m_currentEstimatedThroughput{0};
     QVariantList m_rssiHistory;
     int          m_disconnectCount{0};
+    bool         m_disconnectCountReset{false};
     qint64       m_currentSessionDurationSec{0};
     qint64       m_secondsSinceLastDisconnect{-1};
     int          m_statusRequests{0};

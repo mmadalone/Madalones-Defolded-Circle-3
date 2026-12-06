@@ -28,6 +28,16 @@ Item {
         return null;
     }
 
+    function findByObjectName(item, name) {
+        if (item.objectName === name) return item;
+        var kids = item.children || [];
+        for (var i = 0; i < kids.length; i++) {
+            var found = findByObjectName(kids[i], name);
+            if (found) return found;
+        }
+        return null;
+    }
+
     // a Button by its label
     function findButton(item, label) {
         if (item.trigger !== undefined && item.text === label) return item;
@@ -134,6 +144,28 @@ Item {
             Wifi.disconnectCount = 3;
             openSheet();
             compare(findRow(diag.contentItem, "Drops since start-up").value, "3");
+        }
+
+        // v1.6.6: after "Reset counters" the count no longer covers the time since start-up, and the row says so.
+        // The reset touches the count and the signal history only: the session's clock and the last drop stay
+        // (what the real class does is in test/screensaver/test_wifi_diagnostics.cpp; the mock here follows it).
+        function test_drops_labelSaysSinceWhen() {
+            Wifi.disconnectCount = 3;
+            Wifi.currentSessionDurationSec = 3725;
+            Wifi.secondsSinceLastDisconnect = 42;
+            openSheet();
+            var row = findByObjectName(diag.contentItem, "dropCountRow");
+            verify(row, "the drop count row");
+            compare(row.key, "Drops since start-up");
+            compare(row.value, "3");
+            Wifi.resetDiagnosticCounters();
+            compare(row.key, "Drops since reset");
+            compare(row.value, "0");
+            compare(findRow(diag.contentItem, "Current session").value, "01:02:05", "the session's clock runs on");
+            compare(findRow(diag.contentItem, "Since last drop").value, "42 s", "the last drop is still known");
+            Wifi.disconnectCount = 1;
+            compare(row.key, "Drops since reset", "a later drop is a drop since the reset");
+            compare(row.value, "1");
         }
 
         function test_keypad_startsOnResetAndReachesClose() {

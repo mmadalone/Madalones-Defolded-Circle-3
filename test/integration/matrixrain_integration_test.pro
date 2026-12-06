@@ -12,33 +12,8 @@ TESTDIR_CONTENT = "$${LITERAL_HASH}define QUICK_TEST_SOURCE_DIR \"$$PWD\""
 write_file($$OUT_PWD/testdir.h, TESTDIR_CONTENT)
 INCLUDEPATH += $$OUT_PWD
 
-SOURCES += tst_integration_main.cpp \
-    ../../src/ui/matrixrain.cpp \
-    ../../src/ui/matrixrain/layerpipeline.cpp \
-    ../../src/ui/matrixrain/layerocclusion.cpp \
-    ../../src/ui/matrixrain/atlasbuilder.cpp \
-    ../../src/ui/matrixrain/bindinghelper.cpp \
-    ../../src/ui/matrixrain/singlelayerrenderer.cpp \
-    ../../src/ui/matrixrain/inputhandler.cpp \
-    ../../src/ui/glyphatlas.cpp \
-    ../../src/ui/rainsimulation.cpp \
-    ../../src/ui/gravitydirection.cpp \
-    ../../src/ui/glitchengine.cpp \
-    ../../src/ui/messageengine.cpp \
-    ../../src/logging.cpp
+SOURCES += tst_integration_main.cpp
 
-HEADERS += ../../src/ui/matrixrain.h \
-    ../../src/ui/matrixrain/layerpipeline.h \
-    ../../src/ui/matrixrain/layerocclusion.h \
-    ../../src/ui/matrixrain/atlasbuilder.h \
-    ../../src/ui/matrixrain/bindinghelper.h \
-    ../../src/ui/matrixrain/singlelayerrenderer.h \
-    ../../src/ui/matrixrain/inputhandler.h \
-    ../../src/ui/glyphatlas.h \
-    ../../src/ui/rainsimulation.h \
-    ../../src/ui/gravitydirection.h \
-    ../../src/ui/glitchengine.h \
-    ../../src/ui/messageengine.h \
-    ../../src/logging.h
-
-INCLUDEPATH += ../../src ../..
+# the rain's sources and headers, src/logging.cpp and the include paths (v1.6.6: one list for the four qmake projects
+# that build the real item)
+include(../matrixrain_sources.pri)

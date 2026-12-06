@@ -146,6 +146,10 @@ ColumnLayout {
     Components.SettingRow {
         visible: root.matrix && ScreensaverConfig.dpadEnabled
         title: qsTr("Remember direction")
+        // madalone (v1.6.6): with Auto-rotate on the screensaver opens rotating, and the stored direction waits until
+        // Auto-rotate is off. The switch stays usable: it still decides whether a direction is stored.
+        //: Help under "Remember direction" while the Matrix setting "Auto-rotate" is on
+        help: ScreensaverConfig.gravityMode ? qsTr("Not used while Auto-rotate is on: the screensaver then opens rotating.") : ""
         showDivider: false
 
         Components.Switch {
@@ -211,6 +215,9 @@ ColumnLayout {
     Components.SettingRow {
         visible: root.matrix && ScreensaverConfig.tapDirection && !ScreensaverConfig.dpadEnabled
         title: qsTr("Remember direction")
+        // madalone (v1.6.6): as on the row above
+        //: Help under "Remember direction" while the Matrix setting "Auto-rotate" is on
+        help: ScreensaverConfig.gravityMode ? qsTr("Not used while Auto-rotate is on: the screensaver then opens rotating.") : ""
         showDivider: false
 
         Components.Switch {

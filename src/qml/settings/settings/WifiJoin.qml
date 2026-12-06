@@ -1,4 +1,5 @@
 // Copyright (c) 2022-2023 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
+// Copyright (c) 2026 madalone. The network's strength icon is drawn by the UI (WifiStrengthIcon, v1.6.6).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick 2.15
@@ -12,6 +13,7 @@ import Wifi.SignalStrength 1.0
 import Wifi.Security 1.0
 
 import "qrc:/components" as Components
+import "qrc:/components/overlays" as Overlays
 
 Popup {
     id: wifiJoin
@@ -150,31 +152,12 @@ Popup {
                     font: fonts.primaryFont(30)
                 }
 
-                Components.Icon {
-                    icon: "uc:wifi"
-                    color: colors.divider
-                    size: 60
-                    anchors { right: parent.right; verticalCenter: currentNetworkSSID.verticalCenter }
-                }
-
-                Components.Icon {
+                // madalone (v1.6.6): drawn by WifiStrengthIcon, as in the list this sheet opens from. The strength
+                // glyphs that were laid over a full fan here ("uc:wifi-weak", "uc:wifi-fair") are the full fan in the
+                // icon font a custom UI gets, so every network looked equally strong.
+                Overlays.WifiStrengthIcon {
                     id: currentNetworkStrenght
-                    icon: {
-                        switch (wifiJoin.wifiNetwork.signalStrength) {
-                        case SignalStrength.NONE:
-                            return "";
-                        case SignalStrength.WEAK:
-                            return "uc:wifi-weak";
-                        case SignalStrength.OK:
-                        case SignalStrength.GOOD:
-                            return "uc:wifi-fair";
-                        case SignalStrength.EXCELLENT:
-                            return "uc:wifi";
-                        default:
-                            return "";
-                        }
-                    }
-                    opacity: icon === "" ? 0 : 1
+                    strength: wifiJoin.wifiNetwork.signalStrength
                     size: 60
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 }

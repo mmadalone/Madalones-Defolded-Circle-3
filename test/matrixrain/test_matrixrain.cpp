@@ -38,6 +38,78 @@ class MatrixRainTest : public QObject {
         item.m_sim.initStreams(w, h, item.m_atlas);
     }
 
+    // ── v1.6.6 helpers: the real item with Rain layers on, and where its rain heads ──
+
+    // What updatePolish() and updatePaintNode() build for Rain layers, without a window: the three layer atlases,
+    // the first syncLayerConfig, the layers' streams.
+    static void buildLayers(MatrixRainItem &item) {
+        item.updatePolish();
+        item.m_layerPipeline.initAllLayers(item.width(), item.height());
+    }
+    // The item at 480x850 with Rain layers switched on, as the settings binding leaves it (Rain layers is the last
+    // setting it applies). built=false stops there: the state in which ChargingScreen's restoreDirection() arrives,
+    // before the first frame has built and synced the layers.
+    void setupLayeredItem(MatrixRainItem &item, const QString &dir, bool built = true) {
+        setupItem(item, 480, 850, dir);
+        item.setLayersEnabled(true);
+        if (built) buildLayers(item);
+    }
+    static const RainSimulation &layerSim(const MatrixRainItem &item, int layer) {
+        return item.m_layerPipeline.m_layers[layer].sim;
+    }
+    // "g1 [-1.00,0.00] ''" per layer, far to near: gravity mode, the vector the layer heads for, its Direction
+    static QString layerHeadings(const MatrixRainItem &item) {
+        QStringList parts;
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) {
+            const RainSimulation &ls = layerSim(item, i);
+            parts << QStringLiteral("g%1 [%2,%3] '%4'").arg(ls.m_gravityMode).arg(ls.m_dxF, 0, 'f', 2)
+                         .arg(ls.m_dyF, 0, 'f', 2).arg(ls.m_direction);
+        }
+        return parts.join(QStringLiteral(" | "));
+    }
+    // every layer in (or out of) gravity mode and heading for (dx, dy)
+    static bool layersHeadFor(const MatrixRainItem &item, bool gravity, float dx, float dy) {
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) {
+            const RainSimulation &ls = layerSim(item, i);
+            if (ls.m_gravityMode != gravity || qAbs(ls.m_dxF - dx) > 0.001f || qAbs(ls.m_dyF - dy) > 0.001f)
+                return false;
+        }
+        return true;
+    }
+    // every layer out of gravity mode and on the Direction `dir`
+    static bool layersOnDirection(const MatrixRainItem &item, const QString &dir) {
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) {
+            const RainSimulation &ls = layerSim(item, i);
+            if (ls.m_gravityMode || ls.m_direction != dir) return false;
+        }
+        return true;
+    }
+    // The mean direction of the layers' active streams: what is drawn with Rain layers on. Null when none is active.
+    static QPointF drawnDirection(const MatrixRainItem &item) {
+        double sx = 0, sy = 0;
+        int    n = 0;
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) {
+            for (const auto &s : layerSim(item, i).m_streams) {
+                if (!s.active) continue;
+                sx += s.dxF;
+                sy += s.dyF;
+                ++n;
+            }
+        }
+        return n ? QPointF(sx / n, sy / n) : QPointF();
+    }
+    // The rates the two sliders stand for (the mappings the item applies)
+    static float rotationRateFor(int speedPercent) { return 0.01f + (speedPercent - 10) * 0.001f; }
+    static float bendRateFor(int bendPercent) { return 0.02f + (bendPercent - 5) * 0.00768f; }
+    // The rotation rate in force: the angle one rotation tick adds (GravityDirection starts at angle 0)
+    static float rotationRateInForce(MatrixRainItem &item) {
+        const float before = item.m_gravity.autoAngle();
+        item.m_gravity.tickAutoRotation();
+        return item.m_gravity.autoAngle() - before;
+    }
+    // The streams a tap added: the entries after the first `rainCount`, which the rain's own streams keep
+    static int tapStreamCount(const RainSimulation &sim, int rainCount) { return sim.m_streams.size() - rainCount; }
+
     // One Rain-layers layer (0 far, 1 mid, 2 near) set up the way LayerPipeline does it (build: layer font
     // layerpipeline.cpp:111; syncLayerConfig: speed/density/trail scales, glitch + messages off for far and near),
     // with the primary sim at its defaults (speed 1.0, trail 25). Seeded, then initStreams(480, height).
@@ -598,17 +670,23 @@ class MatrixRainTest : public QObject {
         QTest::addColumn<qreal>("speed");
         QTest::addColumn<int>("expectedMs");
 
-        QTest::newRow("min speed 0.1")  << 0.1 << 150;
+        // v1.6.6: the item's own function (up to v1.6.5 this test computed a copy of the formula, with the
+        // simulation's cap of 150 ms; the timer's cap was 300)
+        QTest::newRow("min speed 0.1")  << 0.1 << 300;
         QTest::newRow("default speed")  << 1.0 << 50;
         QTest::newRow("max speed 2.0")  << 2.0 << 25;
+        QTest::newRow("faster than the fastest tick") << 4.0 << 25;
         QTest::newRow("speed 0.5")      << 0.5 << 100;
-        QTest::newRow("speed 0.33")     << 0.33 << 150;
+        QTest::newRow("speed 0.33")     << 0.33 << 151;
+        QTest::newRow("the slider's lowest, 0.2") << 0.2 << 250;
     }
 
     void timerInterval() {
         QFETCH(qreal, speed);
         QFETCH(int, expectedMs);
-        QCOMPARE(qBound(25, int(50.0 / speed), 150), expectedMs);
+        MatrixRainItem item;
+        item.setSpeed(speed);
+        QCOMPARE(item.speedIntervalMs(), expectedMs);
     }
 
     // ─────────────────────────────────────────
@@ -1779,7 +1857,7 @@ class MatrixRainTest : public QObject {
         QVERIFY(item.m_slowOverride);
         // Timer should be running at a slower interval
         QVERIFY(item.m_timer.isActive());
-        // TICK_BASE_MS / (speed * SLOW_FACTOR) = 50 / (1.0 * 0.25) = 200, clamped to TICK_MAX_MS = 150
+        // 3 times the tick interval at the current speed (50 ms at speed 1.0), without a cap
         QCOMPARE(item.m_timer.interval(), 150);
     }
 
@@ -4828,6 +4906,897 @@ class MatrixRainTest : public QObject {
         const int slowInterval = item.m_timer.interval();
         item.tick();
         QCOMPARE(item.m_timer.interval(), slowInterval);
+    }
+
+    // ─────────────────────────────────────────
+    // v1.6.6: Auto-rotate, held directions and Rain layers. With Rain layers on, the three layers are the rain that
+    // is drawn: they have to head where the primary rain heads. Up to v1.6.5 no test ran the item with Rain layers
+    // on, and three faults lived there (logs/v1.6.5/autorotate/diagnosis.md, C2 and C3).
+    // ─────────────────────────────────────────
+
+    // Auto-rotate on, and a direction taken before the first frame has synced the layers (what the remembered
+    // direction did at every opening): the layers take it. Up to v1.6.5 they ignored it, and then fell in the
+    // Direction setting without turning.
+    void layers_takeADirectionHeldBeforeTheFirstSync() {
+        MatrixRainItem item;
+        item.m_running = true;
+        item.setGravityMode(true);  // MatrixTheme's binding: before the settings are bound
+        setupLayeredItem(item, "down", false);
+        item.interactiveInput("left");
+        const QString atOnce = layerHeadings(item);
+        const bool    tookIt = layersHeadFor(item, true, -1.0f, 0.0f);
+        buildLayers(item);
+        for (int t = 0; t < 60; ++t) item.tick();
+        const QPointF drawn = drawnDirection(item);
+        item.m_timer.stop();
+        item.m_gravity.stopAutoRotation();
+        QVERIFY2(tookIt && layersHeadFor(item, true, -1.0f, 0.0f) && drawn.x() < -0.9 && qAbs(drawn.y()) < 0.1
+                     && item.m_interactiveOverride && !item.m_gravity.isAutoRotating(),
+                 qPrintable(QString("layers at once: %1; after 60 ticks: %2; drawn %3,%4; held %5, rotating %6")
+                                .arg(atOnce, layerHeadings(item)).arg(drawn.x()).arg(drawn.y())
+                                .arg(item.m_interactiveOverride).arg(item.m_gravity.isAutoRotating())));
+    }
+
+    // The same without Auto-rotate (the remembered direction at an opening): it showed up to v1.6.5 too, and must
+    // go on showing
+    void layers_takeARememberedDirection_withoutAutoRotate() {
+        MatrixRainItem item;
+        item.m_running = true;
+        setupLayeredItem(item, "down", false);
+        item.interactiveInput("right");
+        buildLayers(item);
+        for (int t = 0; t < 60; ++t) item.tick();
+        const QPointF drawn = drawnDirection(item);
+        item.m_timer.stop();
+        QVERIFY2(layersHeadFor(item, true, 1.0f, 0.0f) && drawn.x() > 0.9 && qAbs(drawn.y()) < 0.1,
+                 qPrintable(QString("%1; drawn %2,%3").arg(layerHeadings(item)).arg(drawn.x()).arg(drawn.y())));
+    }
+
+    // Every tick the layers take the vector the primary rain heads for, whoever set it. Here it is set on the primary
+    // simulation alone: only the sync can carry it over.
+    void layers_syncCarriesThePrimarysTarget() {
+        MatrixRainItem item;
+        item.m_running = true;
+        item.setGravityMode(true);
+        setupLayeredItem(item, "down");
+        item.m_gravity.stopAutoRotation();
+        QStringList wrong;
+        const float targets[][2] = {{1.0f, 0.0f}, {0.0f, -1.0f}, {-0.6f, 0.8f}, {0.0f, 1.0f}};
+        for (const auto &t : targets) {
+            item.m_sim.setGravityDirection(t[0], t[1]);
+            item.tick();
+            if (!layersHeadFor(item, true, t[0], t[1]))
+                wrong << QString("[%1,%2]: %3").arg(t[0]).arg(t[1]).arg(layerHeadings(item));
+        }
+        item.m_timer.stop();
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QStringLiteral(" || "))));
+    }
+
+    // The rotation reaches the layers at every step. Up to v1.6.5 it did from the second step on: the sync that
+    // first put the layers into gravity mode left them heading down for that step (this test's step 0 fails on
+    // v1.6.5's sources).
+    void layers_followTheRotation() {
+        MatrixRainItem item;
+        item.m_running = true;
+        item.setGravityMode(true);
+        setupLayeredItem(item, "down");
+        const bool rotating = item.m_gravity.isAutoRotating();
+        item.m_gravity.stopAutoRotation();  // the test drives the rotation itself
+        QStringList wrong;
+        for (int step = 0; step < 40; ++step) {
+            item.m_gravity.tickAutoRotation();
+            if (step % 3 == 0) item.tick();
+            const float dx = item.m_gravity.dxF(), dy = item.m_gravity.dyF();
+            if (!layersHeadFor(item, true, dx, dy) || qAbs(item.m_sim.m_dxF - dx) > 0.001f
+                    || qAbs(item.m_sim.m_dyF - dy) > 0.001f)
+                wrong << QString("step %1 [%2,%3]: %4").arg(step).arg(dx).arg(dy).arg(layerHeadings(item));
+        }
+        item.m_timer.stop();
+        QVERIFY2(rotating && wrong.isEmpty() && item.m_gravity.autoAngle() > 1.0f,
+                 qPrintable(QString("rotating at the start %1; angle %2; %3").arg(rotating)
+                                .arg(item.m_gravity.autoAngle()).arg(wrong.join(QStringLiteral(" || ")))));
+    }
+
+    // OK twice after a held direction, Auto-rotate off: the layers come back to the Direction setting with the
+    // primary rain, in the same step (before the streams are set up again). Up to v1.6.5 each layer came back to a
+    // direction it had saved itself: "down" when the direction was held before the first sync.
+    void layers_comeBackToTheDirectionOnRestore_data() {
+        QTest::addColumn<QString>("direction");
+        QTest::addColumn<bool>("heldBeforeFirstSync");
+        QTest::newRow("Left, held at the opening") << "left" << true;
+        QTest::newRow("Left, held later") << "left" << false;
+        QTest::newRow("Up-right, held at the opening") << "up-right" << true;
+        QTest::newRow("Down, held at the opening") << "down" << true;
+    }
+
+    void layers_comeBackToTheDirectionOnRestore() {
+        QFETCH(QString, direction);
+        QFETCH(bool, heldBeforeFirstSync);
+        MatrixRainItem item;
+        item.m_running = true;
+        setupLayeredItem(item, direction, !heldBeforeFirstSync);
+        if (!heldBeforeFirstSync) item.tick();
+        item.interactiveInput("up");
+        if (heldBeforeFirstSync) buildLayers(item);
+        for (int t = 0; t < 10; ++t) item.tick();
+        const bool held = layersHeadFor(item, true, 0.0f, -1.0f);
+        item.m_needsReinit = false;
+        item.interactiveInput("restore");
+        const QString atOnce = layerHeadings(item);
+        const bool    back = layersOnDirection(item, direction);
+        const bool    reinit = item.m_needsReinit;
+        // the frame after it sets the streams up again, then the rain goes on
+        item.m_layerPipeline.initAllLayers(item.width(), item.height());
+        item.m_sim.initStreams(item.width(), item.height(), item.m_atlas);
+        for (int t = 0; t < 5; ++t) item.tick();
+        const QPointF drawn = drawnDirection(item);
+        const QPointF want(layerSim(item, 1).m_dxF, layerSim(item, 1).m_dyF);
+        item.m_timer.stop();
+        QVERIFY2(held && back && reinit && !item.m_sim.gravityMode() && item.m_sim.direction() == direction
+                     && layersOnDirection(item, direction) && qAbs(drawn.x() - want.x()) < 0.01
+                     && qAbs(drawn.y() - want.y()) < 0.01,
+                 qPrintable(QString("held %1; at the restore: %2 (re-init %3); after: %4; primary '%5' g%6; "
+                                    "drawn %7,%8 for %9,%10")
+                                .arg(held).arg(atOnce).arg(reinit).arg(layerHeadings(item), item.m_sim.direction())
+                                .arg(item.m_sim.gravityMode()).arg(drawn.x()).arg(drawn.y()).arg(want.x())
+                                .arg(want.y())));
+    }
+
+    // The Auto-rotate setting switched off (the item's gravityMode property) while the rain turns: the rain is on its
+    // Direction again, its vector and every stream with it, and with Rain layers on the layers are too, in the same
+    // step. Three orders of getting there:
+    // - "Direction first": the Direction is set, then Auto-rotate comes on (the order of the older tests).
+    // - "Auto-rotate first": the order at an opening with Auto-rotate on, where MatrixTheme's binding switches gravity
+    //   mode on before the settings hand over the Direction. Gravity mode had then saved the default, "down", as the
+    //   direction to come back to: the rain came back to "down" whatever the Direction was, and with the Direction
+    //   "down" the name matched and the rain kept the rotation's last vector. (No path on a remote switches
+    //   Auto-rotate off while the screensaver shows; the fault was dormant.)
+    // - "layers built late": the layers enter gravity mode before their first sync, so the direction each of them
+    //   saved itself is "down".
+    void gravityOff_comesBackToTheDirection_data() {
+        QTest::addColumn<QString>("direction");
+        QTest::addColumn<QPointF>("vector");
+        QTest::addColumn<QString>("order");
+        QTest::addColumn<bool>("layers");
+        QTest::newRow("left, Direction first") << "left" << QPointF(-1, 0) << "direction first" << false;
+        QTest::newRow("left, Direction first, Rain layers") << "left" << QPointF(-1, 0) << "direction first" << true;
+        QTest::newRow("left, Rain layers built late") << "left" << QPointF(-1, 0) << "layers built late" << true;
+        QTest::newRow("right, Auto-rotate first") << "right" << QPointF(1, 0) << "auto-rotate first" << false;
+        QTest::newRow("down, Auto-rotate first") << "down" << QPointF(0, 1) << "auto-rotate first" << false;
+        QTest::newRow("right, Auto-rotate first, Rain layers") << "right" << QPointF(1, 0) << "auto-rotate first" << true;
+        QTest::newRow("down, Auto-rotate first, Rain layers") << "down" << QPointF(0, 1) << "auto-rotate first" << true;
+    }
+
+    void gravityOff_comesBackToTheDirection() {
+        QFETCH(QString, direction);
+        QFETCH(QPointF, vector);
+        QFETCH(QString, order);
+        QFETCH(bool, layers);
+        const bool autoRotateFirst = order == QLatin1String("auto-rotate first");
+        const bool builtLate = order == QLatin1String("layers built late");
+        const auto wx = static_cast<float>(vector.x()), wy = static_cast<float>(vector.y());
+
+        MatrixRainItem item;
+        item.m_running = true;
+        if (autoRotateFirst) item.setGravityMode(true);
+        if (layers) {
+            setupLayeredItem(item, direction, !builtLate);
+        } else {
+            setupItem(item, 480, 850, direction);
+        }
+        if (!autoRotateFirst) item.setGravityMode(true);
+        if (builtLate) buildLayers(item);
+        item.m_gravity.stopAutoRotation();  // the test drives the rotation itself
+        for (int i = 0; i < 20; ++i) item.m_gravity.tickAutoRotation();
+        item.tick();
+        const float tx = item.m_gravity.dxF(), ty = item.m_gravity.dyF();
+        const bool  turned = qAbs(item.m_sim.m_dxF - tx) < 0.001f && qAbs(item.m_sim.m_dyF - ty) < 0.001f
+            && (qAbs(tx - wx) > 0.1f || qAbs(ty - wy) > 0.1f) && (!layers || layersHeadFor(item, true, tx, ty));
+
+        item.setGravityMode(false);
+
+        const QString atOnce = layers ? layerHeadings(item) : QStringLiteral("-");
+        int           astray = 0;
+        for (const auto &s : item.m_sim.m_streams) {  // no tap in this test: every entry is rain
+            if (qAbs(s.dxF - wx) > 0.001f || qAbs(s.dyF - wy) > 0.001f) ++astray;
+        }
+        const bool primaryBack = !item.m_sim.gravityMode() && item.m_sim.direction() == direction
+            && qAbs(item.m_sim.m_dxF - wx) < 0.001f && qAbs(item.m_sim.m_dyF - wy) < 0.001f
+            && item.m_sim.m_dx == qRound(wx) && item.m_sim.m_dy == qRound(wy) && astray == 0;
+        const bool layersBack = !layers || (layersOnDirection(item, direction) && layersHeadFor(item, false, wx, wy));
+        item.m_timer.stop();
+        QVERIFY2(turned && primaryBack && layersBack && !item.m_gravity.isAutoRotating(),
+                 qPrintable(QString("turned %1 (rotation at [%2,%3]); primary '%4' [%5,%6], %7 streams astray; "
+                                    "layers at the switch: %8")
+                                .arg(turned).arg(tx).arg(ty).arg(item.m_sim.direction()).arg(item.m_sim.m_dxF)
+                                .arg(item.m_sim.m_dyF).arg(astray).arg(atOnce)));
+    }
+
+    // A direction taken while the display is off, then OK twice: Auto-rotate comes back. Up to v1.6.5 "Auto-rotate
+    // was on" was read from the rotation timer, which display-off stops, and OK twice then switched gravity mode off
+    // for the rest of the showing.
+    void restore_afterADirectionTakenInTheDark_keepsAutoRotate_data() {
+        QTest::addColumn<bool>("layers");
+        QTest::addColumn<bool>("restoreInTheDark");
+        QTest::newRow("restore after the wake") << false << false;
+        QTest::newRow("restore in the dark") << false << true;
+        QTest::newRow("Rain layers, restore after the wake") << true << false;
+        QTest::newRow("Rain layers, restore in the dark") << true << true;
+    }
+
+    void restore_afterADirectionTakenInTheDark_keepsAutoRotate() {
+        QFETCH(bool, layers);
+        QFETCH(bool, restoreInTheDark);
+        MatrixRainItem item;
+        item.m_running = true;
+        item.setGravityMode(true);
+        if (layers) setupLayeredItem(item, "down");
+        else setupItem(item, 480, 850, "down");
+        const bool rotatingAtFirst = item.m_gravity.isAutoRotating();
+        item.setDisplayOff(true);
+        item.interactiveInput("right");
+        const bool held = item.m_interactiveOverride && qFuzzyCompare(item.m_sim.m_dxF, 1.0f);
+        bool rotatingInTheDark = false;
+        if (restoreInTheDark) {
+            item.interactiveInput("restore");
+            rotatingInTheDark = item.m_gravity.isAutoRotating();
+            item.setDisplayOff(false);
+        } else {
+            item.setDisplayOff(false);
+            item.interactiveInput("restore");
+        }
+        const bool rotating = item.m_gravity.isAutoRotating();
+        const bool gravity = item.m_sim.gravityMode();
+        const bool layersOk = !layers || layersHeadFor(item, true, item.m_sim.m_dxF, item.m_sim.m_dyF);
+        item.m_timer.stop();
+        item.m_gravity.stopAutoRotation();
+        QVERIFY2(rotatingAtFirst && held && gravity && rotating && !rotatingInTheDark && !item.m_interactiveOverride
+                     && layersOk,
+                 qPrintable(QString("rotating at first %1, held %2; after the restore: gravity mode %3, rotating %4 "
+                                    "(in the dark %5), still held %6, layers %7")
+                                .arg(rotatingAtFirst).arg(held).arg(gravity).arg(rotating).arg(rotatingInTheDark)
+                                .arg(item.m_interactiveOverride)
+                                .arg(layers ? layerHeadings(item) : QStringLiteral("off"))));
+    }
+
+    // A stop while a direction is held (the screensaver closing), then a start: with Auto-rotate on the rain rotates
+    // again. Up to v1.6.5 the stop switched gravity mode off whatever the setting.
+    void stop_duringAHeldDirection_keepsAutoRotate() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        item.setRunning(true);
+        item.setGravityMode(true);
+        item.interactiveInput("up");
+        item.setRunning(false);
+        const bool stopped = !item.m_gravity.isAutoRotating() && !item.m_interactiveOverride && item.m_sim.gravityMode();
+        item.setRunning(true);
+        const bool rotating = item.m_gravity.isAutoRotating();
+        item.setRunning(false);
+        QVERIFY2(stopped && rotating,
+                 qPrintable(QString("after the stop: rotating %1, held %2, gravity mode %3; after the start: "
+                                    "rotating %4").arg(item.m_gravity.isAutoRotating())
+                                .arg(item.m_interactiveOverride).arg(item.m_sim.gravityMode()).arg(rotating)));
+    }
+
+    // The same stop without Auto-rotate: gravity mode, which only the held direction had switched on, goes off, and
+    // the layers are back on the Direction with the primary rain (interactiveInputCleanup above, with Rain layers)
+    void stop_duringAHeldDirection_withoutAutoRotate_layersComeBack() {
+        MatrixRainItem item;
+        setupLayeredItem(item, "left", false);
+        item.setRunning(true);
+        item.interactiveInput("up");
+        buildLayers(item);
+        item.tick();
+        const bool held = layersHeadFor(item, true, 0.0f, -1.0f);
+        item.setRunning(false);
+        QVERIFY2(held && !item.m_sim.gravityMode() && !item.m_interactiveOverride
+                     && item.m_sim.direction() == QStringLiteral("left") && layersOnDirection(item, "left"),
+                 qPrintable(QString("held %1; after the stop: primary '%2' g%3, layers %4").arg(held)
+                                .arg(item.m_sim.direction()).arg(item.m_sim.gravityMode())
+                                .arg(layerHeadings(item))));
+    }
+
+    // The rotation runs only while the item runs with the display on: nothing starts it in the dark, and the wake
+    // does. Up to v1.6.5 the Auto-rotate setting and a start both started it with the display off.
+    void rotation_notStartedWhileTheDisplayIsOff() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        item.setDisplayOff(true);
+        item.setGravityMode(true);
+        const bool afterTheSetting = item.m_gravity.isAutoRotating();
+        item.setRunning(true);
+        const bool afterTheStart = item.m_gravity.isAutoRotating();
+        const bool ticking = item.m_timer.isActive();
+        item.setDisplayOff(false);
+        const bool afterTheWake = item.m_gravity.isAutoRotating() && item.m_timer.isActive();
+        item.setRunning(false);
+        QVERIFY2(!afterTheSetting && !afterTheStart && !ticking && afterTheWake,
+                 qPrintable(QString("rotating after the setting %1, after the start %2 (ticking %3); rotating and "
+                                    "ticking after the wake %4")
+                                .arg(afterTheSetting).arg(afterTheStart).arg(ticking).arg(afterTheWake)));
+    }
+
+    // ... and only while the item runs: the Auto-rotate setting alone does not start it (it did up to v1.6.5, which
+    // made no difference in the app, where the start follows at once)
+    void rotation_onlyWhileRunning() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        item.setGravityMode(true);
+        const bool beforeTheStart = item.m_gravity.isAutoRotating();
+        item.setRunning(true);
+        const bool running = item.m_gravity.isAutoRotating();
+        item.setRunning(false);
+        const bool afterTheStop = item.m_gravity.isAutoRotating();
+        item.setGravityMode(false);
+        item.setGravityMode(true);
+        const bool settingWhileStopped = item.m_gravity.isAutoRotating();
+        QVERIFY2(!beforeTheStart && running && !afterTheStop && !settingWhileStopped,
+                 qPrintable(QString("rotating before the start %1, while running %2, after the stop %3, after the "
+                                    "setting while stopped %4")
+                                .arg(beforeTheStart).arg(running).arg(afterTheStop).arg(settingWhileStopped)));
+    }
+
+    // ─────────────────────────────────────────
+    // v1.6.6: Rotation speed and Trail bend. Up to v1.6.5 the item applied a value only when it differed from its own
+    // starting value, 50, which was also the default: the rotation ran at GravityDirection's 0.03 and the rain without
+    // Rain layers bent at RainSimulation's 0.08, whatever the sliders showed.
+    // ─────────────────────────────────────────
+
+    void rotationSpeedAndBend_startAt30And13() {
+        MatrixRainItem item;
+        QCOMPARE(item.autoRotateSpeed(), 30);
+        QCOMPARE(item.autoRotateBend(), 13);
+    }
+
+    // a fresh item rotates and bends at the rates its two values stand for
+    void rotationSpeedAndBend_theStartingValuesAreInForce() {
+        MatrixRainItem item;
+        const float rate = rotationRateInForce(item);
+        QVERIFY2(qAbs(rate - rotationRateFor(item.autoRotateSpeed())) < 1e-5f
+                     && qAbs(item.m_sim.m_gravityLerpRate - bendRateFor(item.autoRotateBend())) < 1e-5f,
+                 qPrintable(QString("Rotation speed %1: %2 rad/tick in force, %3 expected; Trail bend %4: %5 in "
+                                    "force, %6 expected")
+                                .arg(item.autoRotateSpeed()).arg(rate).arg(rotationRateFor(item.autoRotateSpeed()))
+                                .arg(item.autoRotateBend()).arg(item.m_sim.m_gravityLerpRate)
+                                .arg(bendRateFor(item.autoRotateBend()))));
+    }
+
+    // every value of the two sliders is applied, the starting values and the old default (50) included
+    void rotationSpeedAndBend_everyValueIsApplied() {
+        QStringList wrong;
+        int         checked = 0;
+        for (int v = 10; v <= 100; ++v) {
+            MatrixRainItem item;
+            item.setAutoRotateSpeed(v);
+            const float rate = rotationRateInForce(item);
+            ++checked;
+            if (item.autoRotateSpeed() != v || qAbs(rate - rotationRateFor(v)) > 1e-5f)
+                wrong << QString("speed %1: %2").arg(v).arg(rate);
+        }
+        for (int v = 5; v <= 100; ++v) {
+            MatrixRainItem item;
+            item.setAutoRotateBend(v);
+            ++checked;
+            if (item.autoRotateBend() != v || qAbs(item.m_sim.m_gravityLerpRate - bendRateFor(v)) > 1e-5f)
+                wrong << QString("bend %1: %2").arg(v).arg(item.m_sim.m_gravityLerpRate);
+        }
+        QCOMPARE(checked, 91 + 96);
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QStringLiteral(", "))));
+    }
+
+    // the old looks, kept: 30 % is the rate the rotation ran at, 13 % the bend of the rain without Rain layers (within
+    // 2 %: 13 % stands for 0.0814, the rain bent at 0.08)
+    void rotationSpeedAndBend_theStartingRatesAreTheOldOnes() {
+        MatrixRainItem item;
+        const float rate = rotationRateInForce(item);
+        QVERIFY2(qAbs(rate - 0.03f) < 1e-5f, qPrintable(QString::number(rate)));
+        QVERIFY2(qAbs(item.m_sim.m_gravityLerpRate - 0.08f) < 0.0016f,
+                 qPrintable(QString::number(item.m_sim.m_gravityLerpRate)));
+    }
+
+    // Trail bend reaches the Rain layers at their first sync and when it changes
+    void trailBend_reachesTheLayers() {
+        MatrixRainItem item;
+        item.setAutoRotateBend(50);
+        setupLayeredItem(item, "down");
+        QStringList wrong;
+        for (int bend : {50, 80, 13, 5, 100}) {
+            item.setAutoRotateBend(bend);
+            for (int pass = 0; pass < 2; ++pass) {  // at once (the fan-out), and after a tick (the sync)
+                for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) {
+                    if (qAbs(layerSim(item, i).m_gravityLerpRate - bendRateFor(bend)) > 1e-5f)
+                        wrong << QString("bend %1 layer %2 pass %3: %4").arg(bend).arg(i).arg(pass)
+                                     .arg(layerSim(item, i).m_gravityLerpRate);
+                }
+                item.tick();
+            }
+        }
+        item.m_timer.stop();
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QStringLiteral(", "))));
+    }
+
+    // ─────────────────────────────────────────
+    // v1.6.6: "Stream spawn". A tap starts streams of its own at the tapped cell. Up to v1.6.5 tapSpawn() looked for a
+    // free stream among the rain's own and never found one: the effect, on by default, did nothing.
+    // ─────────────────────────────────────────
+
+    void tapSpawn_startsStreamsAtTheTap() {
+        QStringList    wrong;
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        for (int round = 0; round < 40; ++round) {
+            sim.m_rng.seed(1000 + round);
+            sim.initStreams(480, 850, item.m_atlas);
+            for (int t = 0; t < round; ++t) sim.advanceSimulation(item.m_atlas);
+            const int rain = sim.m_streams.size();
+            const int col = sim.m_gridCols / 2, row = sim.m_gridRows / 2;
+            sim.tapSpawn(col, row, item.m_atlas.colorVariants());
+            const int added = tapStreamCount(sim, rain);
+            // "Spawn count" 6: 6 - 6/4 = 5, plus 0..3. "Spawn length" 10: 5..14 cells.
+            if (added < 5 || added > 8) wrong << QString("round %1: %2 streams").arg(round).arg(added);
+            for (int i = rain; i < sim.m_streams.size(); ++i) {
+                const StreamState &s = sim.m_streams[i];
+                const bool unitStep = qAbs(s.dxF) <= 1.0f && qAbs(s.dyF) <= 1.0f && (s.dx != 0 || s.dy != 0)
+                    && qFuzzyCompare(s.dxF + 2.0f, s.dx + 2.0f) && qFuzzyCompare(s.dyF + 2.0f, s.dy + 2.0f);
+                if (!s.active || s.headCol != col || s.headRow != row || s.trailLength < 5 || s.trailLength > 14
+                        || !unitStep)
+                    wrong << QString("round %1 stream %2: active %3 at %4,%5 length %6 step %7,%8").arg(round)
+                                 .arg(i).arg(s.active).arg(s.headCol).arg(s.headRow).arg(s.trailLength).arg(s.dxF)
+                                 .arg(s.dyF);
+            }
+        }
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.mid(0, 8).join(QStringLiteral(" | "))));
+    }
+
+    // a tap leaves the rain's own streams as they are
+    void tapSpawn_leavesTheRainAlone() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        for (int t = 0; t < 40; ++t) sim.advanceSimulation(item.m_atlas);
+        const int        rain = sim.m_streams.size();
+        QVector<QString> before;
+        for (const auto &s : sim.m_streams)
+            before << QString("%1 %2,%3 %4 %5").arg(s.active).arg(s.headCol).arg(s.headRow).arg(s.trailLength)
+                          .arg(s.pauseTicks);
+        sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, item.m_atlas.colorVariants());
+        int changed = 0;
+        for (int i = 0; i < rain; ++i) {
+            const StreamState &s = sim.m_streams[i];
+            if (before[i] != QString("%1 %2,%3 %4 %5").arg(s.active).arg(s.headCol).arg(s.headRow).arg(s.trailLength)
+                                 .arg(s.pauseTicks))
+                ++changed;
+        }
+        QVERIFY2(tapStreamCount(sim, rain) > 0 && changed == 0,
+                 qPrintable(QString("%1 tap streams, %2 rain streams changed").arg(tapStreamCount(sim, rain))
+                                .arg(changed)));
+    }
+
+    // tap streams move away from the tap in the direction the tap gave them, also while the rain rotates: gravity
+    // mode would bend them into the rain's direction within a few ticks
+    void tapSpawn_streamsKeepTheirDirection_data() {
+        QTest::addColumn<bool>("gravity");
+        QTest::newRow("plain rain") << false;
+        QTest::newRow("gravity mode, a strong bend") << true;
+    }
+
+    void tapSpawn_streamsKeepTheirDirection() {
+        QFETCH(bool, gravity);
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        if (gravity) {
+            sim.setGravityMode(true);
+            sim.setGravityDirection(1.0f, 0.0f);
+            sim.setGravityLerpRate(0.75f);
+        }
+        const int rain = sim.m_streams.size();
+        const int col = sim.m_gridCols / 2, row = sim.m_gridRows / 2;
+        sim.tapSpawn(col, row, item.m_atlas.colorVariants());
+        const int added = tapStreamCount(sim, rain);
+        QVERIFY2(added > 0, "the tap started no stream");
+        QVector<QPointF> start;
+        for (int i = rain; i < sim.m_streams.size(); ++i) start << QPointF(sim.m_streams[i].dxF, sim.m_streams[i].dyF);
+        QStringList wrong;
+        for (int t = 1; t <= 6; ++t) {
+            sim.advanceSimulation(item.m_atlas);
+            if (tapStreamCount(sim, rain) != added) {
+                wrong << QString("tick %1: %2 of %3 left").arg(t).arg(tapStreamCount(sim, rain)).arg(added);
+                break;
+            }
+            for (int i = 0; i < added; ++i) {
+                const StreamState &s = sim.m_streams[rain + i];
+                if (!qFuzzyCompare(s.dxF + 2.0f, float(start[i].x()) + 2.0f)
+                        || !qFuzzyCompare(s.dyF + 2.0f, float(start[i].y()) + 2.0f))
+                    wrong << QString("tick %1 stream %2: %3,%4 for %5,%6").arg(t).arg(i).arg(s.dxF).arg(s.dyF)
+                                 .arg(start[i].x()).arg(start[i].y());
+                // a stutter glitch may hold a stream for a few ticks: it is never ahead of one cell per tick
+                const int moved = qMax(qAbs(s.headCol - col), qAbs(s.headRow - row));
+                if (moved > t) wrong << QString("tick %1 stream %2 moved %3 cells").arg(t).arg(i).arg(moved);
+            }
+        }
+        // leaving gravity mode snaps the rain to its direction, not the tap streams
+        if (gravity && wrong.isEmpty()) {
+            sim.setGravityMode(false);
+            for (int i = 0; i < added; ++i) {
+                const StreamState &s = sim.m_streams[rain + i];
+                if (!qFuzzyCompare(s.dxF + 2.0f, float(start[i].x()) + 2.0f)
+                        || !qFuzzyCompare(s.dyF + 2.0f, float(start[i].y()) + 2.0f))
+                    wrong << QString("after gravity off, stream %1: %2,%3").arg(i).arg(s.dxF).arg(s.dyF);
+            }
+        }
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.mid(0, 8).join(QStringLiteral(" | "))));
+    }
+
+    // tap streams leave the list when they have left the screen, are not started again, and the rain's streams keep
+    // their number throughout
+    void tapSpawn_streamsLeaveAndDoNotComeBack() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        sim.setGlitch(false);  // no stutter: a stream then takes at most the grid's longer side plus its length
+        const int rain = sim.m_streams.size();
+        sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, item.m_atlas.colorVariants());
+        const int added = tapStreamCount(sim, rain);
+        const int limit = qMax(sim.m_gridCols, sim.m_gridRows) + 20;
+        int goneAfter = -1, most = added;
+        for (int t = 1; t <= limit + 60; ++t) {
+            sim.advanceSimulation(item.m_atlas);
+            const int now = tapStreamCount(sim, rain);
+            most = qMax(most, now);
+            if (now == 0 && goneAfter < 0) goneAfter = t;
+            if (now != 0 && goneAfter >= 0) goneAfter = -2;  // one came back
+        }
+        QVERIFY2(added > 0 && most == added && goneAfter > 0 && goneAfter <= limit && sim.m_streams.size() == rain,
+                 qPrintable(QString("%1 started, at most %2 at a time, all gone after %3 ticks (limit %4), %5 "
+                                    "streams for %6 of the rain")
+                                .arg(added).arg(most).arg(goneAfter).arg(limit).arg(sim.m_streams.size()).arg(rain)));
+    }
+
+    // a tap stream that never leaves the screen (here: one that stands still) is taken out when its life is over
+    void tapSpawn_aStreamThatNeverLeavesIsTakenOut() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        sim.setGlitch(false);  // no stutter: every tick then counts against the life (frozen ticks do not)
+        const int rain = sim.m_streams.size();
+        sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, item.m_atlas.colorVariants());
+        const int added = tapStreamCount(sim, rain);
+        int longest = 0;
+        for (int i = rain; i < sim.m_streams.size(); ++i) {
+            sim.m_streams[i].dxF = 0.0f;
+            sim.m_streams[i].dyF = 0.0f;
+            longest = qMax(longest, sim.m_streams[i].trailLength);
+        }
+        const int life = sim.m_gridCols + sim.m_gridRows + longest;
+        int       goneAfter = -1;
+        for (int t = 1; t <= life + 10 && goneAfter < 0; ++t) {
+            sim.advanceSimulation(item.m_atlas);
+            if (tapStreamCount(sim, rain) == 0) goneAfter = t;
+        }
+        QVERIFY2(added > 0 && goneAfter > 0 && goneAfter <= life,
+                 qPrintable(QString("%1 started, gone after %2 ticks, life %3").arg(added).arg(goneAfter).arg(life)));
+    }
+
+    // A tap stream's life counts the ticks it moves. The ticks it stands still, frozen by the stutter glitch or by a
+    // chaos Freeze, do not use it up: counted, they ended a stream before its trail had left the screen (a tap at the
+    // top has only about one grid width of ticks to spare on its way down). Here every tap stream heads straight
+    // down from the top row and is frozen for 20 ticks longer than that spare (56 ticks on this grid; a chaos Freeze
+    // lasts up to 60): the first of them to end must end because it has left the screen, its head below the last
+    // grid row, and not some 20 rows further up.
+    void tapSpawn_frozenTicksDoNotUseUpTheLife() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        sim.setGlitch(false);  // the only freeze is the one set below
+        const int rain = sim.m_streams.size();
+        sim.tapSpawn(sim.m_gridCols / 2, 0, item.m_atlas.colorVariants());
+        const int added = tapStreamCount(sim, rain);
+        QVERIFY2(added > 0, "the tap started no stream");  // the loop below reads the first tap stream
+        const int frozenFor = sim.m_gridCols + 20;
+        for (int i = rain; i < sim.m_streams.size(); ++i) {
+            StreamState &s = sim.m_streams[i];
+            s.dx = 0;
+            s.dy = 1;
+            s.dxF = 0.0f;
+            s.dyF = 1.0f;
+            s.stutterFrames = frozenFor;
+        }
+        const int limit = frozenFor + sim.m_gridRows + 40;
+        int       headRowAtTheFirstEnd = -1, movedBy = -1, goneAfter = -1;
+        for (int t = 1; t <= limit && goneAfter < 0; ++t) {
+            // the tap streams run in step (the same start row, direction and freeze), so the first one still in the
+            // list stands for all of them
+            const int headRow = sim.m_streams[rain].headRow;
+            sim.advanceSimulation(item.m_atlas);
+            if (t == frozenFor + 1 && tapStreamCount(sim, rain) == added) movedBy = sim.m_streams[rain].headRow;
+            if (headRowAtTheFirstEnd < 0 && tapStreamCount(sim, rain) < added) headRowAtTheFirstEnd = headRow;
+            if (tapStreamCount(sim, rain) == 0) goneAfter = t;
+        }
+        QVERIFY2(added > 0 && movedBy == 1 && headRowAtTheFirstEnd >= sim.m_gridRows - 1 && goneAfter > frozenFor,
+                 qPrintable(QString("%1 started and frozen for %2 ticks; head row after the first tick past the "
+                                    "freeze: %3 (1 expected: frozen until then); head row when the first one ended: "
+                                    "%4 (grid %5x%6); all gone after %7 ticks")
+                                .arg(added).arg(frozenFor).arg(movedBy).arg(headRowAtTheFirstEnd).arg(sim.m_gridCols)
+                                .arg(sim.m_gridRows).arg(goneAfter)));
+    }
+
+    // at most 15 tap streams at a time (what one tap asks for at the highest "Spawn count"), however fast the taps
+    // come
+    void tapSpawn_atMost15AtATime() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        sim.setTapSpawnCount(12);
+        const int rain = sim.m_streams.size();
+        int       most = 0;
+        for (int tap = 0; tap < 30; ++tap) {
+            sim.tapSpawn(3 + tap, 5 + tap, item.m_atlas.colorVariants());
+            most = qMax(most, tapStreamCount(sim, rain));
+            if (tap % 4 == 3) sim.advanceSimulation(item.m_atlas);
+        }
+        QCOMPARE(most, 15);
+    }
+
+    // setting the streams up again (a new size, a setting that restarts the rain, the wake) ends the tap streams
+    void tapSpawn_endsWhenTheStreamsAreSetUpAgain() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        RainSimulation &sim = item.m_sim;
+        const int rain = sim.m_streams.size();
+        sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, item.m_atlas.colorVariants());
+        const int added = tapStreamCount(sim, rain);
+        sim.initStreams(480, 850, item.m_atlas);
+        const int afterInit = sim.m_streams.size();
+        sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, item.m_atlas.colorVariants());
+        const int addedAgain = tapStreamCount(sim, rain);
+        sim.resetAfterScreenOff(item.m_atlas);
+        QVERIFY2(added > 0 && afterInit == rain && addedAgain > 0 && sim.m_streams.size() == rain,
+                 qPrintable(QString("%1 started; %2 streams after the set-up for %3; %4 started again; %5 after "
+                                    "the wake").arg(added).arg(afterInit).arg(rain).arg(addedAgain)
+                                .arg(sim.m_streams.size())));
+    }
+
+    // A set-up that makes the rain larger (a higher density) must not keep tap streams among the rain's own: such an
+    // entry would never be started again, and the rain would be short of streams for good
+    void tapSpawn_noTapStreamAmongTheRainAfterAGrowingSetUp() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down", 0.5);
+        RainSimulation &sim = item.m_sim;
+        sim.setTapSpawnCount(12);
+        const int rain = sim.m_streams.size();
+        sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, item.m_atlas.colorVariants());
+        const int added = tapStreamCount(sim, rain);
+        sim.setDensity(1.0);
+        sim.initStreams(480, 850, item.m_atlas);
+        int tapAmongRain = 0, inactive = 0;
+        for (int i = 0; i < sim.m_streams.size(); ++i) {
+            if (sim.m_streams[i].tapStream) ++tapAmongRain;
+            if (!sim.m_streams[i].active) ++inactive;
+        }
+        QVERIFY2(added > 0 && sim.m_streams.size() >= rain + added && tapAmongRain == 0 && inactive == 0,
+                 qPrintable(QString("%1 tap streams before; %2 streams for %3 before; %4 tap streams among them, %5 "
+                                    "not started").arg(added).arg(sim.m_streams.size()).arg(rain).arg(tapAmongRain)
+                                .arg(inactive)));
+    }
+
+    // tap streams take no lane from the rain: with fewer streams than lanes the rain still walks every lane
+    // (the lane rule counts the rain's own streams)
+    void tapSpawn_doesNotChangeTheLaneRule() {
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "left", 0.8);  // rain to the left: a lane is a row, and there are more rows than streams
+        RainSimulation &sim = item.m_sim;
+        sim.setGlitch(false);
+        sim.setTapSpawnCount(12);
+        const int lanes = laneCount(sim);
+        const int rain = sim.m_streams.size();
+        QVERIFY2(rain < lanes && rain + 15 >= lanes, qPrintable(QString("%1 streams, %2 lanes").arg(rain).arg(lanes)));
+        QVector<bool> rained(lanes, false);
+        int           ticksOverTheLaneCount = 0;
+        for (int t = 0; t < 4000; ++t) {
+            // A tap before every tick: from the second tick on 15 tap streams are in flight at every respawn, which
+            // lifts the list over the lane count for the whole run. Counted as rain, they would stop the lane walk,
+            // and the lanes the rain did not start on would stay dry.
+            sim.tapSpawn(sim.m_gridCols / 2, sim.m_gridRows / 2, 1);
+            if (sim.m_streams.size() >= lanes) ++ticksOverTheLaneCount;
+            sim.advanceSimulation(item.m_atlas);
+            for (int i = 0; i < rain; ++i) {
+                const StreamState &s = sim.m_streams[i];
+                if (s.active && s.headCol >= 0 && s.headCol < sim.m_gridCols && s.headRow >= 0 && s.headRow < lanes)
+                    rained[s.headRow] = true;
+            }
+        }
+        const int dry = rained.count(false);
+        QVERIFY2(dry == 0 && ticksOverTheLaneCount >= 3998,
+                 qPrintable(QString("%1 of %2 lanes never rained; the list was over the lane count in %3 of 4000 "
+                                    "ticks").arg(dry).arg(lanes).arg(ticksOverTheLaneCount)));
+    }
+
+    // With Rain layers on a tap goes to the mid layer: its streams start there, through the item's tap input
+    void tapSpawn_throughTheItem_data() {
+        QTest::addColumn<bool>("layers");
+        QTest::newRow("single layer") << false;
+        QTest::newRow("Rain layers") << true;
+    }
+
+    void tapSpawn_throughTheItem() {
+        QFETCH(bool, layers);
+        MatrixRainItem item;
+        if (layers) setupLayeredItem(item, "down");
+        else setupItem(item, 480, 850, "down");
+        const int primary = item.m_sim.m_streams.size();
+        int       before[LayerPipeline::LAYER_COUNT] = {0, 0, 0};
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) before[i] = layerSim(item, i).m_streams.size();
+        // x, y, burst, flash, scramble, spawn, message, square burst, ripple, wipe: Stream spawn alone
+        item.interactiveInput("tap:240,425,0,0,0,1,0,0,0,0");
+        const int addedPrimary = item.m_sim.m_streams.size() - primary;
+        int       added[LayerPipeline::LAYER_COUNT] = {0, 0, 0};
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) added[i] = layerSim(item, i).m_streams.size() - before[i];
+        const bool right = layers ? (addedPrimary == 0 && added[0] == 0 && added[1] >= 5 && added[1] <= 8
+                                     && added[2] == 0)
+                                  : (addedPrimary >= 5 && addedPrimary <= 8);
+        QVERIFY2(right, qPrintable(QString("primary +%1, far +%2, mid +%3, near +%4").arg(addedPrimary).arg(added[0])
+                                       .arg(added[1]).arg(added[2])));
+    }
+
+    // Frames with tap streams in flight, Rain layers on: the renderer never writes more quads than it counted (the
+    // buffers are exactly as large as the count; ASan reports a write past them), and the tap streams are in the frames
+    void tapSpawn_framesHoldWithTapStreamsInFlight() {
+        const AtlasInputs in = pipelineInputs(QStringLiteral("ascii"), 16, false);
+        RainSimulation    primary;
+        setupPrimary(primary, in, 0.7, 25);
+        LayerPipeline pipe;
+        setupPipeline(pipe, primary, in);
+        RainSimulation &mid = pipe.midSim();
+        mid.setTapSpawnCount(12);
+        const int rain = mid.m_streams.size();
+        int       frames = 0, overruns = 0, framesWithTapStreams = 0, most = 0;
+        QString   firstOverrun;
+        for (int t = 1; t <= 240; ++t) {
+            pipe.syncLayerConfig(primary, 50);
+            if (t % 7 == 0) mid.tapSpawn((t * 5) % mid.gridCols(), (t * 3) % mid.gridRows(), 1);
+            pipe.advanceTick();
+            if (t == 120) primary.setGravityMode(true);  // and through gravity mode, where the rain bends and they do not
+            if (t % 4 != 0) continue;
+            const LayerFrame f = renderLayerFrame(pipe, in);
+            ++frames;
+            most = qMax(most, tapStreamCount(mid, rain));
+            if (tapStreamCount(mid, rain) > 0) ++framesWithTapStreams;
+            if ((f.vi > 4 * f.counted || f.ii > 6 * f.counted || f.ii != f.vi / 4 * 6) && overruns++ == 0) {
+                firstOverrun = QString("tick %1: %2 vertices %3 indices for %4 counted quads")
+                                   .arg(t).arg(f.vi).arg(f.ii).arg(f.counted);
+            }
+        }
+        QVERIFY2(overruns == 0 && frames == 60 && framesWithTapStreams > 40 && most <= 15,
+                 qPrintable(QString("%1 frames, %2 with tap streams (at most %3 at a time), %4 overruns: %5")
+                                .arg(frames).arg(framesWithTapStreams).arg(most).arg(overruns).arg(firstOverrun)));
+    }
+
+    // ─────────────────────────────────────────
+    // v1.6.6: one tick interval. The simulation times messages and subliminals with the interval the item's timer
+    // runs at. Up to v1.6.5 it had its own copy of the bounds, capped at 150 ms where the timer went up to 300: below
+    // a third of the speed they came later than set (1.65 times at the slider's lowest speed).
+    // ─────────────────────────────────────────
+
+    void messageTiming_followsTheTimer_data() {
+        QTest::addColumn<qreal>("speed");
+        QTest::newRow("0.2, the slider's lowest") << 0.2;
+        QTest::newRow("0.25") << 0.25;
+        QTest::newRow("0.3") << 0.3;
+        QTest::newRow("0.5") << 0.5;
+        QTest::newRow("1.0") << 1.0;
+        QTest::newRow("2.0") << 2.0;
+    }
+
+    void messageTiming_followsTheTimer() {
+        QFETCH(qreal, speed);
+        MatrixRainItem item;
+        setupItem(item, 480, 850, "down");
+        item.setSpeed(speed);
+        item.setMessages("HELLO");
+        item.setMessagesEnabled(true);
+        item.setMessageInterval(5);  // seconds
+        const int tickMs = item.speedIntervalMs();
+        int       ticks = 0;
+        while (ticks < 1000 && item.m_sim.m_message.m_messageOverlay.isEmpty()
+               && std::all_of(item.m_sim.m_message.m_messageBright.cbegin(),
+                              item.m_sim.m_message.m_messageBright.cend(), [](int b) { return b == 0; })) {
+            item.m_sim.advanceSimulation(item.m_atlas);
+            ++ticks;
+        }
+        // the first message comes with the tick that completes the interval
+        QVERIFY2(qAbs(ticks * tickMs - 5000) <= tickMs,
+                 qPrintable(QString("first message after %1 ticks of %2 ms = %3 ms, set to 5000 ms").arg(ticks)
+                                .arg(tickMs).arg(ticks * tickMs)));
+    }
+
+    // ─────────────────────────────────────────
+    // v1.6.6: a screensaver that opens with the display off. componentComplete()'s retry after 2 s took the stopped
+    // tick timer for a start that had failed, and built the atlas and the streams a second time in the dark.
+    // The two timers below run on one clock, the 2.5 s one after the item's 2 s one: no duration is measured.
+    // ─────────────────────────────────────────
+
+    void startupRetry_notWhileTheDisplayIsOff_data() {
+        QTest::addColumn<bool>("displayOff");
+        QTest::addColumn<bool>("retried");
+        QTest::newRow("display off: no retry") << true << false;
+        QTest::newRow("display on, timer never started: the retry runs") << false << true;
+    }
+
+    void startupRetry_notWhileTheDisplayIsOff() {
+        QFETCH(bool, displayOff);
+        QFETCH(bool, retried);
+        MatrixRainItem item;
+        item.setWidth(480);
+        item.setHeight(850);
+        item.m_running = true;
+        item.setDisplayOff(displayOff);
+        item.componentComplete();
+        // what a first build would have cleared; the retry sets both again
+        item.m_needsAtlasRebuild = false;
+        item.m_needsReinit = false;
+        bool   later = false;
+        QTimer sentinel;
+        sentinel.setSingleShot(true);
+        connect(&sentinel, &QTimer::timeout, this, [&later]() { later = true; });
+        sentinel.start(2500);
+        QTRY_VERIFY_WITH_TIMEOUT(later, 30000);
+        QVERIFY2(item.m_needsAtlasRebuild == retried && item.m_needsReinit == retried,
+                 qPrintable(QString("atlas rebuild %1, stream set-up %2").arg(item.m_needsAtlasRebuild)
+                                .arg(item.m_needsReinit)));
+    }
+
+    // ─────────────────────────────────────────
+    // v1.6.6: motionState(), the read-only report the real-objects test program and diagnostics read
+    // ─────────────────────────────────────────
+
+    void motionState_reportsWhereTheRainHeads() {
+        MatrixRainItem item;
+        setupLayeredItem(item, "left");
+        QVariantMap s = item.motionState();
+        const QStringList keys = {"running", "displayOff", "ticking", "autoRotating", "heldDirection", "gravityMode",
+                                  "direction", "dx", "dy", "rotationRate", "bendRate", "tapStreams", "layersEnabled",
+                                  "layers"};
+        QStringList missing;
+        for (const QString &k : keys) {
+            if (!s.contains(k)) missing << k;
+        }
+        QVERIFY2(missing.isEmpty() && s.size() == keys.size(), qPrintable(missing.join(',')));
+        QCOMPARE(s.value("running").toBool(), false);
+        QCOMPARE(s.value("gravityMode").toBool(), false);
+        QCOMPARE(s.value("direction").toString(), QString("left"));
+        QCOMPARE(s.value("dx").toDouble(), -1.0);
+        QCOMPARE(s.value("heldDirection").toBool(), false);
+        QCOMPARE(s.value("layersEnabled").toBool(), true);
+        QCOMPARE(s.value("layers").toList().size(), int(LayerPipeline::LAYER_COUNT));
+        QVERIFY(qAbs(s.value("rotationRate").toDouble() - rotationRateFor(30)) < 1e-5);
+        QVERIFY(qAbs(s.value("bendRate").toDouble() - bendRateFor(13)) < 1e-5);
+
+        item.setRunning(true);
+        item.interactiveInput("up");
+        item.interactiveInput("tap:240,425,0,0,0,1,0,0,0,0");
+        item.tick();
+        s = item.motionState();
+        const QVariantMap mid = s.value("layers").toList().at(1).toMap();
+        const int         tapStreams = s.value("tapStreams").toInt();
+        item.setDisplayOff(true);
+        const QVariantMap dark = item.motionState();
+        item.setRunning(false);
+        QVERIFY2(s.value("running").toBool() && s.value("ticking").toBool() && s.value("heldDirection").toBool()
+                     && s.value("gravityMode").toBool() && !s.value("autoRotating").toBool()
+                     && s.value("direction").toString().isEmpty() && qFuzzyCompare(s.value("dy").toDouble(), -1.0)
+                     && mid.value("gravityMode").toBool() && qFuzzyCompare(mid.value("dy").toDouble(), -1.0)
+                     && tapStreams >= 5 && tapStreams <= 8 && dark.value("displayOff").toBool()
+                     && !dark.value("ticking").toBool(),
+                 qPrintable(QString("running %1 ticking %2 held %3 gravity %4 rotating %5 direction '%6' dy %7; mid "
+                                    "layer gravity %8 dy %9; tap streams %10; dark: displayOff %11 ticking %12")
+                                .arg(s.value("running").toBool()).arg(s.value("ticking").toBool())
+                                .arg(s.value("heldDirection").toBool()).arg(s.value("gravityMode").toBool())
+                                .arg(s.value("autoRotating").toBool()).arg(s.value("direction").toString())
+                                .arg(s.value("dy").toDouble()).arg(mid.value("gravityMode").toBool())
+                                .arg(mid.value("dy").toDouble()).arg(tapStreams)
+                                .arg(dark.value("displayOff").toBool()).arg(dark.value("ticking").toBool())));
     }
 };
 

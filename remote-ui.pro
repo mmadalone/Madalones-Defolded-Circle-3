@@ -173,6 +173,7 @@ HEADERS += \
     src/ui/screensaverClosePolicy.h \
     src/ui/screensaverTouchbar.h \
     src/ui/screensaverInputPolicy.h \
+    src/ui/screensaverSettingsMigration.h \
     src/ui/rainsimulation.h \
     src/ui/gravitydirection.h \
     src/ui/glitchengine.h \

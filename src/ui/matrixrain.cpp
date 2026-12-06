@@ -25,10 +25,8 @@
 
 #include "../logging.h"
 
-// Timer constants (not simulation constants — control the QTimer)
-static constexpr int    TICK_BASE_MS          = 50;    // baseline timer interval at speed 1.0 (20 FPS)
-static constexpr int    TICK_MIN_MS           = 25;    // max speed cap (~40 FPS)
-static constexpr int    TICK_MAX_MS           = 300;   // min speed cap (~3 FPS) — slider 10 → speed 0.2 → 250 ms
+// The tick's bounds are in rainsimulation.h (RAIN_TICK_*_MS, rainTickIntervalMs()), shared with the simulation's
+// message timing and the input handler's slow-down.
 static constexpr qreal  FADE_MIN              = 0.75;  // steepest allowed decay
 static constexpr qreal  FADE_MAX              = 0.98;  // gentlest allowed decay
 
@@ -164,6 +162,14 @@ MatrixRainItem::MatrixRainItem(QQuickItem *parent)
     connect(&m_inputHandler, &InputHandler::enterAction,
             this, &MatrixRainItem::enterAction);
 
+    // madalone (v1.6.6): the starting Rotation speed and Trail bend take effect. Up to v1.6.5 a value was applied
+    // only when it differed from the starting one, so the default (50, the starting value) never was: the rotation
+    // ran at GravityDirection's own rate (what 30 % stands for) and, without Rain layers, the trails bent at
+    // RainSimulation's own (about what 13 % stands for), whatever the sliders showed. Rain layers did get the bend:
+    // LayerPipeline handed the layers the member's value, 50, on every tick.
+    applyAutoRotateSpeed();
+    applyAutoRotateBend();
+
     GlyphAtlas::loadCJKFont();
 
     // Phase-timing instrumentation: start the wall-clock from construction so
@@ -191,6 +197,12 @@ void MatrixRainItem::componentComplete() {
     // Safety net: if the first updatePaintNode failed (e.g., zero geometry at startup),
     // the animation timer never starts. Retry after 2s to recover.
     QTimer::singleShot(2000, this, [this]() {
+        // madalone (v1.6.6): not while the display is off. A screensaver that gets ready in the dark now opens with
+        // displayOff set (main.qml), so its tick timer is stopped on purpose, and this check would take that for a
+        // start that had failed: it would log a recovery and ask for the atlas and the streams again, a second
+        // build wherever the window still renders (the desktop simulator; a remote hides its window in the dark).
+        // A first build that really is still waiting runs at the wake (setDisplayOff).
+        if (m_displayOff) return;
         if (!m_timer.isActive() && m_running && width() > 0 && height() > 0) {
             qCInfo(lcScreensaver) << "Deferred init recovery — animation timer not started after 2s, retrying";
             m_needsAtlasRebuild = true;
@@ -536,7 +548,7 @@ void MatrixRainItem::setCharset(const QString &c) {
 // where m_displayOff has just been cleared and the helper would no-op anyway.
 
 int MatrixRainItem::speedIntervalMs() const {
-    return qBound(TICK_MIN_MS, static_cast<int>(TICK_BASE_MS / m_sim.speed()), TICK_MAX_MS);
+    return rainTickIntervalMs(m_sim.speed());
 }
 
 void MatrixRainItem::startTimerAtSpeed() {
@@ -606,11 +618,13 @@ void MatrixRainItem::setDirection(const QString &dir) {
 }
 void MatrixRainItem::setGravityMode(bool g) {
     if (m_sim.setGravityMode(g)) {
-        if (m_layerPipeline.enabled()) m_layerPipeline.applyGravityMode(g);
         if (g) {
+            if (m_layerPipeline.enabled()) m_layerPipeline.applyGravityOn();
             // Not during a d-pad override: the direction the user picked holds until "restore"
-            if (!m_interactiveOverride) m_gravity.startAutoRotation();
+            resumeAutoRotation();
         } else {
+            // the layers come back to the direction the primary rain has just come back to
+            if (m_layerPipeline.enabled()) m_layerPipeline.applyGravityOff(m_sim.direction());
             m_gravity.stopAutoRotation();
             m_needsReinit = true;  // only reinit when disabling (restore grid for saved direction)
         }
@@ -619,23 +633,77 @@ void MatrixRainItem::setGravityMode(bool g) {
     }
 }
 
+void MatrixRainItem::resumeAutoRotation() {
+    if (m_running && !m_displayOff && m_sim.gravityMode() && !m_interactiveOverride) m_gravity.startAutoRotation();
+}
+
+bool MatrixRainItem::endSteer() {
+    if (!m_interactiveOverride) return false;
+    m_interactiveOverride = false;
+    const bool autoRotateWasOn = m_autoRotateWasActive;
+    m_autoRotateWasActive = false;
+    if (autoRotateWasOn) {
+        resumeAutoRotation();  // not when stopped or with the display off: a start and a wake come here themselves
+        return false;
+    }
+    m_sim.setGravityMode(false);
+    // the layers come back to the direction the primary rain has just come back to
+    if (m_layerPipeline.enabled()) m_layerPipeline.applyGravityOff(m_sim.direction());
+    return true;
+}
+
 void MatrixRainItem::setAutoRotateSpeed(int v) {
     v = qBound(10, v, 100);
     if (m_autoRotateSpeed == v) return;
     m_autoRotateSpeed = v;
-    // Map 10-100% to 0.01-0.10 radians/tick (~60s to ~6s per revolution)
-    m_gravity.setAutoRotateSpeed(0.01f + (v - 10) * 0.001f);
+    applyAutoRotateSpeed();
     emit autoRotateSpeedChanged();
+}
+void MatrixRainItem::applyAutoRotateSpeed() {
+    // Map 10-100% to 0.01-0.10 radians per rotation tick (50 ms): a full turn in about 31 s down to about 3 s
+    m_gravity.setAutoRotateSpeed(0.01f + (m_autoRotateSpeed - 10) * 0.001f);
 }
 void MatrixRainItem::setAutoRotateBend(int v) {
     v = qBound(5, v, 100);
     if (m_autoRotateBend == v) return;
     m_autoRotateBend = v;
+    applyAutoRotateBend();
+    emit autoRotateBendChanged();
+}
+void MatrixRainItem::applyAutoRotateBend() {
     // Map 5-100% to 0.02-0.75 lerp rate
-    float lerpRate = 0.02f + (v - 5) * 0.00768f;
+    const float lerpRate = gravityLerpRateForBend(m_autoRotateBend);
     m_sim.setGravityLerpRate(lerpRate);
     if (m_layerPipeline.enabled()) m_layerPipeline.applyGravityLerpRate(lerpRate);
-    emit autoRotateBendChanged();
+}
+
+QVariantMap MatrixRainItem::motionState() const {
+    const auto heading = [](const RainSimulation &sim) {
+        QVariantMap m;
+        m.insert(QStringLiteral("gravityMode"), sim.gravityMode());
+        m.insert(QStringLiteral("direction"), sim.direction());
+        m.insert(QStringLiteral("dx"), static_cast<double>(sim.dxF()));
+        m.insert(QStringLiteral("dy"), static_cast<double>(sim.dyF()));
+        m.insert(QStringLiteral("bendRate"), static_cast<double>(sim.gravityLerpRate()));
+        return m;
+    };
+    const bool layersOn = m_layerPipeline.enabled();
+    QVariantMap state = heading(m_sim);
+    state.insert(QStringLiteral("running"), m_running);
+    state.insert(QStringLiteral("displayOff"), m_displayOff);
+    state.insert(QStringLiteral("ticking"), m_timer.isActive());
+    state.insert(QStringLiteral("autoRotating"), m_gravity.isAutoRotating());
+    state.insert(QStringLiteral("heldDirection"), m_interactiveOverride);
+    state.insert(QStringLiteral("rotationRate"), static_cast<double>(m_gravity.autoRotateSpeed()));
+    const RainSimulation &tapSim = layersOn ? m_layerPipeline.layerSim(1) : m_sim;  // as InputHandler picks it
+    state.insert(QStringLiteral("tapStreams"), tapSim.streams().size() - tapSim.rainStreamCount());
+    state.insert(QStringLiteral("layersEnabled"), layersOn);
+    QVariantList layers;
+    if (layersOn) {
+        for (int i = 0; i < LayerPipeline::LAYER_COUNT; ++i) layers.append(heading(m_layerPipeline.layerSim(i)));
+    }
+    state.insert(QStringLiteral("layers"), layers);
+    return state;
 }
 bool MatrixRainItem::gravityAvailable() const {
     // Always available — auto-rotation fallback when no hardware accel
@@ -655,15 +723,13 @@ void MatrixRainItem::setRunning(bool r) {
         m_running = r;
         if (r) {
             startTimerAtSpeed();
-            if (m_sim.gravityMode() && !m_interactiveOverride)
-                m_gravity.startAutoRotation();
+            resumeAutoRotation();
         } else {
             m_timer.stop();
-            if (m_interactiveOverride) {
-                m_sim.setGravityMode(false);
-                if (m_layerPipeline.enabled()) m_layerPipeline.applyGravityMode(false);
-                m_interactiveOverride = false;
-            }
+            // A held direction ends with the showing. madalone (v1.6.6): through endSteer(), which leaves gravity
+            // mode on when Auto-rotate was on before the direction was taken; up to v1.6.5 this switched it off
+            // either way, and a rain that ran again afterwards no longer rotated.
+            endSteer();
             m_autoRotateWasActive = false;
             m_slowOverride = false;
             m_sim.clearSubliminalCells();
@@ -688,14 +754,17 @@ void MatrixRainItem::setDisplayOff(bool off) {
             m_gravity.stopAutoRotation();
         } else {
             if (m_running && !m_timer.isActive()) {
-                m_timer.start(qBound(TICK_MIN_MS,
-                    static_cast<int>(TICK_BASE_MS / m_sim.speed()),
-                    TICK_MAX_MS));
+                m_timer.start(speedIntervalMs());
             }
             // Auto-rotation resumes only for the Auto-rotate setting: a d-pad direction (or the remembered one)
             // runs on gravity mode too, and must stay put through screen-off (the setRunning(true) rule)
-            if (m_running && m_sim.gravityMode() && !m_interactiveOverride)
-                m_gravity.startAutoRotation();
+            resumeAutoRotation();
+            // madalone (v1.6.6): an atlas build that is still waiting runs now. componentComplete()'s retry is
+            // skipped while the display is off, so this is what picks up a first build that could not run then.
+            if (m_needsAtlasRebuild) {
+                polish();
+                update();
+            }
         }
         emit displayOffChanged();
     }

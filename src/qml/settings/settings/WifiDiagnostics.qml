@@ -254,10 +254,14 @@ Popup {
                     value: wifiDiagnostics.channelOf(Wifi.currentNetwork.frequency)
                 }
 
-                // connection drops since the remote started
+                // connection drops since the remote started, or since "Reset counters" (v1.6.6: the label says which)
                 Components.KeyValueRow {
-                    //: Number of times the WiFi connection was lost since the remote started
-                    key: qsTr("Drops since start-up")
+                    objectName: "dropCountRow"
+                    key: Wifi.disconnectCountReset
+                         //: Number of times the WiFi connection was lost since the user reset the counters
+                         ? qsTr("Drops since reset")
+                         //: Number of times the WiFi connection was lost since the remote started
+                         : qsTr("Drops since start-up")
                     value: Wifi.disconnectCount
                 }
 

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 madalone. v1.6.5 — Matrix's two ways to steer on the screensaver's General behavior: "DPAD
 // interactive" and "Touch directions" may both be on, the page then shows "Remember direction" once (the row under DPAD
 // interactive; both rows set the same switch), and the keypad walks every shown row down and back up.
+// v1.6.6: while Auto-rotate is on, the "Remember direction" row says that it is not used.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick 2.15
@@ -67,6 +68,39 @@ Item {
             compare(shown("tapDirPersistSwitch"), data.touchRow, "the row under Touch directions");
             compare(shown("touchbarSpeedSwitch"), data.dpad, "Touchbar speed follows DPAD interactive");
             compare(shown("swipeSpeedSwitch"), data.touch, "Swipe speed follows Touch directions");
+        }
+
+        // the SettingRow a control sits in
+        function rowOf(control) {
+            var it = control.parent;
+            while (it && (it.help === undefined || it.title === undefined)) it = it.parent;
+            verify(it, "the control's row");
+            return it;
+        }
+
+        // v1.6.6: while Auto-rotate is on, the screensaver opens rotating and the remembered direction is not used.
+        // The row says so, and the switch stays usable: it still decides whether a direction is stored.
+        function test_rememberDirection_saysWhenItIsNotUsed_data() {
+            return [
+                { tag: "the row under DPAD interactive", dpad: true, touch: false, name: "dpadPersistSwitch" },
+                { tag: "the row under Touch directions", dpad: false, touch: true, name: "tapDirPersistSwitch" }
+            ];
+        }
+        function test_rememberDirection_saysWhenItIsNotUsed(data) {
+            ScreensaverConfig.dpadEnabled = data.dpad;
+            ScreensaverConfig.tapDirection = data.touch;
+            var sw = item(data.name);
+            tryVerify(function() { return sw.visible; }, 2000, "the row shows");
+            var row = rowOf(sw);
+            compare(row.title, "Remember direction");
+            compare(row.help, "", "Auto-rotate off: no note");
+            ScreensaverConfig.gravityMode = true;
+            verify(row.help.indexOf("Auto-rotate") >= 0, "Auto-rotate on: the note names it: '" + row.help + "'");
+            compare(sw.enabled, true, "the switch stays usable");
+            sw.trigger();
+            compare(ScreensaverConfig.dpadPersist, false, "and still switches");
+            ScreensaverConfig.gravityMode = false;
+            compare(row.help, "", "Auto-rotate off again: the note is gone");
         }
 
         // both switches may stay on: turning one on leaves the other alone

@@ -836,6 +836,14 @@ ApplicationWindow {
                     root._nextOpenViaDock = false;
                     // madalone (v1.6.0): the container that may take the input from under the screensaver
                     item.hostContainer = Qt.binding(function() { return containerMain.item; });
+                    // madalone (v1.6.6): a screensaver that gets ready while the display is off starts with
+                    // displayOff set. onPowerModeChanged below sets it only on an item that exists: one that was
+                    // still loading when the display went off, or that was opened in the dark, animated unseen
+                    // until the next wake.
+                    if (Power.powerMode === PowerModes.Low_power || Power.powerMode === PowerModes.Suspend) {
+                        console.info("Screensaver ready while the display is off: it opens with displayOff set");
+                        item.displayOff = true;
+                    }
                     item.open();
                 }
             }

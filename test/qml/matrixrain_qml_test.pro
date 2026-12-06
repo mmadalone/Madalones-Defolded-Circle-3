@@ -20,7 +20,8 @@ SOURCES += tst_qml_main.cpp ../../src/ui/inputController.cpp ../../src/logging.c
 HEADERS += ../../src/ui/inputController.h ../../src/core/enums.h ../../src/hardware/hardwareModel.h
 HEADERS += MockScreensaverConfig.h MockHaptic.h \
            MockSignalStrength.h MockBattery.h MockWifi.h \
-           MockEntityController.h MockConfig.h MockTouchSlider.h MockChargingScreenHost.h
+           MockEntityController.h MockConfig.h MockTouchSlider.h MockChargingScreenHost.h \
+           SharedContextMocks.h
 
 # Pull in the project QRC so Components.Switch, Components.Slider etc. resolve.
 # images.qrc bundles loader_small.png + others — without it, a component's

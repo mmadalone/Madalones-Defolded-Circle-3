@@ -225,7 +225,8 @@ ColumnLayout {
             id: autoRotateSmoothnessSlider
             objectName: "autoRotateSmoothnessSlider"
             height: 60
-            from: 5; to: 100; stepSize: 5
+            // madalone (v1.6.6): steps of 1 (5 up to v1.6.5), so that the default, 13, is a value of the slider
+            from: 5; to: 100; stepSize: 1
             value: ScreensaverConfig.autoRotateBend; live: true; showLiveValue: false
             onMoved: ScreensaverConfig.autoRotateBend = value
             onUserInteractionEnded: ScreensaverConfig.autoRotateBend = value

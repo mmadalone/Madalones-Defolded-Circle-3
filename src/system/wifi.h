@@ -166,6 +166,9 @@ class Wifi : public QObject {
     Q_PROPERTY(int disconnectCount READ getDisconnectCount NOTIFY disconnectCountChanged)
     Q_PROPERTY(qint64 currentSessionDurationSec READ getCurrentSessionDurationSec NOTIFY connectionStatsChanged)
     Q_PROPERTY(qint64 secondsSinceLastDisconnect READ getSecondsSinceLastDisconnect NOTIFY connectionStatsChanged)
+    // madalone (v1.6.6): true once resetDiagnosticCounters() has run: disconnectCount then counts from that reset,
+    // not from start-up
+    Q_PROPERTY(bool disconnectCountReset READ getDisconnectCountReset NOTIFY disconnectCountChanged)
 
  public:
     explicit Wifi(core::Api *core, QObject *parent = nullptr);
@@ -189,6 +192,7 @@ class Wifi : public QObject {
     int                  getCurrentEstimatedThroughput() const { return m_currentEstimatedThroughput; }
     QVariantList         getRssiHistory() const;
     int                  getDisconnectCount() const { return m_disconnectCount; }
+    bool                 getDisconnectCountReset() const { return m_disconnectCountReset; }
     qint64               getCurrentSessionDurationSec() const;
     qint64               getSecondsSinceLastDisconnect() const;
 
@@ -201,7 +205,9 @@ class Wifi : public QObject {
     Q_INVOKABLE void disconnect();
     Q_INVOKABLE void reassociate();
     Q_INVOKABLE void setDisplayOff(bool off);
-    Q_INVOKABLE void resetDiagnosticCounters();   // madalone (W13): zero counters + clear ring buffer
+    // madalone (W13): the drop counter to zero and the RSSI ring buffer emptied. v1.6.6: nothing else (it also
+    // restarted the session's clock and forgot the last drop).
+    Q_INVOKABLE void resetDiagnosticCounters();
 
     Q_INVOKABLE void getWifiStatus();
     Q_INVOKABLE void startNetworkScan();
@@ -281,6 +287,7 @@ class Wifi : public QObject {
     static const int kRssiHistoryMax = 60;   // 5 min @ 5 s polling = 60 samples; or 30 min @ 30 s background poll
     QVector<int> m_rssiHistory;              // ring of last N RSSI samples (-100..-30 dBm typical)
     int          m_disconnectCount = 0;
+    bool         m_disconnectCountReset = false;   // madalone (v1.6.6): the count was reset since start-up
     qint64       m_currentSessionStartMs = 0;   // QDateTime::currentMSecsSinceEpoch when CONNECTED (or boot init)
     qint64       m_lastDisconnectMs = 0;        // 0 = none since boot
     QTimer       m_statsTickTimer;              // 1 Hz, fires connectionStatsChanged so QML uptime label re-evaluates

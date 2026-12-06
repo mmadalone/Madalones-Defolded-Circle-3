@@ -10,6 +10,7 @@
 #include "../system/battery.h"
 #include "screensaverClosePolicy.h"
 #include "screensaverInputPolicy.h"
+#include "screensaverSettingsMigration.h"
 #include "screensaverTouchbar.h"
 
 namespace uc {
@@ -26,6 +27,13 @@ ScreensaverConfig::ScreensaverConfig(QObject *parent)
     if (configPath.isEmpty())
         configPath = QCoreApplication::applicationDirPath();
     m_settings = new QSettings(configPath + "/config.ini", QSettings::IniFormat, this);
+
+    // madalone (v1.6.6): one-time corrections of stored values, before anything reads them
+    // (screensaverSettingsMigration.h: Matrix "Rotation speed" and "Trail bend")
+    const QStringList corrected = ui::migrateScreensaverSettings(*m_settings);
+    for (const QString &line : corrected) {
+        qCInfo(lcScreensaver).noquote() << "Stored setting corrected:" << line;
+    }
 
     qmlRegisterSingletonType<ScreensaverConfig>(
         "ScreensaverConfig", 1, 0, "ScreensaverConfig",
@@ -245,7 +253,8 @@ QString ScreensaverConfig::keyDirection(const QString &key) const {
 }
 
 QString ScreensaverConfig::directionToRestore() const {
-    return ui::directionToRestore(theme(), dpadPersist(), dpadEnabled(), tapDirection(), lastDirection());
+    return ui::directionToRestore(theme(), dpadPersist(), dpadEnabled(), tapDirection(), gravityMode(),
+                                  lastDirection());
 }
 
 // --- resetDefaults: wipe all charging/* keys, then re-broadcast NOTIFY signals so

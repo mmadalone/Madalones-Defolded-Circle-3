@@ -27,6 +27,7 @@ class GravityDirection : public QObject {
     bool isAutoRotating() const { return m_autoRotateTimer.isActive(); }
     /// @brief Set rotation speed in radians per tick (higher = faster rotation).
     void setAutoRotateSpeed(float radiansPerTick) { m_autoRotateSpeed = radiansPerTick; }
+    float autoRotateSpeed() const { return m_autoRotateSpeed; }
     float autoAngle() const { return m_autoAngle; }
     /// @brief Advance auto-rotation by one tick. Called from RainSimulation or tests.
     void tickAutoRotation() { autoRotateTick(); }

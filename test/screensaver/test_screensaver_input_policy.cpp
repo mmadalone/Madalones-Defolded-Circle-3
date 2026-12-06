@@ -158,19 +158,27 @@ void testScreensaverInputPolicy::directionToRestore_data() {
     QTest::addColumn<bool>("remember");
     QTest::addColumn<bool>("dpad");
     QTest::addColumn<bool>("touch");
+    QTest::addColumn<bool>("autoRotate");
     QTest::addColumn<QString>("restored");
-    QTest::newRow("matrix, DPAD interactive")
-        << QStringLiteral("matrix") << true << true << false << QStringLiteral("up");
-    QTest::newRow("matrix, Touch directions")
-        << QStringLiteral("matrix") << true << false << true << QStringLiteral("up");
-    QTest::newRow("matrix, both") << QStringLiteral("matrix") << true << true << true << QStringLiteral("up");
-    QTest::newRow("matrix, neither") << QStringLiteral("matrix") << true << false << false << QString();
-    QTest::newRow("matrix, Remember direction off") << QStringLiteral("matrix") << false << true << true << QString();
-    QTest::newRow("unknown name") << QStringLiteral("aurora") << true << true << false << QStringLiteral("up");
-    QTest::newRow("tvstatic") << QStringLiteral("tvstatic") << true << true << true << QString();
-    QTest::newRow("starfield") << QStringLiteral("starfield") << true << true << true << QString();
-    QTest::newRow("minimal") << QStringLiteral("minimal") << true << true << true << QString();
-    QTest::newRow("analog") << QStringLiteral("analog") << true << true << true << QString();
+    const QString up = QStringLiteral("up");
+    const QString matrix = QStringLiteral("matrix");
+    QTest::newRow("matrix, DPAD interactive") << matrix << true << true << false << false << up;
+    QTest::newRow("matrix, Touch directions") << matrix << true << false << true << false << up;
+    QTest::newRow("matrix, both") << matrix << true << true << true << false << up;
+    QTest::newRow("matrix, neither") << matrix << true << false << false << false << QString();
+    QTest::newRow("matrix, Remember direction off") << matrix << false << true << true << false << QString();
+    QTest::newRow("unknown name") << QStringLiteral("aurora") << true << true << false << false << up;
+    QTest::newRow("tvstatic") << QStringLiteral("tvstatic") << true << true << true << false << QString();
+    QTest::newRow("starfield") << QStringLiteral("starfield") << true << true << true << false << QString();
+    QTest::newRow("minimal") << QStringLiteral("minimal") << true << true << true << false << QString();
+    QTest::newRow("analog") << QStringLiteral("analog") << true << true << true << false << QString();
+    // v1.6.6, "Auto-rotate wins": with Auto-rotate on the screensaver opens rotating, whatever else is on
+    QTest::newRow("matrix, Auto-rotate, DPAD interactive") << matrix << true << true << false << true << QString();
+    QTest::newRow("matrix, Auto-rotate, Touch directions") << matrix << true << false << true << true << QString();
+    QTest::newRow("matrix, Auto-rotate, both") << matrix << true << true << true << true << QString();
+    QTest::newRow("unknown name, Auto-rotate") << QStringLiteral("aurora") << true << true << false << true << QString();
+    QTest::newRow("matrix, Auto-rotate, Remember direction off") << matrix << false << true << true << true << QString();
+    QTest::newRow("tvstatic, Auto-rotate") << QStringLiteral("tvstatic") << true << true << true << true << QString();
 }
 
 void testScreensaverInputPolicy::directionToRestore() {
@@ -178,8 +186,9 @@ void testScreensaverInputPolicy::directionToRestore() {
     QFETCH(bool, remember);
     QFETCH(bool, dpad);
     QFETCH(bool, touch);
+    QFETCH(bool, autoRotate);
     QFETCH(QString, restored);
-    QCOMPARE(::directionToRestore(theme, remember, dpad, touch, QStringLiteral("up")), restored);
+    QCOMPARE(::directionToRestore(theme, remember, dpad, touch, autoRotate, QStringLiteral("up")), restored);
 }
 
 QTEST_APPLESS_MAIN(testScreensaverInputPolicy)

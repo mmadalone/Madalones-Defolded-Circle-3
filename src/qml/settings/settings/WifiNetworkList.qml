@@ -1,4 +1,5 @@
 // Copyright (c) 2022-2023 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
+// Copyright (c) 2026 madalone. The networks' strength icon is drawn by the UI (WifiStrengthIcon, v1.6.6).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick 2.15
@@ -10,6 +11,7 @@ import Wifi.SignalStrength 1.0
 import Wifi.Security 1.0
 
 import "qrc:/components" as Components
+import "qrc:/components/overlays" as Overlays
 
 ListView {
     id: wifiNetworkList
@@ -464,31 +466,12 @@ ListView {
                 color: modelData.identifier === Wifi.currentNetwork.identifier && Wifi.isConnected ? colors.green : colors.transparent
             }
 
-            Components.Icon {
-                icon: "uc:wifi"
-                color: colors.divider
-                anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
-                size: 60
-            }
-
-            Components.Icon {
+            // madalone (v1.6.6): drawn by WifiStrengthIcon. The strength glyphs that were laid over a full fan
+            // here ("uc:wifi-01/02/03") are all the full fan in the icon font a custom UI gets, so every network
+            // looked equally strong.
+            Overlays.WifiStrengthIcon {
                 id: currentNetworkStrenght
-                icon: {
-                    switch (modelData.signalStrength) {
-                    case SignalStrength.NONE:
-                        return "";
-                    case SignalStrength.WEAK:
-                        return "uc:wifi-01";
-                    case SignalStrength.OK:
-                    case SignalStrength.GOOD:
-                        return "uc:wifi-02";
-                    case SignalStrength.EXCELLENT:
-                        return "uc:wifi-03";
-                    default:
-                        return "";
-                    }
-                }
-                opacity: icon === "" ? 0 : 1
+                strength: modelData.signalStrength
                 size: 60
                 anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
             }

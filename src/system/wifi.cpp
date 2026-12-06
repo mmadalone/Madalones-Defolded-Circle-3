@@ -707,13 +707,14 @@ qint64 Wifi::getSecondsSinceLastDisconnect() const {
 
 void Wifi::resetDiagnosticCounters() {
     qCDebug(lcHwWifi()) << "Resetting WiFi diagnostic counters";
+    // madalone (v1.6.6): the drop counter and the signal history, which is what the page's confirmation says. Up to
+    // v1.6.5 this also restarted the session's clock (m_currentSessionStartMs), although the connection had not
+    // restarted, and forgot the last drop (m_lastDisconnectMs), so the page read "None since start-up" after drops.
     m_disconnectCount = 0;
-    m_lastDisconnectMs = 0;
-    m_currentSessionStartMs = QDateTime::currentMSecsSinceEpoch();
+    m_disconnectCountReset = true;
     m_rssiHistory.clear();
     emit disconnectCountChanged();
     emit rssiHistoryChanged();
-    emit connectionStatsChanged();
 }
 
 }  // namespace hw

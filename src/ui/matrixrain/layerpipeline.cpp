@@ -257,16 +257,23 @@ void LayerPipeline::syncLayerConfig(const RainSimulation &primarySim, int autoRo
         // Trail length scaled by percentage
         ls.setTrailLength(primarySim.trailLength() * m_layers[i].trailPct / 100);
         // Forward common config
-        ls.setDirection(primarySim.direction());
         ls.setCharset(primarySim.charset());
         ls.setGlow(primarySim.glow());
         ls.setInvertTrail(primarySim.invertTrail());
         ls.setDepthEnabled(primarySim.depthEnabled());
         ls.setDepthIntensity(primarySim.depthIntensity());
         ls.setDepthOverlay(primarySim.depthOverlay());
-        // Gravity
-        ls.setGravityMode(primarySim.gravityMode());
-        ls.setGravityLerpRate(0.02f + (autoRotateBend - 5) * 0.00768f);
+        // Direction and gravity: the layers rain the way the primary rain does (madalone v1.6.6). In gravity mode
+        // they take the vector it heads for, whoever set that (the rotation or a held direction); otherwise its
+        // Direction, and a layer still in gravity mode leaves it for that direction. Up to v1.6.5 a layer in
+        // gravity mode was only told to be in it: a direction held before the first sync never reached the layers.
+        if (primarySim.gravityMode()) {
+            ls.setGravityMode(true);
+            ls.setGravityDirection(primarySim.dxF(), primarySim.dyF());
+        } else {
+            ls.leaveGravityModeFor(primarySim.direction());
+        }
+        ls.setGravityLerpRate(gravityLerpRateForBend(autoRotateBend));
 
         if (m_layers[i].isInteractive) {
             // Mid layer gets all glitch/message/subliminal settings
@@ -336,8 +343,12 @@ void LayerPipeline::applyDirection(const QString &dir) {
     for (int i = 0; i < LAYER_COUNT; ++i) m_layers[i].sim.setDirection(dir);
 }
 
-void LayerPipeline::applyGravityMode(bool g) {
-    for (int i = 0; i < LAYER_COUNT; ++i) m_layers[i].sim.setGravityMode(g);
+void LayerPipeline::applyGravityOn() {
+    for (int i = 0; i < LAYER_COUNT; ++i) m_layers[i].sim.setGravityMode(true);
+}
+
+void LayerPipeline::applyGravityOff(const QString &direction) {
+    for (int i = 0; i < LAYER_COUNT; ++i) m_layers[i].sim.leaveGravityModeFor(direction);
 }
 
 void LayerPipeline::applyGravityDirection(float dx, float dy) {

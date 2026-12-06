@@ -380,7 +380,8 @@ class MockScreensaverConfig : public QObject {
     Q_INVOKABLE QString keyAction(const QString &key) const { return uc::ui::keyAction(m_theme, key, m_dpadEnabled); }
     Q_INVOKABLE QString keyDirection(const QString &key) const { return uc::ui::keyDirection(key); }
     Q_INVOKABLE QString directionToRestore() const {
-        return uc::ui::directionToRestore(m_theme, m_dpadPersist, m_dpadEnabled, m_tapDirection, m_lastDirection);
+        return uc::ui::directionToRestore(m_theme, m_dpadPersist, m_dpadEnabled, m_tapDirection, m_gravityMode,
+                                          m_lastDirection);
     }
     // ScreensaverConfig::touchbarSteps returns the same map (src/ui/screensaverTouchbar.h)
     Q_INVOKABLE QVariantMap touchbarSteps(int remainder, int travel) const {
@@ -531,8 +532,8 @@ class MockScreensaverConfig : public QObject {
         setGlitchChaosScatterLength(8);
         setDirection("down");
         setGravityMode(false);
-        setAutoRotateSpeed(50);
-        setAutoRotateBend(50);
+        setAutoRotateSpeed(30);
+        setAutoRotateBend(13);
         setMessages("");
         setMessagesEnabled(true);
         setMessageInterval(10);
@@ -810,8 +811,8 @@ class MockScreensaverConfig : public QObject {
     int m_glitchChaosScatterLength{8};
     QString m_direction{"down"};
     bool m_gravityMode{false};
-    int m_autoRotateSpeed{50};
-    int m_autoRotateBend{50};
+    int m_autoRotateSpeed{30};
+    int m_autoRotateBend{13};
     QString m_messages{""};
     bool m_messagesEnabled{true};
     int m_messageInterval{10};

@@ -73,13 +73,18 @@ inline QString keyAction(const QString& theme, const QString& key, bool dpadInte
 }
 
 /**
- * The direction the screensaver opens with ("" for none): Matrix only, with "Remember direction" on and one of the two
- * ways to steer on (DPAD interactive, Touch directions). Up to v1.6.4 every theme got it, and TV Static flashed when it
- * opened.
+ * The direction the screensaver opens with ("" for none): Matrix only, with "Remember direction" on, one of the two
+ * ways to steer on (DPAD interactive, Touch directions) and "Auto-rotate" off. Up to v1.6.4 every theme got it, and TV
+ * Static flashed when it opened.
+ *
+ * madalone (v1.6.6): not with Auto-rotate on ("Auto-rotate wins"). The remembered direction is handed to the rain as
+ * a held direction, and a held direction stops the rotation until OK is pressed twice: with both settings on, the
+ * screensaver opened on the remembered direction every time and Auto-rotate did nothing. The direction stays stored
+ * and is used again once Auto-rotate is off.
  */
 inline QString directionToRestore(const QString& theme, bool rememberDirection, bool dpadInteractive,
-                                  bool touchDirections, const QString& lastDirection) {
-    if (!loadsMatrix(theme) || !rememberDirection || (!dpadInteractive && !touchDirections)) {
+                                  bool touchDirections, bool autoRotate, const QString& lastDirection) {
+    if (!loadsMatrix(theme) || !rememberDirection || (!dpadInteractive && !touchDirections) || autoRotate) {
         return QString();
     }
     return lastDirection;

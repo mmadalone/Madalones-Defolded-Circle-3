@@ -33,7 +33,12 @@ seconds without Qt and names each missing piece. It checks:
   - `chargingScreenLoader.active` is assigned something other than `false` in exactly five places, wherever the
     assignment stands on its line (the idle timer, the two timers above, the dock handler, the wake branch): a sixth
     place that opens the screensaver would need the same guard;
-  - the Loader's own binding is `active: HwInfo.modelNumber === "DEV"` (the desktop simulator only).
+  - the Loader's own binding is `active: HwInfo.modelNumber === "DEV"` (the desktop simulator only);
+  - (v1.6.6, not the quick undock check itself, but wiring in the same handler that no test loads either) the
+    Loader's Ready handler sets `item.displayOff = true;` under `if (Power.powerMode === PowerModes.Low_power ||
+    Power.powerMode === PowerModes.Suspend) {`, before `item.open();`: a screensaver that gets ready while the display
+    is off (it was still loading when the display went off, or it was opened in the dark) otherwise animates unseen
+    until the next wake.
 
   src/main.cpp
   - the handlers of ScreensaverConfig's closeOnWakeChanged and undockCloseMsChanged push the new value;
@@ -94,8 +99,8 @@ FILES = (MAIN_QML, MAIN_CPP, HW_CTRL)
 # every kind of message the check can give; the self-test must have a case for each
 KINDS = ("import", "binding", "binding-property", "binding-value", "close-handler", "close-call", "timer",
          "timer-guard", "timer-guard-step", "wake", "wake-active", "wake-pending", "wake-condition", "wake-body",
-         "openers", "loader-active", "handler", "handler-push", "startup-push", "startup-order", "hardware",
-         "hardware-order")
+         "openers", "loader-active", "ready-dark", "ready-dark-order", "handler", "handler-push", "startup-push",
+         "startup-order", "hardware", "hardware-order")
 
 OPEN = "chargingScreenLoader.active = true;"
 PENDING_GUARD = "if (UndockCheck.undockPending) {"
@@ -108,6 +113,10 @@ LOADER_ACTIVE = 'HwInfo.modelNumber === "DEV"'
 # an assignment to the Loader's `active` (not a comparison), and the one kind that opens nothing
 ASSIGNMENT = re.compile(r"chargingScreenLoader\s*\.\s*active\s*[-+*/%&|^]?=(?!=)")
 ASSIGNS_FALSE = re.compile(r"chargingScreenLoader\s*\.\s*active\s*=[ \t]*false[ \t]*(?:;|\}|$)", re.MULTILINE)
+# v1.6.6: the Loader's Ready handler, for a screensaver that gets ready while the display is off
+READY_DARK = "if (Power.powerMode === PowerModes.Low_power || Power.powerMode === PowerModes.Suspend) {"
+READY_DARK_SET = "item.displayOff = true;"
+READY_OPEN = "item.open();"
 # (timer id, what it is for the user)
 GUARDED_TIMERS = (("dockedRearmTimer", '"Run after dismissal while docked"'),
                   ("dockChimeGraceTimer", "the dock chime's grace timer"))
@@ -357,6 +366,18 @@ def check_main_qml(text: str) -> Findings:
                                    f"`active: {LOADER_ACTIVE}` (the desktop simulator only). A binding that can be "
                                    f"true on a remote, or none (a Loader is active by default), opens the screensaver "
                                    f"without asking UndockCheck.undockPending.")
+
+    dark_at = line_pos(loader, READY_DARK)
+    open_at = line_pos(loader, READY_OPEN)
+    if dark_at < 0 or line_pos(block_after(loader, dark_at), READY_DARK_SET) < 0:
+        found.add("ready-dark", f"{label}: the Loader `chargingScreenLoader` no longer has `{READY_DARK}` with "
+                                f"`{READY_DARK_SET}` in its Ready handler: a screensaver that gets ready while the "
+                                f"display is off would animate unseen until the next wake (onPowerModeChanged sets "
+                                f"displayOff only on a screensaver that already exists).")
+    elif open_at < 0 or dark_at > open_at:
+        found.add("ready-dark-order", f"{label}: in the Ready handler of `chargingScreenLoader`, `{READY_DARK}` no "
+                                      f"longer comes before `{READY_OPEN}`: the screensaver would open, and its theme "
+                                      f"start, before it is told that the display is off.")
     return found
 
 
@@ -485,6 +506,13 @@ def self_test(texts: dict) -> int:
     loader_at, loader = block_with(qml, "Loader", r"id:\s*chargingScreenLoader\s*$")
     loader_line = re.search(r"^[ \t]*active\s*:[^\n]*\n", loader, re.MULTILINE)
     loader_line = loader_line.group(0) if loader_line else ""
+    dark_rel = line_pos(loader, READY_DARK)
+    dark_at = loader_at + dark_rel if loader and dark_rel >= 0 else -1
+    dark = block_after(loader, dark_rel) if dark_rel >= 0 else ""
+    # the whole `if (...) { ... }` with its indentation and line end, to move it behind item.open()
+    dark_lines = re.search(r"^[ \t]*" + re.escape(dark) + r"\n", qml, re.MULTILINE) if dark else None
+    dark_lines = dark_lines.group(0) if dark_lines else ""
+    open_line = " " * 20 + READY_OPEN + "\n"
     hw_register = "    qmlRegisterSingletonType<UndockCheck>("
 
     def created_late(stmt):
@@ -579,6 +607,20 @@ def self_test(texts: dict) -> int:
          "loader-active", "no longer has the one binding"),
         ("the Loader's own binding, removed", MAIN_QML, inside(qml, loader_at, loader, loader_line, ""),
          "loader-active", "no longer has the one binding"),
+        ("displayOff no longer set on a screensaver that gets ready in the dark", MAIN_QML,
+         inside(qml, dark_at, dark, READY_DARK_SET, ""), "ready-dark", "would animate unseen until the next wake"),
+        ("that line, commented out", MAIN_QML,
+         inside(qml, dark_at, dark, READY_DARK_SET, "// " + READY_DARK_SET), "ready-dark", "would animate unseen"),
+        ("that line, setting false", MAIN_QML,
+         inside(qml, dark_at, dark, READY_DARK_SET, "item.displayOff = false;"), "ready-dark", "would animate unseen"),
+        ("its condition without Suspend", MAIN_QML,
+         once(qml, READY_DARK, "if (Power.powerMode === PowerModes.Low_power) {"), "ready-dark", "would animate unseen"),
+        ("its condition asking the wrong mode", MAIN_QML,
+         once(qml, READY_DARK, READY_DARK.replace("PowerModes.Low_power", "PowerModes.Idle")),
+         "ready-dark", "would animate unseen"),
+        ("the whole block moved behind item.open()", MAIN_QML,
+         once(once(qml, dark_lines, ""), open_line, open_line + dark_lines) if dark_lines else qml,
+         "ready-dark-order", "before it is told that the display is off"),
         ("the handler of closeOnWakeChanged", MAIN_CPP,
          once(cpp, "&uc::ScreensaverConfig::closeOnWakeChanged, undockCheck,",
               "&uc::ScreensaverConfig::closeOnWakeChanged, nullptr,"),

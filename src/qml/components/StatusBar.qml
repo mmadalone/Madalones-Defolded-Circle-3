@@ -14,6 +14,7 @@ import SoftwareUpdate 1.0
 import Entity.Controller 1.0
 
 import "qrc:/components" as Components
+import "qrc:/components/overlays" as Overlays
 
 Item {
     width: parent.width; height: 40
@@ -266,48 +267,15 @@ Item {
 
 
         // wifi icon — always-visible signal indicator (madalone)
-        Components.Icon {
+        // madalone (v1.6.6): drawn by WifiStrengthIcon. The strength glyphs this block laid over the full fan
+        // ("uc:wifi-01/02/03") are all the full fan in the icon font a custom UI gets, so every strength looked alike.
+        Overlays.WifiStrengthIcon {
             Layout.leftMargin: -10
             Layout.rightMargin: -10
 
-            icon: "uc:wifi"
-            color: colors.offwhite
-            opacity: 1.0
             size: 60
-            visible: true
-
-            Components.Icon {
-                size: 60
-                icon: {
-                    if (!Wifi.isConnected) return "";
-                    switch (Wifi.currentNetwork.signalStrength) {
-                    case SignalStrength.NONE:
-                        return "";
-                    case SignalStrength.WEAK:
-                        return "uc:wifi-01";
-                    case SignalStrength.OK:
-                    case SignalStrength.GOOD:
-                        return "uc:wifi-02";
-                    case SignalStrength.EXCELLENT:
-                        return "uc:wifi-03";
-                    default:
-                        return "";
-                    }
-                }
-                color: colors.offwhite
-                opacity: icon === "" ? 0 : 1
-                anchors.centerIn: parent
-            }
-
-            Rectangle {
-                width: 30
-                height: 2
-                color: colors.red
-                rotation: -45
-                transformOrigin: Item.Center
-                anchors.centerIn: parent
-                visible: !Wifi.isConnected
-            }
+            connected: Wifi.isConnected
+            strength: Wifi.currentNetwork.signalStrength
         }
 
         // battery icon

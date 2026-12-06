@@ -153,7 +153,11 @@ class LayerPipeline {
     // Each forwards a config change from MatrixRainItem to all 3 layer sims.
     // Caller is responsible for calling these only when layers are enabled.
     void applyDirection(const QString &dir);
-    void applyGravityMode(bool g);
+    // Gravity mode on for every layer; off only together with the direction the layers come back to, the primary
+    // rain's (RainSimulation::leaveGravityModeFor). madalone (v1.6.6): up to v1.6.5 each layer came back to a
+    // direction it had saved itself, "down" when it had entered gravity mode before its first sync.
+    void applyGravityOn();
+    void applyGravityOff(const QString &direction);
     void applyGravityDirection(float dx, float dy);
     void applyGravityLerpRate(float rate);
     void applySpawnSuppress(bool v);
@@ -205,6 +209,8 @@ class LayerPipeline {
     // input handlers and enter/tap dispatch.
     RainSimulation &midSim()             { return m_layers[1].sim; }
     const GlyphAtlas &midAtlas() const   { return m_layers[1].atlas; }
+    // Read-only view of one layer's simulation, 0 = far .. LAYER_COUNT - 1 = near (MatrixRainItem::motionState)
+    const RainSimulation &layerSim(int layer) const { return m_layers[layer].sim; }
 
     // Combined atlas image for GPU upload in updatePaintNode. Cleared after upload
     // via clearCombinedAtlasImage to free the CPU-side QImage.

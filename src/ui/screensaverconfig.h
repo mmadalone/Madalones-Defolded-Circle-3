@@ -147,8 +147,11 @@ public:
     // === Direction / gravity ===
     SCRN_STRING(direction,         "charging/matrixDirection",        "down")
     SCRN_BOOL(gravityMode,         "charging/matrixGravity",         false)
-    SCRN_INT(autoRotateSpeed,      "charging/matrixAutoRotateSpeed",  50)
-    SCRN_INT(autoRotateBend,       "charging/matrixAutoRotateBend",   50)
+    // madalone (v1.6.6): 30 and 13 (50 and 50 up to v1.6.5, when a value of 50 was never applied: the rotation
+    // ran at the rate 30 stands for and, without Rain layers, the trails bent at about the rate 13 stands for; Rain
+    // layers did bend at 50). Stored values are corrected once (screensaverSettingsMigration.h).
+    SCRN_INT(autoRotateSpeed,      "charging/matrixAutoRotateSpeed",  30)
+    SCRN_INT(autoRotateBend,       "charging/matrixAutoRotateBend",   13)
 
     // === Messages ===
     SCRN_STRING(messages,          "charging/matrixMessages",         "")
@@ -374,8 +377,8 @@ public:
     Q_INVOKABLE QString keyAction(const QString &key) const;
     /// The direction a steering key turns the Matrix rain to ("" for the other keys)
     Q_INVOKABLE QString keyDirection(const QString &key) const;
-    /// The direction the screensaver opens with ("" for none): Matrix only, with "Remember direction" on and DPAD
-    /// interactive or Touch directions on
+    /// The direction the screensaver opens with ("" for none): Matrix only, with "Remember direction" on, DPAD
+    /// interactive or Touch directions on, and Auto-rotate off (v1.6.6: Auto-rotate wins at the opening)
     Q_INVOKABLE QString directionToRestore() const;
     /// @}
 

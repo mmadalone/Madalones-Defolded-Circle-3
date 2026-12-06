@@ -15,24 +15,47 @@
 
 static constexpr int MAX_TRAIL_HISTORY = 180;  // max trail length + headroom (3× original)
 
+// The rain's tick, in one place (madalone v1.6.6): MatrixRainItem's timer, the 3x slow-down of a held OK and the
+// timing of messages and subliminals all take the interval from rainTickIntervalMs(). Up to v1.6.5 each of the three
+// had its own copy of these numbers, and the simulation's copy capped the interval at 150 ms while the timer went up
+// to 300: at speeds below a third, messages and subliminals came up to 1.65 times later than set.
+static constexpr int RAIN_TICK_BASE_MS = 50;   // the interval at speed 1.0 (20 FPS)
+static constexpr int RAIN_TICK_MIN_MS  = 25;   // the fastest tick (40 FPS)
+static constexpr int RAIN_TICK_MAX_MS  = 300;  // the slowest tick; the Animation speed slider's lowest speed, 0.2, gives 250 ms
+
+/// The tick interval in ms for a rain speed (speed > 0; RainSimulation keeps it at 0.1 or more)
+inline int rainTickIntervalMs(qreal speed) {
+    return qBound(RAIN_TICK_MIN_MS, static_cast<int>(RAIN_TICK_BASE_MS / speed), RAIN_TICK_MAX_MS);
+}
+
+/// "Trail bend" (5-100 %) as the share of the way a stream's direction moves towards the rain's direction per tick
+/// in gravity mode (setGravityLerpRate): 0.02 at 5 %, 0.75 at 100 %. One mapping for the rain and the Rain layers.
+inline float gravityLerpRateForBend(int bendPercent) {
+    return 0.02f + (bendPercent - 5) * 0.00768f;
+}
+
 class GlyphAtlas;
 
 /// @brief Per-stream state for a single rain column/trail.
 /// Head advances 1 cell per tick along the (dx, dy) direction vector.
 /// Maintains a position history ring buffer for curved trail rendering.
 struct StreamState {
-    int  headCol;       // current head column position (rounded from float)
-    int  headRow;       // current head row position (rounded from float)
-    int  dx, dy;        // direction vector per tick (-1/0/+1 each, derived from float)
-    float headColF;     // fractional column position (continuous movement)
-    float headRowF;     // fractional row position (continuous movement)
-    float dxF, dyF;     // float direction vector (unit length, continuous angle)
-    int  trailLength;   // visible trail cells behind head
-    int  colorVariant;  // atlas color variant (rainbow mode)
-    bool active;        // currently raining
-    int  pauseTicks;    // countdown before restarting
-    int  stutterFrames; // > 0 = stream paused (stutter glitch)
-    int  flashFrames;   // > 0 = stream at full brightness (flash glitch)
+    int  headCol{0};       // current head column position (rounded from float)
+    int  headRow{0};       // current head row position (rounded from float)
+    int  dx{0}, dy{1};     // direction vector per tick (-1/0/+1 each, derived from float)
+    float headColF{0.0f};  // fractional column position (continuous movement)
+    float headRowF{0.0f};  // fractional row position (continuous movement)
+    float dxF{0.0f}, dyF{1.0f};  // float direction vector (unit length, continuous angle)
+    int  trailLength{0};   // visible trail cells behind head
+    int  colorVariant{0};  // atlas color variant (rainbow mode)
+    bool active{false};    // currently raining
+    // madalone (v1.6.6): a stream a tap started ("Stream spawn"). It keeps the direction the tap gave it (gravity mode
+    // does not bend it), is never re-spawned, and is taken out of the list once it has left the screen.
+    bool tapStream{false};
+    int  pauseTicks{0};    // countdown before restarting
+    int  stutterFrames{0}; // > 0 = stream paused (stutter glitch)
+    int  flashFrames{0};   // > 0 = stream at full brightness (flash glitch)
+    int  tapTicksLeft{0};  // a tap stream's remaining life in moving ticks, its guard against never leaving the screen
     float depthFactor{1.0f};  // 3D depth parallax: 0.6 (far/small) to 1.4 (near/large)
     int  ordinal{0};    // index in m_streams (set by initStreams); keys the lane and the lane hue in spawnStream
 
@@ -119,8 +142,16 @@ class RainSimulation {
     void tapFlash(int col, int row, int radius);
     /// @brief Randomize grid characters within radius of (col, row).
     void tapScramble(int col, int row, int radius, int glyphCount);
-    /// @brief Spawn new short streams from (col, row) in random directions.
+    /// @brief Start "Spawn count" streams at (col, row), each in one of the 8 directions and "Spawn length" long.
+    /// They are added at the end of the stream list as tap streams (StreamState::tapStream): they keep their own
+    /// direction, are not re-spawned, and leave the list when they have left the screen. At most TAP_STREAMS_MAX of
+    /// them exist at a time; a tap that finds the list full starts fewer.
+    /// Up to v1.6.5 this looked for a free stream among the rain's own and never found one (madalone v1.6.6).
     void tapSpawn(int col, int row, int colorVariants);
+    /// The most tap streams at a time: what one tap asks for at the highest "Spawn count" (12 - 12/4 + 12/2)
+    static constexpr int TAP_STREAMS_MAX = 15;
+    /// The rain's own streams: the first rainStreamCount() entries of streams(); tap streams come after them
+    int rainStreamCount() const { return m_rainStreamCount; }
     /// @brief Inject a random message centered at (col, row) as pixel-positioned overlay.
     void tapMessage(int col, int row, int colorVariants, float colSp, float rowSp,
                     int messageStepW, int messageGlyphOffset, int glyphW,
@@ -136,11 +167,18 @@ class RainSimulation {
     float dyF() const { return m_dyF; }
     bool gravityMode() const { return m_gravityMode; }
     bool setGravityMode(bool g);
+    /// @brief Gravity mode off, and the rain on @p direction (one of validDirections()) instead of the direction this
+    /// simulation saved when it entered gravity mode; the streams are snapped to it as setGravityMode(false) does.
+    /// Not in gravity mode: the same as setDirection(). For the Rain layers, which come back to the primary rain's
+    /// direction: the one a layer saved itself is "down" when it entered gravity mode before its first sync.
+    /// @return true if gravity mode or the direction changed.
+    bool leaveGravityModeFor(const QString &direction);
     /// @brief Set the target gravity direction vector. Streams lerp toward this over time.
-    /// @return true if the direction actually changed.
+    /// @return true if the simulation is in gravity mode (the vector is ignored otherwise).
     bool setGravityDirection(float dx, float dy);
     /// @brief Set the per-tick lerp rate for stream direction convergence toward gravity target.
     void setGravityLerpRate(float rate) { m_gravityLerpRate = rate; }
+    float gravityLerpRate() const { return m_gravityLerpRate; }
 
     // --- Screen-off "fall-off" support ---
     //
@@ -380,7 +418,11 @@ class RainSimulation {
     void assignDepthColorVariant(StreamState &s, const GlyphAtlas &atlas);
 
  private:
+    void removeTapStreams(bool finishedOnly);
+
+    // the rain's streams (the first m_rainStreamCount entries, set up by initStreams), then the tap streams in flight
     QVector<StreamState> m_streams;
+    int m_rainStreamCount = 0;
     QVector<int> m_charGrid;  // [col * gridRows + row] = glyph index
     QVector<int> m_cellAge;   // per-cell ticks since last stream head visit (Rezmason-inspired residual glow)
     int m_gridCols = 0;       // physical horizontal grid positions

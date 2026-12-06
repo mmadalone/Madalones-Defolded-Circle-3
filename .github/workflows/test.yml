@@ -140,6 +140,51 @@ jobs:
           name: integration-test-results
           path: test/integration/results.xml
 
+  screensaver-real-tests:
+    name: "Screensaver, real objects (QML)"
+    runs-on: ubuntu-latest
+    # madalone (v1.6.6): the app's ChargingScreen.qml and MatrixTheme.qml with the real MatrixRainItem (built as the
+    # app builds it, with its settings binding), the real ScreensaverConfig and the real InputController:
+    # test/screensaver_real. The other suites test these apart (the item with MATRIX_RAIN_TESTING and no settings
+    # object, the QML with a stub rain and a mock of the settings); the faults behind the Auto-rotate report of
+    # 2026-11-21 lived between them. core.cpp needs the QR code generator: the checkout takes the submodules.
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: ""
+
+      - name: Install Mesa for software OpenGL
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri
+
+      - name: Build the real-objects tests
+        working-directory: test/screensaver_real
+        run: |
+          qmake screensaver_real_test.pro "QMAKE_CXXFLAGS += -fsanitize=address -fno-omit-frame-pointer" "QMAKE_LFLAGS += -fsanitize=address"
+          make -j$(nproc)
+
+      - name: Run the real-objects tests
+        working-directory: test/screensaver_real
+        run: xvfb-run --auto-servernum ./test_screensaver_real -v2 -o results.xml,xunitxml
+        env:
+          QT_QUICK_BACKEND: software
+          ASAN_OPTIONS: detect_leaks=0
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: screensaver-real-test-results
+          path: test/screensaver_real/results.xml
+
   setpowermode-drift:
     name: "setPowerMode field-name drift check"
     runs-on: ubuntu-latest
@@ -220,6 +265,29 @@ jobs:
 
       - name: Self-test of the guard check
         run: python3 tools/check_dropped_keys_guard.py --self-test
+
+  wifi-icon:
+    name: "WiFi strength icon wiring"
+    runs-on: ubuntu-latest
+    # Fast standalone job (no Qt install needed). Since v1.6.6 the WiFi fan is drawn by our own component
+    # (src/qml/components/overlays/WifiStrengthIcon.qml), because the strength glyphs upstream lays over the full fan
+    # are all the full fan in the icon font a custom UI gets. Three upstream files use it and no test loads them:
+    # src/qml/components/StatusBar.qml, src/qml/settings/settings/WifiNetworkList.qml and WifiJoin.qml. The first
+    # step names what a merge drops there, file by file (tools/check_wifi_icon.py); the second, the check's
+    # self-test, proves that every kind of message it can give has a case that brings it out. The component itself
+    # is tested by the QML job (test/qml/tst_wifi_strength_icon.qml, tst_wifi_status_chip.qml).
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run wiring check
+        run: python3 tools/check_wifi_icon.py
+
+      - name: Self-test of the check
+        run: python3 tools/check_wifi_icon.py --self-test
 
   workflow-checks:
     name: "Workflow and release-tool checks"

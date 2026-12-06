@@ -116,6 +116,9 @@ test/matrixrain_preview/matrixrain_preview
 test/integration/test_integration
 test/matrixrain/test_matrixrain
 test/qml/test_qml
+test/screensaver_real/test_screensaver_real
+test/screensaver_real/testdir.h
+test/screensaver_real/results.xml
 
 # Hardware test build artifacts (Mod 5 keeper_test + Mod 6 suppressor_test — two levels deep, not caught by test/*/.qmake.stash)
 test/hardware/*/.qmake.stash

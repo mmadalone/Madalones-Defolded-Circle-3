@@ -1869,33 +1869,40 @@ Climate fan</extracomment>
     </message>
     <message>
         <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="148"/>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="213"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="217"/>
         <source>Remember direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="169"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="152"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="220"/>
+        <source>Not used while Auto-rotate is on: the screensaver then opens rotating.</source>
+        <extracomment>Help under &quot;Remember direction&quot; while the Matrix setting &quot;Auto-rotate&quot; is on</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="173"/>
         <source>Touchbar speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="188"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="192"/>
         <source>Touch directions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="191"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="195"/>
         <source>Tap screen zones to change direction. Tap the center four times in a row to close.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="298"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="305"/>
         <source>On the dock, the screensaver comes back this many seconds after it closes, even while you use the remote (not while you reorder a page).</source>
         <extracomment>Help of the &quot;Run after dismissal while docked&quot; slider. &quot;Reorder&quot; is the main screen&apos;s mode for moving entities on a page.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="234"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="241"/>
         <source>Swipe speed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1906,27 +1913,27 @@ Climate fan</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="251"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="258"/>
         <source>Idle screensaver</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="270"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="277"/>
         <source>Idle timeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="291"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="298"/>
         <source>Run after dismissal while docked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="324"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="331"/>
         <source>Atlas profiling overlay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="325"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="332"/>
         <source>Shows atlas build phase timings at the top of the Matrix screensaver. Profiling tool — leave off during normal use.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2760,50 +2767,50 @@ Climate fan</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="241"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="242"/>
         <source>Direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="256"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="257"/>
         <source>Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="257"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="258"/>
         <source>Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="258"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="259"/>
         <source>Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="259"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="260"/>
         <source>Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="276"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="277"/>
         <source>D-R</source>
         <extracomment>Direction down and to the right, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="278"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="279"/>
         <source>D-L</source>
         <extracomment>Direction down and to the left, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="280"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="281"/>
         <source>U-R</source>
         <extracomment>Direction up and to the right, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="282"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="283"/>
         <source>U-L</source>
         <extracomment>Direction up and to the left, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
@@ -4812,7 +4819,7 @@ the Web Configurator</translation>
 <context>
     <name>StatusBar</name>
     <message>
-        <location filename="../../src/qml/components/StatusBar.qml" line="113"/>
+        <location filename="../../src/qml/components/StatusBar.qml" line="114"/>
         <source>Reorder</source>
         <translation>Reorder</translation>
     </message>
@@ -5849,49 +5856,55 @@ Select the QR code to read them on the screen.</translation>
         <translation type="unfinished">Channel</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="260"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="262"/>
+        <source>Drops since reset</source>
+        <extracomment>Number of times the WiFi connection was lost since the user reset the counters</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="264"/>
         <source>Drops since start-up</source>
         <extracomment>Number of times the WiFi connection was lost since the remote started</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="266"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="270"/>
         <source>Current session</source>
         <extracomment>How long the current WiFi connection has lasted</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="268"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="272"/>
         <source>Disconnected</source>
         <translation type="unfinished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="272"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="276"/>
         <source>Since last drop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="292"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="296"/>
         <source>This sets the drop counter to zero and clears the signal history.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="305"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="309"/>
         <source>Close</source>
         <translation type="unfinished">Close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="283"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="287"/>
         <source>Reset counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="291"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="295"/>
         <source>Reset diagnostic counters?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="295"/>
+        <location filename="../../src/qml/settings/settings/WifiDiagnostics.qml" line="299"/>
         <source>Reset</source>
         <translation type="unfinished">Reset</translation>
     </message>
@@ -5948,18 +5961,18 @@ Select the QR code to read them on the screen.</translation>
 <context>
     <name>WifiJoin</name>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiJoin.qml" line="125"/>
+        <location filename="../../src/qml/settings/settings/WifiJoin.qml" line="127"/>
         <source>Join WiFi network?</source>
         <translation>Join WiFi network?</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiJoin.qml" line="195"/>
+        <location filename="../../src/qml/settings/settings/WifiJoin.qml" line="178"/>
         <source>Join</source>
         <extracomment>Join wifi network</extracomment>
         <translation>Join</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiJoin.qml" line="221"/>
+        <location filename="../../src/qml/settings/settings/WifiJoin.qml" line="204"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
@@ -5967,67 +5980,67 @@ Select the QR code to read them on the screen.</translation>
 <context>
     <name>WifiNetworkList</name>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="31"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="33"/>
         <source>Other Networks</source>
         <translation>Other Networks</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="392"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="394"/>
         <source>No networks found</source>
         <translation>No networks found</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="404"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="406"/>
         <source>Join other</source>
         <extracomment>Join other wifi network</extracomment>
         <translation>Join other</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="245"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="247"/>
         <source>Join and disable others</source>
         <extracomment>Wifi network join</extracomment>
         <translation>Join and disable others</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="255"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="257"/>
         <source>Disable</source>
         <extracomment>Wifi network enable or disable</extracomment>
         <translation>Disable</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="255"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="257"/>
         <source>Enable</source>
         <translation>Enable</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="264"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="266"/>
         <source>Delete</source>
         <extracomment>Wifi network delete</extracomment>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="267"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="269"/>
         <source>Remove WiFi network</source>
         <translation>Remove WiFi network</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="267"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="269"/>
         <source>Are you sure you want to remove the network %1?</source>
         <translation>Are you sure you want to remove the network %1?</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="271"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="273"/>
         <source>Remove</source>
         <translation>Remove</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="454"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="456"/>
         <source>Enabled</source>
         <extracomment>State of a saved WiFi network: the remote connects to it</extracomment>
         <translation>Enabled</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="456"/>
+        <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="458"/>
         <source>Disabled</source>
         <extracomment>State of a saved WiFi network: the remote does not connect to it</extracomment>
         <translation>Disabled</translation>
@@ -6153,7 +6166,7 @@ Select the QR code to read them on the screen.</translation>
 <context>
     <name>main</name>
     <message>
-        <location filename="../../src/qml/main.qml" line="1164"/>
+        <location filename="../../src/qml/main.qml" line="1188"/>
         <source>Done</source>
         <translation>Done</translation>
     </message>
