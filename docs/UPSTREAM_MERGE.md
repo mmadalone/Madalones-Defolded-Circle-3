@@ -23,7 +23,7 @@ git fetch upstream refs/tags/vX.Y.Z:refs/upstream-public/vX.Y.Z   # the upstream
 git diff --name-status refs/upstream-public/vX.Y.Z HEAD
 ```
 
-As of v1.6.5 (upstream v0.84.0): 67 upstream files modified, 3 removed (`.github/dependabot.yml`,
+As of v1.6.6 (upstream v0.84.0): 69 upstream files modified, 3 removed (`.github/dependabot.yml`,
 `.github/workflows/openspec-version.yml`, the `CLAUDE.md` symlink), the rest of the tree is upstream's or ours. v1.6.3's
 Messages settings modified four of them for the first time (`src/ui/notification.{h,cpp}`,
 `src/qml/components/Notification.qml`, `src/qml/components/entities/Base.qml`). v1.6.4 modifies none for the first

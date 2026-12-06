@@ -202,16 +202,16 @@ Quick version for anyone who's already set up. v1.6.0 and later need firmware 2.
 
 ```bash
 # 1. Download the release tarball, its signature and the checksums
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.5/remote-ui-v1.6.5-UCR3-static.tar.gz
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.5/remote-ui-v1.6.5-UCR3-static.tar.gz.asc
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.5/remote-ui.hash
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.6/remote-ui-v1.6.6-UCR3-static.tar.gz
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.6/remote-ui-v1.6.6-UCR3-static.tar.gz.asc
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.6/remote-ui.hash
 
 # 2. Verify integrity (SHA256 + GPG signature, see docs/RELEASE_SIGNING.md)
-./scripts/verify-release.sh remote-ui-v1.6.5-UCR3-static.tar.gz remote-ui.hash remote-ui-v1.6.5-UCR3-static.tar.gz.asc
+./scripts/verify-release.sh remote-ui-v1.6.6-UCR3-static.tar.gz remote-ui.hash remote-ui-v1.6.6-UCR3-static.tar.gz.asc
 
 # 3. Install on your device (replace with your UC3 host and web-configurator PIN)
 curl --location "http://${UC3_HOST}/api/system/install/ui?void_warranty=yes" \
-    --form "file=@remote-ui-v1.6.5-UCR3-static.tar.gz" \
+    --form "file=@remote-ui-v1.6.6-UCR3-static.tar.gz" \
     -u "web-configurator:${UC3_PIN}"
 ```
 
@@ -279,9 +279,9 @@ All tagged releases (`v1.2.2+`) ship with a SHA256 hash file; current releases a
 ```bash
 # Verify a download (from a checkout of this repository: the script reads docs/release-pubkey.asc)
 ./scripts/verify-release.sh \
-    remote-ui-v1.6.5-UCR3-static.tar.gz \
+    remote-ui-v1.6.6-UCR3-static.tar.gz \
     remote-ui.hash \
-    remote-ui-v1.6.5-UCR3-static.tar.gz.asc
+    remote-ui-v1.6.6-UCR3-static.tar.gz.asc
 ```
 
 The script checks the hash, and that the signature was made by the project's release key (`8A6F 881E 750D 0CE1 D22A  D58B 3172 A28D ABF0 7621`). It needs `gpg` and `gpgv` and leaves your own keyring alone. A missing signature fails the check; Development Builds (`latest`) are not signed, so check those with `--checksum-only`.
@@ -368,6 +368,8 @@ Custom modifications should follow the mod pattern documented in [`STYLE_GUIDE.m
 ## Version history
 
 [`CHANGELOG.md`](CHANGELOG.md) has the full notes of every release: the fork's releases first, then upstream Unfolded Circle's. The entries below are short summaries.
+
+**v1.6.6** (2026-12-06) — **With Auto-rotate on, the Matrix screensaver opens rotating**, **Stream spawn works**, **the WiFi icon shows the signal strength**, and **a tap that wakes the remote no longer closes the screensaver**. The direction "Remember direction" has stored is used at the opening only while Auto-rotate is off. Rotation speed and Trail bend now apply every value; the defaults are 30 % and 13 %, and the first start corrects stored values once so that the rain looks as it did. A tap throws short streams out of the tapped spot ("Stream spawn", on by default; switch it off under Tap effects for the old look). The WiFi icon lights one to three arcs for the signal, in the status bar, on the device screens and in the list of networks. WiFi diagnostics' "Reset counters" resets the drop counter and the signal history only. With "Close on wake" on Always, and on Undocked off the charger, a tap on a dimmed screensaver is an ordinary tap: with "Double-tap to close" on, the second quick tap closes it. A tap on a screen that is fully off still closes it there. Checked on the maintainer's Remote 3 on firmware 2.13.1 and 2.14.0; the CHANGELOG has the limits.
 
 **v1.6.5** (2026-11-26) — **Close on wake closes the screensaver soon after you lift the remote** ([GitHub issue #3](https://github.com/mmadalone/Madalones-Defolded-Circle-3/issues/3)), **buttons close it when you let go**, and **TV Static's "Flash on tap" flashes on a tap**. With Undocked or Always the UI now reads the charger itself four times a second while the screensaver shows on the charger, and closes it once the remote has been off the charger for the new **Undock delay** (500–2000 ms, default 500): under a second after the charger reading changes at the default, where v1.6.4 waited for the remote's battery check, a few seconds. Raise the delay if bumping your charger closes the screensaver. A button now closes the screensaver when you let go of it, and a button still held when something else closes it does nothing more on the screen behind. On Starfield, Minimal, Analog and TV Static every button closes it; only Matrix uses buttons to steer. On TV Static a single tap plays a channel flash (with "Flash on tap" and "Double-tap to close" on, the defaults), and the theme no longer flashes when it opens. "DPAD interactive" and "Touch directions" may both be on. Checked on the maintainer's Remote 3 on firmware 2.12.1; the CHANGELOG says what was not tried there.
 

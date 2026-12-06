@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.84.0`.
 
-## Unreleased
+## v1.6.6 — 2026-12-06 — Matrix opens rotating with Auto-rotate on; Stream spawn works; the WiFi icon shows the signal strength; a tap that wakes the remote keeps the screensaver
 
-Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 with test builds 1.6.5-autorotate1 and 1.6.5-autorotate2 (firmware 2.13.1 and 2.14.0).
+Needs firmware 2.12.0 or newer, like v1.6.0. Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 with test builds 1.6.5-autorotate1 and 1.6.5-autorotate2 (firmware 2.13.1 and 2.14.0).
 
 ### Changed
 
@@ -149,8 +149,8 @@ Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 
   differences from upstream's file and what to do at the next merge; `docs/RELEASE_SIGNING.md` §6 has the release
   job's steps. Checked on GitHub on 2026-11-27 (UTC), on a branch, before it reached `main`: a push run (every test job, the device
   build and its bundle check; no release job) and a manual dry run of the release steps (both builds, signing with
-  the release key, the verification script on the signed files, the notes of 1.6.5). No release has been published
-  through it yet.
+  the release key, the verification script on the signed files, the notes of 1.6.5). v1.6.6 is the first release
+  published through it.
 
 ## v1.6.5 — 2026-11-26 — Close on wake closes soon after a lift; buttons close the screensaver when you let go; TV Static's Flash on tap
 

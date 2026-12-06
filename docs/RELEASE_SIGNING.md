@@ -100,9 +100,9 @@ After downloading a release tarball, its `.asc` and `remote-ui.hash` from GitHub
 
 ```bash
 ./scripts/verify-release.sh \
-    remote-ui-v1.6.5-UCR3-static.tar.gz \
+    remote-ui-v1.6.6-UCR3-static.tar.gz \
     remote-ui.hash \
-    remote-ui-v1.6.5-UCR3-static.tar.gz.asc
+    remote-ui-v1.6.6-UCR3-static.tar.gz.asc
 ```
 
 Nothing has to be imported: the script checks the signature with `gpgv` against the release key alone, in a temporary folder, and neither reads nor changes your own keyring. It needs `gpg` and `gpgv` (both come with GnuPG).
