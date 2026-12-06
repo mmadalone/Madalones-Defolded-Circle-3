@@ -13,8 +13,28 @@ Releases below this point are from the custom-screensaver fork maintained by [@m
 
 ## Unreleased
 
+Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 with test builds 1.6.5-autorotate1 and 1.6.5-autorotate2 (firmware 2.13.1 and 2.14.0).
+
 ### Changed
 
+- **With Auto-rotate on, the Matrix screensaver always opens rotating.** An arrow (or a touch zone) still holds a
+  direction for that showing, and OK twice gives the rotation back. The direction that "Remember direction" has
+  stored is used at the opening only while Auto-rotate is off, and it is kept for then (OK twice still forgets it,
+  as before). Up to v1.6.5 the remembered direction was applied at every opening and stopped the rotation, so with
+  both settings on the Auto-rotate switch seemed to do nothing until OK was pressed twice. While Auto-rotate is on,
+  the "Remember direction" row in Settings now says "Not used while Auto-rotate is on: the screensaver then opens
+  rotating."
+- **Rotation speed and Trail bend do what they show.** Up to v1.6.5 a value of 50 %, which was also the default, was
+  never applied: the rotation ran at the pace of 30 %, and without Rain layers the trails bent as at about 13 % (Rain
+  layers did use the 50). Now every value is applied, the defaults are 30 % and 13 %, and Trail bend moves in steps of
+  1 % instead of 5. So that your rain looks as it did, the first start after the update corrects the stored values
+  once: a Rotation speed of 50 becomes 30; a Trail bend of 50 becomes 13 while Rain layers is off; with Rain layers on
+  it stays 50.
+  - One Trail bend serves the rain with and without Rain layers. If you switch Rain layers on or off later, the
+    value you have applies to the other look too, and 50 % curves much more tightly than 13 %.
+- **A wake that closes the screensaver closes it 0.15 s later than before** (with "Close on wake" on Always a lift
+  or a button; on Undocked a button off the charger). It waits that long for a touch on the screensaver (see "A tap
+  that wakes the remote" under Fixed).
 - **The Linux desktop download is now a self-contained static build**
   (`remote-ui-<version>-Linux-x64-static.tar.gz`), made in Unfolded Circle's static x64 toolchain image the way
   upstream builds its simulator: it runs without a Qt installation, where the download up to v1.6.5 needed Qt 5.15.2
@@ -32,6 +52,40 @@ Releases below this point are from the custom-screensaver fork maintained by [@m
 
 ### Fixed
 
+- **A tap that wakes the remote no longer closes the screensaver.** With "Double-tap to close" on and "Close on wake"
+  on Always (or on Undocked, off the charger), one tap on a dimmed screensaver closed it: the tap woke the remote, and
+  the wake closed the screensaver. Off the charger that can be nearly every tap: when the "Idle timeout" is about as
+  long as the display's dim timeout (as on the maintainer's remote), the screensaver opens just as the display dims.
+  Now such a tap is an ordinary tap: a second quick tap closes the screensaver, a lone tap does what a tap does on
+  that theme, and a held finger or a swipe keeps it too.
+  - Limits: a tap on a screen that is fully off still closes the screensaver with Always, and with Undocked off the
+    charger (the remote does not pass that touch on). The touch slider and, on Matrix with "DPAD interactive" on, the
+    d-pad (OK included) and the volume and channel keys don't count as a touch on the screensaver: a wake they cause
+    still closes it.
+- **Stream spawn, the tap effect, works** (Matrix). A tap now throws short streams out of the tapped spot, in up to
+  eight directions; "Spawn count" and "Spawn length" set how many and how long. They keep their direction while the
+  rain turns, and at most 15 fly at a time. The effect is on by default and did nothing up to v1.6.5, so a tap looks
+  different now: switch "Stream spawn" off under Tap effects for the old look.
+- **Rain layers head where the rain heads** (Matrix). With Rain layers on, OK twice after a direction that was held
+  since the opening sent the rain straight down instead of in the Direction setting; it now comes back to the
+  Direction setting at once.
+- **OK twice brings Auto-rotate back after a direction taken while the display was off.** Up to v1.6.5 Auto-rotate
+  then stayed off until the screensaver was opened again.
+- **Messages and subliminal messages keep their interval at the lowest Animation speeds** (below 17). They came
+  later than set there: 1.65 times later at 10, the slowest.
+- **The WiFi icon shows the signal strength**: in the status bar, in the WiFi indicator of the device screens, in the
+  list of networks under Settings → Wifi & Bluetooth and on the sheet for joining a network without a password. One, two or three
+  arcs are lit (weak; OK or good; excellent) and the others are dark grey; none is lit with a connection and no
+  usable signal, and the red slash still means "not connected". Up to v1.6.5 every strength looked like full
+  strength: the icons a custom UI can ship have no symbol for a partial signal.
+  - Also different in the status bar and on the device screens: without a connection, and with a connection but no
+    usable signal, the fan is now dark grey. It was bright.
+- **WiFi diagnostics, "Reset counters", resets what it says**: the drop counter and the signal history. "Current
+  session" keeps counting and "Since last drop" keeps its time; up to v1.6.5 the session restarted at 00:00:00 and
+  the last drop was forgotten. After a reset the counter's row reads "Drops since reset" (English only for now).
+- **A screensaver that opens while the display is off stays still until the display comes on**, for instance when
+  "Run after dismissal while docked" or the idle screensaver opens it after the display has gone off. Up to v1.6.5 it
+  went on animating unseen.
 - **The font's licence ships with the font**: `config/NotoSansMonoCJKjp-LICENSE.txt` in every bundle (SIL Open Font
   License 1.1, with the font's copyright notice). The Matrix screensaver's katakana font is a subset of Noto Sans Mono
   CJK JP, and the bundles up to v1.6.5 carried it without the licence text.
@@ -40,6 +94,48 @@ Releases below this point are from the custom-screensaver fork maintained by [@m
 
 ### Developer notes
 
+- **The Matrix changes, in code.** The detail, the causes and the tests are in `SCREENSAVER-IMPLEMENTATION.md`,
+  "2026-11-28 Session".
+  - The remembered direction: `uc::ui::directionToRestore()` (`src/ui/screensaverInputPolicy.h`) takes the
+    Auto-rotate setting.
+  - Rain layers: `LayerPipeline::syncLayerConfig()` hands the layers the vector the primary rain heads for on every
+    tick, and gravity mode is switched off for them only together with the direction they come back to
+    (`RainSimulation::leaveGravityModeFor()`).
+  - Held directions: `MatrixRainItem::endSteer()` ends one for "restore" and for a stop,
+    `resumeAutoRotation()` is the one place that starts the rotation (running, display on, no held direction).
+  - The two sliders: the item applies its starting values in its constructor; the stored values are corrected by
+    `uc::ui::migrateScreensaverSettings()` (`src/ui/screensaverSettingsMigration.h`), which `ScreensaverConfig` runs
+    before it reads anything. Its mark, `screensaverMeta/settingsRevision`, is outside the `charging/` group that
+    `ScreensaverConfig::resetDefaults()` removes.
+  - Stream spawn: a tap's streams are appended to the stream list (`StreamState::tapStream`), are not re-spawned and
+    leave the list when they have left the screen. Their life limit counts only the ticks in which they move, so a
+    stutter or a chaos Freeze does not end one early.
+  - Gravity mode comes back to the Direction that was set while it was on (`RainSimulation::setDirection()`,
+    `setGravityMode()`): with Auto-rotate on, the theme switches gravity mode on before the settings hand over the
+    Direction, and the rain would have come back to "down" (or, with the Direction "down", kept the rotation's last
+    vector). Dormant so far: nothing on a remote switches Auto-rotate off while the screensaver shows.
+  - One tick interval: `rainTickIntervalMs()` (`src/ui/rainsimulation.h`) for the timer, the slow-down of a held OK
+    and the message timing.
+  - The dark opening: `main.qml`'s screensaver Loader sets `displayOff` before it opens a screensaver that got ready
+    while the power mode is Low_power or Suspend (`tools/check_undock_wiring.py` pins the lines); the rain's start-up
+    retry is skipped while the display is off, and the wake runs a first build that is still waiting.
+- **The tap fix, in code** (the detail: `SCREENSAVER-IMPLEMENTATION.md`, "2026-12-06 Session"). The rule
+  `closesOnWake()` (`src/ui/screensaverClosePolicy.h`) takes a fourth argument, "a touch on the screensaver caused
+  the wake". `main.qml`'s wake handler calls `ScreensaverConfig.screensaverWoke()`, which replaces the Q_INVOKABLE
+  `closesOnWake()`; it asks for the close through the new signal `wakeCloseRequested`, 150 ms after the wake, and
+  not at all when `ChargingScreen.qml`'s touch area reported a press (`noteScreensaverTouch()`) at most 300 ms before
+  the wake or during the wait. `tools/check_undock_wiring.py` pins `main.qml`'s part.
+- **`MatrixRainItem::motionState()`** is new: a read-only report of where the rain heads and why (rotating, a held
+  direction, the layers' headings, tap streams in flight), for tests and diagnostics.
+- **New test program `test/screensaver_real`** (CI job "Screensaver, real objects (QML)"): the app's
+  `ChargingScreen.qml` and `MatrixTheme.qml` with the real `MatrixRainItem` (built with its settings binding), the
+  real `ScreensaverConfig` and the real `InputController`. The other suites test these apart; the faults above lived
+  between them. The four qmake projects that build the rain share one source list, `test/matrixrain_sources.pri`.
+- **`WifiStrengthIcon.qml`** (`src/qml/components/overlays/`) draws the fan on a Canvas. `StatusBar.qml`,
+  `WifiNetworkList.qml` and `WifiJoin.qml` (upstream files; the last two modified for the first time) and our
+  `WifiStatusChip.qml` use it. No test loads the three upstream files, so `tools/check_wifi_icon.py` (CI job "WiFi
+  strength icon wiring") names a merge that takes upstream's glyph pair back in one of them, and a strength glyph in
+  any other QML file.
 - **The release pipeline was rebuilt on upstream's v0.84.0 `build.yml`**, which the fork had not followed since the
   merge with it. Every action is pinned to a commit (except `lycheeverse/lychee-action@v2` in upstream's
   `docs-links.yml`), the job token is read-only except in the two release jobs, and the releases are made with

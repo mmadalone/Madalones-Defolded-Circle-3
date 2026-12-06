@@ -3464,3 +3464,168 @@ What the simulator cannot show: whether and when a real remote passes the waking
 
 - The one docking with Starfield in the test logged seven ALSA underruns in the 1.4 s after the screensaver opened (18:04:31 UTC); the eight dockings with Matrix in the same half hour logged none, and neither did the six days. v1.6.5 changes only a comment in `StarfieldTheme.qml`, and the lines are older than v1.6.5: a device log of 2026-11-02, from before the quick undock check existed, has them at two dockings with Matrix (`logs/rainfix-test/watch_all_p7.txt`).
 - "Suppress phantom wake-ups" in the six days: 137 forced sleeps, 72 of them followed by a new wake within 1.5 s. The owner's "Not now" of 2026-10-15 stands.
+
+## 2026-11-28 Session: Matrix Auto-rotate, Stream spawn and five small fixes (v1.6.6)
+
+**Status:** written, reviewed once and run in the test suites and in the desktop simulator on 2026-11-28; on the owner's remote as test build `v1.6.5-autorotate1` from 2026-11-28, with his OK on 2026-12-04 (section 7). Committed on 2026-12-06 (`fd74413`), followed by the tap fix of the next entry.
+
+**Where it comes from.** The owner's report of 2026-11-21, "the autorotate setting in the matrix theme doesn't do anything", and its diagnosis (`logs/v1.6.5/autorotate/diagnosis.md`: causes C1, C2 and C3 and the side finding S1); the audit of 2026-11-26 (`logs/audit-2026-11/REPORT.md`) for Stream spawn, the tick constants, the opening in the dark, the WiFi icon and the WiFi counters. The owner's decisions: Auto-rotate wins over a remembered direction (2026-11-21); the two sliders keep the look the rain had, and Stream spawn stays on by default (2026-11-27).
+
+### 1. Before (v1.6.5)
+
+- **C1, by design.** A remembered direction was handed to the rain at every opening as a held direction (`ChargingScreen.restoreDirection()` to the theme's `interactiveInput()`), and a held direction stops the rotation until "restore" (OK twice). With "Remember direction" on, the default, and a direction stored, the screensaver never rotated when it opened.
+- **C2, a fault with Rain layers on,** when the three layers are the only rain drawn. MatrixTheme's `gravityMode` binding puts the primary simulation into gravity mode before the settings binding enables the layers. `handleDirectionInput()` put the layers into gravity mode only when it switched the primary over, which with Auto-rotate on never happened, and a layer outside gravity mode ignores `setGravityDirection()`. The first sync then switched the layers' gravity on, and the next one set them to the primary's `direction()`: the Direction setting. Drawn: the Direction setting, held. The same lines are why OK twice, after a direction held since the opening, left each layer on the direction it had saved itself, "down".
+- **C3, a fault.** "Auto-rotate was on" was read from the rotation timer, which display-off stops. After a direction taken while the display was off, "restore" switched gravity mode off for the rest of the showing.
+- **S1.** The item's `m_autoRotateSpeed` and `m_autoRotateBend` started at 50 and their setters returned on an equal value, so a default or stored 50 was never mapped. The rotation ran at `GravityDirection`'s own 0.03 rad per 50 ms tick, which is what 30 % maps to; without Rain layers the trails bent at `RainSimulation`'s own 0.08 (13 % maps to 0.0814). The layers did get the mapped 50 (0.3656) on every sync.
+- **Stream spawn,** on by default: `tapSpawn()` looked for one of the rain's own streams that was neither raining nor waiting to re-enter. In the app there is none between two ticks (a stream that stops waits at least 2 ticks, and the tick that ends the wait re-spawns it), so a tap started nothing.
+- **The tick interval** was worked out in three places, each with its own constants. The simulation's copy capped it at 150 ms, the timer's at 300 ms, so below a speed of 1/3 (Animation speed under 17) the message timing counted on a shorter tick than the timer ran at.
+- **The opening in the dark.** `main.qml` opened a screensaver that got ready while the display was off without telling it, so it ticked, and rotated, unseen until the next wake.
+- **The WiFi icon.** The status bar, the entity pages' chip, the list of networks and the sheet for joining one laid a strength glyph over the full fan. In the icon font a custom UI gets, each of those glyphs is the full fan (`resources/icons/icon-mapping.json`, `icon-fallback.json`).
+- **"Reset counters"** in WiFi Diagnostics also restarted the session clock and forgot when the last drop was.
+
+### 2. The change
+
+**Auto-rotate wins (C1).** `uc::ui::directionToRestore()` (`src/ui/screensaverInputPolicy.h`) takes the Auto-rotate setting and returns "" while it is on. Storing and forgetting a direction are as they were, so the stored one is used again once Auto-rotate is off. Both "Remember direction" rows of `GeneralBehavior.qml` say so while Auto-rotate is on (a help line; the switch stays usable, because it still decides whether a direction is stored).
+
+**The layers rain the way the primary rain does (C2).**
+- `LayerPipeline::syncLayerConfig()`: while the primary is in gravity mode each layer is put into gravity mode and given the primary's target vector; otherwise it leaves gravity mode for the primary's Direction (`RainSimulation::leaveGravityModeFor()`).
+- A held direction puts the layers into gravity mode whenever they are on (`InputHandler::handleDirectionInput()`, `LayerPipeline::applyGravityOn()`).
+- Wherever gravity mode ends, the layers get the primary's direction in the same step, before the streams are set up again (`applyGravityOff(direction)`, from `MatrixRainItem::setGravityMode(false)` and `endSteer()`).
+
+**OK twice always brings Auto-rotate back (C3).** "Auto-rotate was on" is the gravity state at the moment the first direction is taken: a held direction is the only other thing that puts the rain into gravity mode. `MatrixRainItem::endSteer()` ends a held direction for "restore" and for a stop; `resumeAutoRotation()` is the one place that starts the rotation, and only while the rain runs, the display is on, gravity mode is on and no direction is held.
+
+**The two sliders (S1).** The item applies the mapped values of its starting Rotation speed and Trail bend in its constructor, through the functions its setters use. The defaults are 30 and 13 (`ScreensaverConfig`, the item, the mock). Stored values are corrected once by `uc::ui::migrateScreensaverSettings()` (`src/ui/screensaverSettingsMigration.h`), which `ScreensaverConfig`'s constructor runs before anything reads the settings:
+
+| Stored | Rain layers | Becomes | Why |
+|---|---|---|---|
+| Rotation speed 50 | any | 30 | 50 was never applied; the rotation ran at what 30 maps to |
+| Trail bend 50 | off | 13 | 50 was never applied; the trails bent at about what 13 maps to |
+| Trail bend 50 | on | stays 50 | the layers did bend at 50 |
+| Trail bend not stored | on | 50 is written | the new default, 13, would change the look |
+| any other value | any | stays | it was applied |
+
+Its mark, `screensaverMeta/settingsRevision`, is outside the `charging/` group, which `ScreensaverConfig::resetDefaults()` removes: a reset must not make the correction run again. Trail bend's slider moves in steps of 1, because 13 is not on the old grid of 5. One stored Trail bend serves the rain with and without Rain layers, where v1.6.5 used two different rates: a later switch of Rain layers changes the curve (CHANGELOG, v1.6.6).
+
+**Gravity mode comes back to the Direction that was set while it was on** (found in the review). With Auto-rotate on at the opening, gravity mode is switched on before the settings hand over the Direction, and the direction saved for the way back was the default, "down". `RainSimulation::setDirection()` now records a Direction set in gravity mode as the one to come back to, and `setGravityMode(false)` writes its vector again even when the name is unchanged. Dormant in the app: nothing on a remote switches Auto-rotate off while the screensaver shows.
+
+**Stream spawn.** A tap appends its streams to the stream list, marked `tapStream`. The tick loop never re-spawns them; Auto-rotate's bend and the snap at the end of gravity mode leave their direction alone; they are removed when they have left the screen or when their life is over, and a set-up of the streams removes them all. At most 15 exist (`TAP_STREAMS_MAX`: what one tap asks for at the highest Spawn count). The lane rule counts the rain's own streams (`rainStreamCount()`), so between taps the list is the rain alone.
+- Why not one of the rain's own streams: about 3 of 45 wait at any moment, against 5 to 8 asked for (the audit's probe); a fixed reserve inside the list would have changed what the existing tests mean by "every entry is rain".
+- The life limit, `cols + rows + trail length`, counts only the ticks in which the stream moves. The first draft counted every tick, and a stream frozen by the stutter glitch or a chaos Freeze could end before its trail had left the screen (found in the review).
+
+**One tick interval.** `rainTickIntervalMs(speed)` and the three `RAIN_TICK_*_MS` constants in `src/ui/rainsimulation.h` serve the timer, the slow-down of a held OK (3 times the interval) and the message timing.
+
+**The opening in the dark.** `main.qml`'s screensaver Loader sets `item.displayOff = true` before `item.open()` when the power mode is Low_power or Suspend at that moment (an upstream file; `tools/check_undock_wiring.py` pins the lines). In `MatrixRainItem` the start-up retry returns while the display is off: with displayOff set from the start, the tick timer is stopped on purpose, and the retry would take that for a failed start. The wake (`setDisplayOff(false)`) asks for an atlas build that is still waiting, which is what the retry did in the dark up to v1.6.5.
+
+**The WiFi icon.** `src/qml/components/overlays/WifiStrengthIcon.qml` draws the fan on a Canvas: a dot and three arcs, lit by strength (WEAK 1, OK and GOOD 2, EXCELLENT 3, none for NONE or without a connection), the red slash without a connection. Lit and unlit parts are opaque colour tokens (`textPrimary`, `surfaceSelected`). It replaces the glyph pair in `StatusBar.qml`, `WifiStatusChip.qml`, `WifiNetworkList.qml` and `WifiJoin.qml`. `TitleStatus.qml`'s warning fan (shown only with "Show WiFi indicator everywhere" off, without a connection or a signal) keeps its glyphs: it shows no strength.
+
+**"Reset counters".** `Wifi::resetDiagnosticCounters()` sets the drop count to zero and empties the signal history; the session's start and the time of the last drop stay. The new read-only `disconnectCountReset` lets the page label the count "Drops since reset".
+
+**For tests and diagnostics:** `MatrixRainItem::motionState()`, a read-only report of where the rain heads and why (rotating, a held direction, the layers' headings, tap streams in flight). It replaces the friend access the investigation's harness needed.
+
+### 3. Tests
+
+Each new rule got a test that fails without it, and deliberate faults (below) show that the tests notice when a rule is broken.
+
+- **The Matrix item and its simulation** (`test/matrixrain/test_matrixrain.cpp`, from the comment "v1.6.6: Auto-rotate, held directions and Rain layers" on): the real item with Rain layers on (`layers_*`), a direction taken in the dark and a stop during a held direction (`restore_*`, `stop_*`), when the rotation may run (`rotation_*`), the two sliders and their starting rates (`rotationSpeedAndBend_*`, `trailBend_reachesTheLayers`), the way back from gravity mode (`gravityOff_comesBackToTheDirection`), tap streams (`tapSpawn_*`), the message timing (`messageTiming_followsTheTimer`), the start-up retry in the dark and `motionState_reportsWhereTheRainHeads`. On v1.6.5's sources 39 of the 317 results fail (`logs/v1.6.6/c2_ff_matrix.console`); the new ones that pass there guard behaviour that was kept.
+- **The real objects together** (`test/screensaver_real/`, new; CI job "Screensaver, real objects (QML)"): the app's `ChargingScreen.qml` and `MatrixTheme.qml` with the real `MatrixRainItem` (built with its settings binding, which the other suites compile out), the real `ScreensaverConfig` and `InputController`. The other suites test these apart, and the Auto-rotate faults lived between them. Cases: the opening for the combinations of Auto-rotate, Rain layers and a remembered direction, and the reported case; the two sliders at the opening and while it shows; an arrow and OK twice through real keys, also with the arrow taken in the dark; a tap; the start with the display off and the wake; a control that the start-up retry still logs its line.
+- **Rules and settings** (`test/screensaver/`, CMake): the `directionToRestore()` rows with Auto-rotate; `test_screensaver_settings_migration.cpp` (every stored combination of the two sliders and Rain layers, a second run, a fresh file, after `ScreensaverConfig::resetDefaults()`); `test_screensaver_config.cpp` (the first construction writes the corrections and nothing else); `test_wifi_diagnostics.cpp` on the real `Wifi` class.
+- **QML** (`test/qml/`): `tst_screensaver_opening.qml` (what the theme is handed when the screensaver opens), `tst_wifi_strength_icon.qml` (the icon's states and colours, read from its own canvas), `tst_wifi_status_chip.qml`, `tst_wifi_diagnostics.qml` (the row's label), `tst_steering_rows.qml` (the note under "Remember direction").
+- **Deliberate faults:** `logs/v1.6.6/mutants.py` held 83 of them on 2026-11-28 (20 for the rules and settings, 32 for the Matrix code, 13 for the real objects together, 18 for the QML suite), each re-planting one fault; it has 97 entries since 2026-12-06 (these 83, `ff_drop_new_api_tests`, which only makes the fail-first run build, and the 13 `wt_` entries of the next entry). Every one makes at least one test fail (`logs/v1.6.6/mutants_cmake.tsv`, `mutants_matrix.tsv`, `mutants_real.tsv`, `mutants_qml.tsv`). Two earlier ones were dropped because they change nothing in any order the app produces: a reserve of list capacity for tap streams, and the line of `themeLoader.onLoaded` that hands `displayOff` to a theme as it loads (the theme has loaded before `displayOff` is set).
+- **Text checks of upstream files that no test loads:** `tools/check_undock_wiring.py` (now also the dark-opening lines of `main.qml`) and the new `tools/check_wifi_icon.py`, each with a self-test.
+- **The final run** (2026-11-28; `logs/v1.6.6/c1_*.console`, `c2_*.console`, `c3_real.console`): Matrix 317, the real objects 43, QML 580, hardware 260, integration 46, and the 38 programs of CI's CMake job, all passing; no finding from ASan or UBSan where they run (Matrix, the real objects, integration, hardware). The integration suite's 76 warning lines are the same 76 as on the committed tree (`logs/v1.6.6/base_integration.console`).
+
+### 4. In the desktop simulator
+
+`logs/v1.6.6/sim/` (runner `logs/sim/runner/v166.sh`; the rig's relay plays the WiFi answers, which the core simulator does not have). The owner's settings (Rain layers on, a remembered direction "right", Direction down) on v1.6.5 (`v165/`) and on the reviewed code (`new2/`); contact sheets in `sheets/`.
+
+- **Auto-rotate on:** v1.6.5 falls straight down and does not turn; the new build rotates (`sheets/autorotate_own.png`). Its first start logs the correction: "Trail bend stored as 50 (what Rain layers showed)", and with both sliders stored at 50 "Rotation speed 50 -> 30 (the rate the rotation ran at)".
+- **Auto-rotate off:** both builds fall in the remembered direction.
+- **An arrow, then OK twice,** with Auto-rotate on and off (`sheets/steer_*.png`, `remembered_*.png`).
+- **A tap:** nothing on v1.6.5; streams out of the tapped spot on the new build, with and without Rain layers (`sheets/tap.png`, `tap_layers.png`).
+- **A screensaver opened after the display went off** (by the idle screensaver: in the simulator, model DEV, "Run after dismissal while docked" is not armed): v1.6.5 goes on animating (`v165/dark.log`); the new build logs "Screensaver ready while the display is off: it opens with displayOff set", two shots 1.2 s apart are identical and the UI uses no CPU to speak of, and after the wake it runs (`new2/dark.log`).
+- **The WiFi icon** in the status bar, on a device screen, in the list of networks and on the join sheet, for every state, before and after (`sheets/wifi_icon.png`); four greys for the unlit arcs (`sheets/wifi_unlit_options.png`); the note under "Remember direction" (`sheets/remember_direction_note.png`).
+
+### 5. The review
+
+One review of the finished change (`logs/v1.6.6/review/`): four reviewers (the Matrix C++; the open path and power; WiFi and the diffs to upstream files; the tests and build files), then two skeptics who tried to refute each finding. No finding of wrong behaviour in what the plan asked for. What changed because of it:
+
+- a tap stream's life counts moving ticks only (section 2);
+- gravity mode comes back to the Direction set while it was on (section 2);
+- the sheet for joining a network without encryption got the icon too, the fourth place with upstream's glyph pair;
+- the icon's unlit arcs are a colour token instead of the lit colour at 35 % opacity (design system: emphasis by token). The owner picked the grey on 2026-11-28 from four shown side by side (`sheets/wifi_unlit_options.png`): C, `surfaceSelected`;
+- `tools/check_wifi_icon.py` and its CI job;
+- the note under "Remember direction" (not in the plan; shown to the owner, who kept it with this wording on 2026-11-28);
+- in the tests: the two faults that changed nothing were retargeted, the retry's control test was added, the headers say that `main.qml`'s condition is pinned as text only; a literal backslash-n in `test/qml/matrixrain_qml_test.pro`, left by a shell heredoc, and several comments were corrected.
+
+### 6. Limits, and what was left alone
+
+- No test runs `main.qml`'s condition for the dark opening. It is pinned as text, and the simulator showed it at work (section 4). The tests check what the screensaver does once it has been handed `displayOff` before it opens.
+- No test loads `StatusBar.qml`, `WifiNetworkList.qml` or `WifiJoin.qml`. `tools/check_wifi_icon.py` pins the icon's use there as text; the look is checked in the simulator.
+- One Trail bend for both looks (section 2).
+- Left alone, both unreachable while Settings cannot be open under the screensaver: if Auto-rotate were switched off while a direction is held, the item would still count the direction as held; and `TitleStatus.qml`'s warning fan is brighter when the last network's strength was WEAK (since v1.4.21).
+- The start-up retry of `MatrixRainItem` acts only on a rain whose tick timer is not running 2 s after it was created. `setRunning(true)` starts that timer and every paint starts a stopped one again, so with the display on the retry finds something to do only for a rain that is paused and not painted (the control test builds one without a window). It was not changed beyond the display-off check.
+
+### 7. On a remote
+
+Test build `v1.6.5-autorotate1` (built from the working tree with the pinned toolchain, `logs/v1.6.6/autorotate1-test/build.sh`; the bundle passed `tools/check_bundle.py`) was installed on the owner's Remote 3 (firmware 2.13.1) on 2026-11-28 at 12:04:24 CET, on his word: HTTP 201, `/api/pub/version` reports `1.6.5-autorotate1`. The start-up log (`logs/v1.6.6/autorotate1-test/startup_customui_p7.txt`) has eight warning lines, all of kinds that device logs from before this build have too, and no "Stored setting corrected" line: nothing needed correcting on his remote. His checklist: `logs/v1.6.6/owner_checklist.md`.
+
+The result (2026-12-04): his OK for all parts. Auto-rotate at the opening works; Rotation speed reads 65 % and Trail bend 75 %, his own values, which the correction rightly left alone; Stream spawn, the WiFi icon's grey on the real display and "Reset counters" are as expected. The remote's log from 2026-11-29 01:55 to 2026-12-04 15:51 UTC (`logs/v1.6.6/autorotate1-test/devlog_20261204/`) has no restart of the UI and twice the line "Screensaver ready while the display is off: it opens with displayOff set". Of its 1050 warning lines, 594 came in five bursts on 2026-12-04 between 15:09 and 15:41 UTC from `MediaBrowser.qml`, `MenuRow.qml` and `SelectWidget.qml`, upstream files that v1.6.6 does not change; their cause is not established. He updated the remote to firmware 2.14.0 the same day, which kept the build (`logs/fw_2.14.0/post/`). In the same report he named the fault of the next entry.
+
+## 2026-12-06 Session: a tap that wakes the remote no longer closes the screensaver (v1.6.6)
+
+**Status:** written, reviewed, tested and run in the desktop simulator on 2026-12-06; on the owner's remote as test build `v1.6.5-autorotate2` the same day (section 6); committed as `00749ea`.
+
+### 1. The report and the cause
+
+The owner (2026-12-04, test build `v1.6.5-autorotate1`): with "Double-tap to close" on and "Close on wake" on Undocked or Always, one tap closes the screensaver, on a dimmed screen and on one that looks fully lit. The fault is as old as "Close on wake" (v1.6.4's three choices, and the switch before them): `main.qml`'s wake handler closed at every wake to Normal that the rule allowed, and the rule (`closesOnWake()` in `src/ui/screensaverClosePolicy.h`) did not know what caused the wake.
+
+- A tap on a dimmed screensaver (core mode IDLE) wakes the remote: the core reports NORMAL, and the wake closed the screensaver before its own tap handling had a say.
+- The "fully lit" case is the same wake. On the owner's remote the "Idle timeout" (15 s) is about as long as the display's dim timeout, so off the charger the idle screensaver opens at about the moment the core dims the display, and the screen that looks lit is already in IDLE (the idle timer itself does not depend on the dimming). The remote's log of the owner's own test (`logs/v1.6.6/taps/devlog_20261206/`, UTC): the screensaver opened at 19:04:09.2, the core entered idle mode at 19:04:10.1, the tap woke it at 19:04:12.8, and the UI logged "Close on wake (Always): a wake off the charger closes the screensaver".
+- The desktop simulator did not show it (`logs/sim/runner/taps.sh`, `logs/v1.6.6/taps/console_v165.txt` and `console_new2.txt`): its core does not wake on a tap, so one tap never closed the screensaver there, on v1.6.5 or on the v1.6.6 tree.
+
+### 2. The change
+
+- **The rule** (`src/ui/screensaverClosePolicy.h`): `closesOnWake(choice, onCharger, loaded, byScreensaverTouch)`. A wake caused by a touch on the screensaver closes nothing, with Undocked and Always alike. `wakeByScreensaverTouch(msSinceTouch)` says which touch caused a wake: one at most `kWakeTouchBeforeMs` (300 ms) before it.
+- **Both orders.** The touch reaches the UI from its own input device, the wake as the core's power-mode report, so either can come first. A touch on the screensaver at most 300 ms before the wake keeps it at once. Otherwise the close waits `kWakeCloseWaitMs` (150 ms) and is dropped if a touch on the screensaver arrives meanwhile.
+- **`ScreensaverConfig`** (`src/ui/screensaverconfig.{h,cpp}`): `Q_INVOKABLE screensaverWoke(onCharger, loaded)` replaces the Q_INVOKABLE `closesOnWake()`. It logs the decision and starts a single-shot `QTimer` whose timeout is the new signal `wakeCloseRequested`. `noteScreensaverTouch()` restarts a `QElapsedTimer` (a steady clock; nothing is stored) and stops a waiting close. `cancelWakeClose()` stops one.
+- **`ChargingScreen.qml`**: the touch area's `onPressed` calls `ScreensaverConfig.noteScreensaverTouch()`, on every theme. At the press, not the release: a finger that stays down (a hold, the start of a swipe) keeps the screensaver too. Only touches on the screensaver count: it is the only touch area of the popup, and no theme or overlay takes touches itself.
+- **`main.qml`**: the wake handler calls `ScreensaverConfig.screensaverWoke(Battery.powerSupply, chargingScreenLoader.item !== null)` while the Loader is active (the re-open stays its `else if`); a `Connections` on ScreensaverConfig closes with `_closeScreensaverNow()` in `onWakeCloseRequested`; the Loader's `onActiveChanged` calls `cancelWakeClose()` when it goes inactive.
+- **The tap itself** then goes through the existing tap handling unchanged: with "Double-tap to close" on a second tap within 0.3 s closes and a lone tap does the theme's lone-tap action; with it off the tap closes on its release, as on a lit screensaver; "Touch directions" keeps its zones.
+- **Log lines** (info, `uc.ui.screensaver`): "Close on wake (Always): a wake by a touch on the screensaver keeps it" (the touch came first), "Close on wake: a touch on the screensaver followed the wake, it stays" (the report came first), and "Close on wake (Undocked): the charger report changed right after the wake, on the charger keeps the screensaver" (below).
+
+What a user notices besides the fix: a wake that closes an open screensaver (with Always a lift or a button; with Undocked a button off the charger) closes it 150 ms later than in v1.6.5. With Undocked a lift off the charger is not such a wake: the quick undock check or the charger report closes it, and neither waits. A screensaver that is still loading is closed at once. Never is unchanged.
+
+### 3. The dark screen: a limit
+
+The touch that wakes a remote whose display is off does not reach the screensaver. Upstream's `InputController` drops every touch event while the power mode it was told is LOW_POWER (`m_blockTouchInput`, `src/ui/inputController.cpp`), and the waking touch comes before the core's report of NORMAL. Of the owner's wakes from the dark of 2026-12-06 that an input followed (six between 18:52 and 19:04 UTC), the first input the UI saw came 0.56 to 1.06 s after the wake in five, far outside the 150 ms. The sixth (19:01:51.07) is set aside: that wake came within 20 ms of the core's LOW_POWER, which "Suppress phantom wake-ups" had forced, in a run of such wakes, and its first input came 1.72 s later. So with Always, and with Undocked off the charger, a tap on a dark screen still closes the screensaver; the UI cannot tell it from a lift. The owner accepted that on 2026-12-06 ("it's acceptable that a tap on a dark screen still closes the screensaver with Undocked or Always, while dimmed and lit taps are fixed").
+
+Not changed either: the touch slider and, on Matrix with "DPAD interactive" on, the d-pad (OK included) and the volume and channel keys (the 9 keys that don't close it, `keyAction()`). They don't count as a touch on the screensaver (only `ChargingScreen.qml`'s touch area calls `noteScreensaverTouch()`), so a wake they cause still closes it, with Always and with Undocked off the charger. A key press does wake the remote; whether a slide on the touch slider does was not established. Open, for the owner to decide.
+
+### 4. Tests
+
+- The rule: `test/screensaver/test_screensaver_close_policy.cpp`, `wake` (every row also with the touch: it never closes) and `wakeByTouch_window`.
+- The real `ScreensaverConfig`: `test/screensaver/test_screensaver_config.cpp`, the nine `wake_` tests: the wait, a touch just before, a touch during the wait, an old touch, Never and Undocked on the charger, a screensaver that is still loading, a second wake, the dropped close, a charger report during the wait, and both calls from JavaScript.
+- The app's `ChargingScreen.qml` with the real `ScreensaverConfig`: `test/screensaver_real/tst_wake_tap.qml`: a tap then the wake on Matrix (Always, Undocked), Starfield and Minimal, and that two quick taps then close it; the wake then a tap; a finger still down; the wake alone closes; Never.
+- `main.qml`'s part is run by no test (the test file has its own copy of the `Connections`). `tools/check_undock_wiring.py` pins it as text: kinds `wake-close-ask`, `wake-close-handler`, `wake-close-call`, `wake-close-cancel`.
+- Deliberate faults: the thirteen `wt_` entries of `logs/v1.6.6/mutants.py`; each made at least one test fail (`logs/v1.6.6/m_wt_*.console`); `wt_real_touch_not_reported`'s console predates its current test list. Four of them (`wt_rule_ignores_touch`, `wt_wait_closes_anyway`, `wt_old_touch_counts`, `wt_real_touch_not_reported`) were run before the review's corrections and not again.
+- Final runs: `logs/v1.6.6/t2_cmake_all.console`, `t2_real.console`, `t2_qml.console`.
+- Not pinned: an upper bound of the wait shorter than 600 ms (a tighter one would fail on this PC's test clock).
+
+### 5. The simulator and the review
+
+- Simulator (`logs/v1.6.6/sim/taps1`, `taps1b`; the build `v1.6.5-taps1`). Its core does not wake on a tap, so the script sends the wake with the tap (`PUT /api/system/power?power_mode=NORMAL`). On a dimmed idle screensaver off the charger, with Undocked and with Always: a tap then the wake kept it, the wake then a tap kept it, the wake alone closed it. The on-charger cases with Always in `taps1` are void: the script's own set-up wakes closed the screensaver before the case began.
+- Review (record: `logs/v1.6.6/review/tapfix_2026-12-06.md`): three lenses (the wake path and timing, touch handling in the screensaver, the tests and the guard) and one skeptic on the fixes. No wrong-behaviour finding in normal use. Two timing findings, fixed:
+  - With Undocked a screensaver that was still loading at the wake could finish loading inside the 150 ms and flash up before the close. A loading screensaver has no touch area, so its close is asked for at once.
+  - The waiting close was not tied to the screensaver it was decided for. Now the Loader going inactive drops it, and a charger report during the wait (the remote put on its charger) decides the wake again at once with the new value: Undocked then keeps the screensaver, Always closes it. The skeptic found the same end state as v1.6.5 for Always, and noted that Qt 5.15 calls QML signal handlers before C++ slots, so `main.qml`'s own handler of the charger report has run by then; with a screensaver showing it opens nothing, so the order does not matter.
+  - The test gaps the third lens found are filled (the finger still down, the other themes, a second wake, the charger report, the dropped close, the guard comparing the handler's body and the call's place).
+
+### 6. On a remote
+
+Test build `v1.6.5-autorotate2` (`logs/v1.6.6/autorotate2-test/`; the bundle passed `tools/check_bundle.py`) was installed on the owner's Remote 3 (firmware 2.14.0) on 2026-12-06 at 23:05:16 CET, on his word, at the second try (the first upload failed on a weak WiFi link, -83 dBm). The start-up log has one warning line, "Cannot find EGLConfig, returning null config", which the previous build's start-up log has too.
+
+His test (23:07 to 23:10 CET; log in `logs/v1.6.6/autorotate2-test/devlog_20261206/`), with his word that all steps of the checklist worked:
+
+- Always, dimmed, 22:09:02 UTC: the core woke and the UI logged "Close on wake (Always): a wake by a touch on the screensaver keeps it"; the screensaver was closed by hand six seconds later.
+- Always, dimmed, 22:08:13 UTC: a wake closed the screensaver with no touch on it; the owner: a button.
+- Undocked, display off, 22:09:46 UTC: a wake from the dark closed the screensaver (the limit of section 3; no input reached the UI before "Suppress phantom wake-ups" forced LOW_POWER at 22:09:48, so the log does not say what woke it).
+- Not in that log: a tap on a dimmed screensaver with Undocked, and a lift off the pad (the remote was off the charger throughout).
