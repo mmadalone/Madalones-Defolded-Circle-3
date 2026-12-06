@@ -62,6 +62,13 @@ ScreensaverConfig::ScreensaverConfig(QObject *parent)
     Q_ASSERT(batt && "ScreensaverConfig constructed before Battery — check main.cpp order");
     connect(batt, &hw::Battery::powerSupplyChanged, this, &ScreensaverConfig::showBatteryChanged);
     connect(batt, &hw::Battery::isChargingChanged,  this, &ScreensaverConfig::showBatteryChanged);
+    // madalone (v1.6.6): a charger report during the wait of a wake's close (onChargerChangedDuringWait)
+    connect(batt, &hw::Battery::powerSupplyChanged, this, &ScreensaverConfig::onChargerChangedDuringWait);
+
+    // madalone (v1.6.6): the close of a wake waits for a late touch on the screensaver (screensaverWoke())
+    m_wakeCloseTimer.setSingleShot(true);
+    m_wakeCloseTimer.setInterval(ui::kWakeCloseWaitMs);
+    connect(&m_wakeCloseTimer, &QTimer::timeout, this, &ScreensaverConfig::wakeCloseRequested);
 
     // madalone (v1.6.4): the "Close on wake" choice, so that a device log shows it; v1.6.5: the Undock delay too
     qCInfo(lcScreensaver) << "Close on wake:" << ui::closeOnWakeName(static_cast<ui::CloseOnWake>(closeOnWake()));
@@ -165,16 +172,62 @@ void ScreensaverConfig::setCloseOnWake(int choice) {
 
 // The log names the charger, not the dock: the UI only knows the charger report, and on a Qi pad the core also
 // reports the charger gone when charging stops (screensaverClosePolicy.h).
-bool ScreensaverConfig::closesOnWake(bool onCharger, bool loaded) const {
+// madalone (v1.6.6): a wake caused by a touch on the screensaver closes nothing, and the close of any other wake waits
+// kWakeCloseWaitMs for a touch that arrives after the core's report (screensaverClosePolicy.h).
+void ScreensaverConfig::screensaverWoke(bool onCharger, bool loaded) {
     const auto c = static_cast<ui::CloseOnWake>(closeOnWake());
-    const bool closes = ui::closesOnWake(c, onCharger, loaded);
+    m_wakeCloseTimer.stop();  // a second wake during the wait decides anew
+    const bool byTouch = m_sinceScreensaverTouch.isValid()
+                         && ui::wakeByScreensaverTouch(m_sinceScreensaverTouch.elapsed());
+    const bool closes = ui::closesOnWake(c, onCharger, loaded, byTouch);
     if (c != ui::CloseOnWake::Never) {
-        qCInfo(lcScreensaver).nospace() << "Close on wake (" << ui::closeOnWakeName(c) << "): a wake "
-                                        << (onCharger ? "on the charger " : "off the charger ")
-                                        << (closes ? "closes" : "keeps") << " the screensaver"
-                                        << (loaded ? "" : " (still loading)");
+        if (byTouch && ui::closesOnWake(c, onCharger, loaded, false)) {
+            qCInfo(lcScreensaver).nospace() << "Close on wake (" << ui::closeOnWakeName(c)
+                                            << "): a wake by a touch on the screensaver keeps it";
+        } else {
+            qCInfo(lcScreensaver).nospace() << "Close on wake (" << ui::closeOnWakeName(c) << "): a wake "
+                                            << (onCharger ? "on the charger " : "off the charger ")
+                                            << (closes ? "closes" : "keeps") << " the screensaver"
+                                            << (loaded ? "" : " (still loading)");
+        }
     }
-    return closes;
+    if (closes) {
+        if (loaded) {
+            m_wakeCloseTimer.start();
+        } else {
+            // still loading: it has no touch area yet, so no touch can follow, and waiting would let it open first
+            emit wakeCloseRequested();
+        }
+    }
+}
+
+// The screensaver the pending close was decided for has gone (main.qml: its Loader went inactive)
+void ScreensaverConfig::cancelWakeClose() {
+    m_wakeCloseTimer.stop();
+}
+
+// The charger report changed during the wait (the remote was put on its charger): the wake is decided again with it,
+// at once. main.qml's own handler of the same signal has run by then (Qt calls QML handlers first); with a
+// screensaver showing it opens nothing, so the order does not matter.
+void ScreensaverConfig::onChargerChangedDuringWait(bool onCharger) {
+    if (!m_wakeCloseTimer.isActive()) return;
+    m_wakeCloseTimer.stop();
+    const auto c = static_cast<ui::CloseOnWake>(closeOnWake());
+    const bool closes = ui::closesOnWake(c, onCharger, true, false);  // only a loaded one waits
+    qCInfo(lcScreensaver).nospace() << "Close on wake (" << ui::closeOnWakeName(c) << "): the charger report changed "
+                                    << "right after the wake, " << (onCharger ? "on the charger " : "off the charger ")
+                                    << (closes ? "closes" : "keeps") << " the screensaver";
+    if (closes) {
+        emit wakeCloseRequested();
+    }
+}
+
+void ScreensaverConfig::noteScreensaverTouch() {
+    m_sinceScreensaverTouch.start();
+    if (m_wakeCloseTimer.isActive()) {
+        m_wakeCloseTimer.stop();
+        qCInfo(lcScreensaver) << "Close on wake: a touch on the screensaver followed the wake, it stays";
+    }
 }
 
 // --- Starfield "Touchbar" (madalone v1.6.4): what the touch slider changes, see screensaverTouchbar.h ---

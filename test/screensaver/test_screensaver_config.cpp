@@ -70,6 +70,15 @@ class testScreensaverConfig : public QObject {
     void undockDelay_shownInTheLog();
     void reopen_asksTheRuleAndLogsTheDecision();
     void reopen_canBeCalledFromQml();
+    void wake_closesAfterTheWait();
+    void wake_byATouchJustBeforeKeeps();
+    void wake_aTouchDuringTheWaitKeeps();
+    void wake_anOldTouchDoesNotCount();
+    void wake_neverAndUndockedOnTheCharger();
+    void wake_aSecondWakeDecidesAnew();
+    void wake_aWaitingCloseCanBeDropped();
+    void wake_chargerReportDuringTheWait();
+    void wake_canBeCalledFromQml();
     void rotationDefaults_afterResetToDefaults();  // the last one: it empties the "charging" group
 
  private:
@@ -319,6 +328,163 @@ void testScreensaverConfig::reopen_canBeCalledFromQml() {
         QVERIFY2(answer.isBool(), qPrintable(script));
         QVERIFY2(answer.toBool() == call.second, qPrintable(script));
     }
+}
+
+// v1.6.6: "Close on wake" closes for a wake only after kWakeCloseWaitMs, through wakeCloseRequested()
+void testScreensaverConfig::wake_closesAfterTheWait() {
+    m_cfg->setCloseOnWake(2);
+    QTest::qWait(350);  // no touch of an earlier test inside the window
+    QSignalSpy     spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    ScreensaverLog log;
+    QElapsedTimer  clock;
+    clock.start();
+    m_cfg->screensaverWoke(false, true);
+    QCOMPARE(spy.count(), 0);  // not at the wake itself
+    // the wait is kWakeCloseWaitMs: not shorter (a touch must have time to arrive), and not much longer (a touch
+    // long after the wake must not keep the screensaver)
+    QVERIFY(spy.wait(600));
+    QVERIFY2(clock.elapsed() >= 140, qPrintable(QString::number(clock.elapsed())));
+    QTest::qWait(300);
+    QCOMPARE(spy.count(), 1);  // once
+    QCOMPARE(log.lines(), QStringList{QStringLiteral(
+                              "Close on wake (Always): a wake off the charger closes the screensaver")});
+}
+
+// a touch on the screensaver shortly before the wake caused it: nothing closes, with Always and with Undocked
+void testScreensaverConfig::wake_byATouchJustBeforeKeeps() {
+    for (int choice : {2, 1}) {
+        m_cfg->setCloseOnWake(choice);
+        QSignalSpy     spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+        ScreensaverLog log;
+        m_cfg->noteScreensaverTouch();
+        m_cfg->screensaverWoke(false, true);
+        QTest::qWait(500);
+        QCOMPARE(spy.count(), 0);
+        QCOMPARE(log.lines().size(), 1);
+        QVERIFY2(log.lines().first().endsWith(QStringLiteral("a wake by a touch on the screensaver keeps it")),
+                 qPrintable(log.lines().first()));
+    }
+}
+
+// the core's report came first and the touch a moment later: the pending close is dropped
+void testScreensaverConfig::wake_aTouchDuringTheWaitKeeps() {
+    m_cfg->setCloseOnWake(2);
+    QTest::qWait(350);
+    QSignalSpy     spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    ScreensaverLog log;
+    m_cfg->screensaverWoke(false, true);
+    QTest::qWait(5);
+    m_cfg->noteScreensaverTouch();
+    QTest::qWait(500);
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(log.lines().size(), 2);
+    QCOMPARE(log.lines().last(),
+             QStringLiteral("Close on wake: a touch on the screensaver followed the wake, it stays"));
+}
+
+// a touch longer ago than kWakeTouchBeforeMs did not cause the wake: it closes
+void testScreensaverConfig::wake_anOldTouchDoesNotCount() {
+    m_cfg->setCloseOnWake(2);
+    m_cfg->noteScreensaverTouch();
+    QTest::qWait(450);
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    m_cfg->screensaverWoke(false, true);
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 2000);
+}
+
+// Never closes at no wake and logs nothing; Undocked keeps at a wake on the charger and closes off it
+void testScreensaverConfig::wake_neverAndUndockedOnTheCharger() {
+    QTest::qWait(350);
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    {
+        m_cfg->setCloseOnWake(0);
+        ScreensaverLog log;
+        m_cfg->screensaverWoke(false, true);
+        QTest::qWait(400);
+        QCOMPARE(spy.count(), 0);
+        QVERIFY(log.lines().isEmpty());
+    }
+    m_cfg->setCloseOnWake(1);
+    m_cfg->screensaverWoke(true, true);
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 0);
+    m_cfg->screensaverWoke(false, false);  // still loading, off the charger: the load is stopped
+    QCOMPARE(spy.count(), 1);              // at once: a screensaver that is loading has no touch area to wait for
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 1);
+}
+
+// a second wake during the wait decides anew: here it keeps (Undocked, now on the charger), so nothing closes
+void testScreensaverConfig::wake_aSecondWakeDecidesAnew() {
+    m_cfg->setCloseOnWake(1);
+    QTest::qWait(350);
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    m_cfg->screensaverWoke(false, true);
+    m_cfg->screensaverWoke(true, true);
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 0);
+}
+
+// main.qml drops a waiting close when the screensaver's Loader goes inactive
+void testScreensaverConfig::wake_aWaitingCloseCanBeDropped() {
+    m_cfg->setCloseOnWake(2);
+    QTest::qWait(350);
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    QJSEngine  engine;
+    QQmlEngine::setObjectOwnership(m_cfg, QQmlEngine::CppOwnership);
+    engine.globalObject().setProperty(QStringLiteral("ScreensaverConfig"), engine.newQObject(m_cfg));
+    m_cfg->screensaverWoke(false, true);
+    const QJSValue answer = engine.evaluate(QStringLiteral("ScreensaverConfig.cancelWakeClose()"));
+    QVERIFY2(!answer.isError(), qPrintable(answer.toString()));
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 0);
+}
+
+// the remote is put on its charger and the report comes during the wait: decided again at once with the report
+void testScreensaverConfig::wake_chargerReportDuringTheWait() {
+    QTest::qWait(350);
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    QVERIFY(!m_battery->getPowerSupply());
+    {
+        m_cfg->setCloseOnWake(1);  // Undocked: on the charger it keeps
+        ScreensaverLog log;
+        m_cfg->screensaverWoke(false, true);
+        m_battery->setPowerSupply(true);
+        QCOMPARE(spy.count(), 0);
+        QTest::qWait(400);
+        QCOMPARE(spy.count(), 0);
+        QCOMPARE(log.lines().last(), QStringLiteral("Close on wake (Undocked): the charger report changed right "
+                                                    "after the wake, on the charger keeps the screensaver"));
+    }
+    m_battery->setPowerSupply(false);
+    m_cfg->setCloseOnWake(2);  // Always: it closes, and at the report, not after it
+    m_cfg->screensaverWoke(false, true);
+    QCOMPARE(spy.count(), 0);
+    m_battery->setPowerSupply(true);
+    QCOMPARE(spy.count(), 1);
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 1);
+    m_battery->setPowerSupply(false);
+    // no wake is waiting: a charger report alone asks for nothing
+    m_battery->setPowerSupply(true);
+    m_battery->setPowerSupply(false);
+    QCOMPARE(spy.count(), 1);
+}
+
+// main.qml and ChargingScreen.qml call both from QML
+void testScreensaverConfig::wake_canBeCalledFromQml() {
+    m_cfg->setCloseOnWake(2);
+    QTest::qWait(350);
+    QQmlEngine::setObjectOwnership(m_cfg, QQmlEngine::CppOwnership);
+    QJSEngine engine;
+    engine.globalObject().setProperty(QStringLiteral("ScreensaverConfig"), engine.newQObject(m_cfg));
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    QJSValue   answer = engine.evaluate(QStringLiteral("ScreensaverConfig.screensaverWoke(false, true)"));
+    QVERIFY2(!answer.isError(), qPrintable(answer.toString()));
+    answer = engine.evaluate(QStringLiteral("ScreensaverConfig.noteScreensaverTouch()"));
+    QVERIFY2(!answer.isError(), qPrintable(answer.toString()));
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 0);  // the touch dropped the close
 }
 
 // v1.6.6: without stored values Rotation speed is 30 and Trail bend 13, the rates the rain really ran at with the

@@ -792,8 +792,8 @@ ApplicationWindow {
             }
         }
 
-        // madalone (v1.6.4): a close that 'Close on wake' decided (ScreensaverConfig.closesOnWake /
-        // closesOnChargerLoss). A screensaver that is still loading has no item yet: switching the Loader off cancels
+        // madalone (v1.6.4): a close that 'Close on wake' decided (ScreensaverConfig.screensaverWoke, through
+        // wakeCloseRequested, / closesOnChargerLoss). A screensaver that is still loading has no item yet: switching the Loader off cancels
         // the load, so that it can't open after the close, and the dock chime it was meant to play is dropped with it.
         function _closeScreensaverNow() {
             if (chargingScreenLoader.item) {
@@ -820,12 +820,27 @@ ApplicationWindow {
             }
         }
 
+        // madalone (v1.6.6): 'Close on wake' closes for a wake (ScreensaverConfig.screensaverWoke, called from the wake
+        // handler below). It asks a moment after the wake, so that a tap on the screensaver that woke the remote can
+        // cancel it: such a tap is the screensaver's own ("Double-tap to close", the tap effects).
+        Connections {
+            target: ScreensaverConfig
+            function onWakeCloseRequested() {
+                if (chargingScreenLoader.active) {
+                    root._closeScreensaverNow();
+                }
+            }
+        }
+
         Loader {
             id: chargingScreenLoader
             anchors.fill: parent
             asynchronous: true
             active: HwInfo.modelNumber === "DEV"  // Auto-open screensaver in DEV mode
             source: "qrc:/components/ChargingScreen.qml"
+            // madalone (v1.6.6): a close that 'Close on wake' still waits with was meant for the screensaver that
+            // has just gone, not for one that starts loading next
+            onActiveChanged: if (!active) ScreensaverConfig.cancelWakeClose();
 
             onStatusChanged: {
                 if (status == Loader.Ready) {
@@ -929,9 +944,10 @@ ApplicationWindow {
                         // 2-5 s later (the core's 5 s battery check). Since v1.6.5 the quick undock check (UndockCheck,
                         // onCloseRequested above) closes a lifted one soon after this wake; when it can't, the
                         // charger-loss handler above does.
-                        if (chargingScreenLoader.active
-                                && ScreensaverConfig.closesOnWake(Battery.powerSupply, chargingScreenLoader.item !== null)) {
-                            root._closeScreensaverNow();
+                        // madalone (v1.6.6): the rule closes through ScreensaverConfig's wakeCloseRequested (the
+                        // Connections above), a moment later, and not at all for a wake by a touch on the screensaver.
+                        if (chargingScreenLoader.active) {
+                            ScreensaverConfig.screensaverWoke(Battery.powerSupply, chargingScreenLoader.item !== null);
                         }
                         // Re-open screensaver when waking from suspend while charging (if not closed above)
                         // madalone (v1.6.5): ScreensaverConfig.reopensOnWake holds that rule and one more: not while

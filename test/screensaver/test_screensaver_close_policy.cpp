@@ -47,6 +47,7 @@ class testScreensaverClosePolicy : public QObject {
  private slots:
     void wake_data();
     void wake();
+    void wakeByTouch_window();
     void chargerLoss_data();
     void chargerLoss();
     void keys_data();
@@ -125,7 +126,19 @@ void testScreensaverClosePolicy::wake() {
     QFETCH(bool, loaded);
     QFETCH(bool, closes);
 
-    QCOMPARE(closesOnWake(choice, onCharger, loaded), closes);
+    QCOMPARE(closesOnWake(choice, onCharger, loaded, false), closes);
+    // v1.6.6: a wake caused by a touch on the screensaver closes nothing, whatever the choice
+    QVERIFY(!closesOnWake(choice, onCharger, loaded, true));
+}
+
+// v1.6.6: which touch counts as the cause of a wake, and how long the wake's close waits for a late one
+void testScreensaverClosePolicy::wakeByTouch_window() {
+    QVERIFY(!uc::ui::wakeByScreensaverTouch(-1));  // no touch on the screensaver yet
+    QVERIFY(uc::ui::wakeByScreensaverTouch(0));
+    QVERIFY(uc::ui::wakeByScreensaverTouch(uc::ui::kWakeTouchBeforeMs));
+    QVERIFY(!uc::ui::wakeByScreensaverTouch(uc::ui::kWakeTouchBeforeMs + 1));
+    QCOMPARE(uc::ui::kWakeTouchBeforeMs, 300);
+    QCOMPARE(uc::ui::kWakeCloseWaitMs, 150);
 }
 
 // The core reported the charger gone, for every choice
@@ -192,15 +205,15 @@ void testScreensaverClosePolicy::choiceValuesMatchThePicker() {
 
 // A lift as the UI sees it: the wake arrives while the charger still reads true, the charger loss 2-5 s later
 void testScreensaverClosePolicy::lift_undockedKeepsAtTheWakeAndClosesAtTheChargerLoss() {
-    QVERIFY(!closesOnWake(CloseOnWake::Undocked, true, true));
+    QVERIFY(!closesOnWake(CloseOnWake::Undocked, true, true, false));
     QVERIFY(closesOnChargerLoss(CloseOnWake::Undocked, true));
 
     // a bump of the nightstand is the same wake with no charger loss after it: the screensaver stays
-    QVERIFY(!closesOnWake(CloseOnWake::Undocked, true, true));
+    QVERIFY(!closesOnWake(CloseOnWake::Undocked, true, true, false));
 
     // Always closes already at the wake, Never at neither
-    QVERIFY(closesOnWake(CloseOnWake::Always, true, true));
-    QVERIFY(!closesOnWake(CloseOnWake::Never, true, true));
+    QVERIFY(closesOnWake(CloseOnWake::Always, true, true, false));
+    QVERIFY(!closesOnWake(CloseOnWake::Never, true, true, false));
     QVERIFY(!closesOnChargerLoss(CloseOnWake::Never, true));
 }
 

@@ -513,6 +513,8 @@ Popup {
         anchors.fill: parent
 
         onPressed: {
+            // madalone (v1.6.6): 'Close on wake' keeps the screensaver for a wake this touch caused
+            ScreensaverConfig.noteScreensaverTouch();
             chargingScreenRoot.pressStartX = mouse.x;
             chargingScreenRoot.pressStartY = mouse.y;
             chargingScreenRoot.isDragging = false;

@@ -96,8 +96,14 @@ inline void writeCloseOnWake(QSettings& settings, CloseOnWake choice) {
  * onCharger: the charger as the UI last heard of it (Battery.powerSupply); right after a lift it still says true.
  * loaded: the screensaver has finished loading. Always keeps the rule of the switch up to v1.6.3, which closes only
  * a loaded screensaver. Undocked also stops one that is still loading, so that it cannot open afterwards.
+ * byScreensaverTouch (madalone v1.6.6): a touch on the screensaver caused the wake (wakeByScreensaverTouch(), below).
+ * Such a wake closes nothing: the touch belongs to the screensaver's own tap handling ("Double-tap to close", the tap
+ * effects), which a close at the wake used to pre-empt.
  */
-inline bool closesOnWake(CloseOnWake choice, bool onCharger, bool loaded) {
+inline bool closesOnWake(CloseOnWake choice, bool onCharger, bool loaded, bool byScreensaverTouch) {
+    if (byScreensaverTouch) {
+        return false;
+    }
     switch (choice) {
         case CloseOnWake::Always:
             return loaded;
@@ -107,6 +113,26 @@ inline bool closesOnWake(CloseOnWake choice, bool onCharger, bool loaded) {
             break;
     }
     return false;
+}
+
+/**
+ * A wake caused by a touch on the screensaver (madalone v1.6.6). A tap on a dimmed screensaver wakes the remote, and
+ * off the charger the idle screensaver opens at about the moment the display dims, so nearly every tap there is a wake:
+ * with Undocked or Always one tap closed the screensaver although "Double-tap to close" was on (the maintainer's
+ * remote, 2026-12-04 and 2026-12-06, logs/v1.6.6/taps/devlog_20261206/). The touch and the core's power-mode report
+ * reach the UI in either order:
+ * - a touch on the screensaver at most kWakeTouchBeforeMs before the wake caused it: the wake closes nothing;
+ * - otherwise the wake's close waits kWakeCloseWaitMs and is dropped if a touch on the screensaver arrives meanwhile.
+ * Only touches on the screensaver itself count (ChargingScreen.qml's touch area), measured on a steady clock.
+ * Limit: the touch that wakes a remote whose display is off did not reach the UI in the recorded wakes (the first
+ * touch came 0.5-1 s after the wake), so such a wake still closes the screensaver (the maintainer's choice, 2026-12-06).
+ */
+inline constexpr int kWakeTouchBeforeMs = 300;
+inline constexpr int kWakeCloseWaitMs = 150;
+
+/// msSinceTouch: the time since the last touch on the screensaver, negative for "none yet"
+inline bool wakeByScreensaverTouch(qint64 msSinceTouch) {
+    return msSinceTouch >= 0 && msSinceTouch <= kWakeTouchBeforeMs;
 }
 
 /**

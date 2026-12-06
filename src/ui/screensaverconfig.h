@@ -5,9 +5,11 @@
 #pragma once
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QQmlEngine>
 #include <QSettings>
+#include <QTimer>
 #include <QVariantMap>
 
 #include "screensaverconfig_macros.h"
@@ -347,12 +349,19 @@ public:
 
     /// @name "Close on wake" for main.qml
     /// main.qml asks these instead of deciding itself (upstream ADR 0012); the rules are in screensaverClosePolicy.h.
-    /// closesOnWake() and closesOnChargerLoss() log the decision at info (uc.ui.screensaver) unless the choice is
+    /// screensaverWoke() and closesOnChargerLoss() log the decision at info (uc.ui.screensaver) unless the choice is
     /// Never; reopensOnWake() logs it whenever the wake would open the screensaver by upstream's rule.
     /// @{
-    /// true if a wake to Normal closes the open or still-loading screensaver. onCharger: Battery.powerSupply;
-    /// loaded: the screensaver has finished loading.
-    Q_INVOKABLE bool closesOnWake(bool onCharger, bool loaded) const;
+    /// A wake to Normal while the screensaver is open or still loading. onCharger: Battery.powerSupply; loaded: the
+    /// screensaver has finished loading. madalone (v1.6.6): it returns nothing. A wake that closes the screensaver
+    /// emits wakeCloseRequested() kWakeCloseWaitMs later, unless a touch on the screensaver caused the wake
+    /// (noteScreensaverTouch() shortly before it, or during the wait): such a wake closes nothing.
+    Q_INVOKABLE void screensaverWoke(bool onCharger, bool loaded);
+    /// madalone (v1.6.6): a touch on the screensaver itself, told by ChargingScreen.qml's touch area at each press
+    Q_INVOKABLE void noteScreensaverTouch();
+    /// madalone (v1.6.6): drops a close that waits; main.qml calls it when the screensaver's Loader goes inactive, so
+    /// that the close cannot hit a screensaver that starts loading meanwhile
+    Q_INVOKABLE void cancelWakeClose();
     /// true if the core's report that the charger is gone (a lift, or on a Qi pad also charging that stopped)
     /// closes the open or still-loading screensaver
     Q_INVOKABLE bool closesOnChargerLoss(bool loaded) const;
@@ -396,10 +405,16 @@ signals:
     void fadeRateChanged();
     void trailLengthChanged();
     void showBatteryChanged();
+    /// madalone (v1.6.6): "Close on wake" closes the screensaver for a wake (screensaverWoke()); main.qml closes it
+    void wakeCloseRequested();
 
 private:
     static ScreensaverConfig *s_instance;
     QSettings *m_settings;
+    // madalone (v1.6.6): the wake's close waits for a late touch on the screensaver (screensaverClosePolicy.h)
+    void onChargerChangedDuringWait(bool onCharger);
+    QTimer        m_wakeCloseTimer;
+    QElapsedTimer m_sinceScreensaverTouch;  // invalid until the first touch
 };
 
 // Clean up macros — not needed outside this header

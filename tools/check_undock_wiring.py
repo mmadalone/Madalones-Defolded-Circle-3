@@ -30,6 +30,12 @@ seconds without Qt and names each missing piece. It checks:
     Battery.isCharging, Battery.powerSupply, UndockCheck.undockPending))`: what the rule is handed, in which place, and
     that its answer is not negated (upstream's own first term is the opposite one, `fromPowerMode !== PowerModes.Idle`);
     its body opens the screensaver and stops dockedRearmTimer;
+  - (v1.6.6) the wake handler hands the wake of a showing screensaver to
+    `ScreensaverConfig.screensaverWoke(Battery.powerSupply, chargingScreenLoader.item !== null);`, under
+    `if (chargingScreenLoader.active)` directly in front of the wake branch; a `Connections` on ScreensaverConfig
+    closes it in onWakeCloseRequested with `if (chargingScreenLoader.active) { root._closeScreensaverNow(); }`; the
+    Loader drops a waiting close when it goes inactive (`onActiveChanged: if (!active)
+    ScreensaverConfig.cancelWakeClose();`): 'Close on wake' at a wake, which a tap on the screensaver must not trigger;
   - `chargingScreenLoader.active` is assigned something other than `false` in exactly five places, wherever the
     assignment stands on its line (the idle timer, the two timers above, the dock handler, the wake branch): a sixth
     place that opens the screensaver would need the same guard;
@@ -59,7 +65,8 @@ script.
 
 What it cannot see. It reads three files as text and does not run the app, so it does not notice:
   - a statement that is there but not reached or not in force: `enabled: false` on the Connections, another condition
-    around the close in onCloseRequested, C++ lines inside `#if 0`;
+    around the close in onCloseRequested, C++ lines inside `#if 0` (the same for the Connections on
+    ScreensaverConfig; its handler's body is compared in full);
   - a value it does not compare in full: the Binding's value is checked for its two pieces only (a `!` in front of
     one of them passes);
   - an opener written another way: a Binding or a State on the Loader's `active`, `chargingScreenLoader["active"]`,
@@ -100,7 +107,8 @@ FILES = (MAIN_QML, MAIN_CPP, HW_CTRL)
 KINDS = ("import", "binding", "binding-property", "binding-value", "close-handler", "close-call", "timer",
          "timer-guard", "timer-guard-step", "wake", "wake-active", "wake-pending", "wake-condition", "wake-body",
          "openers", "loader-active", "ready-dark", "ready-dark-order", "handler", "handler-push", "startup-push",
-         "startup-order", "hardware", "hardware-order")
+         "startup-order", "hardware", "hardware-order", "wake-close-ask", "wake-close-handler", "wake-close-call",
+         "wake-close-cancel")
 
 OPEN = "chargingScreenLoader.active = true;"
 PENDING_GUARD = "if (UndockCheck.undockPending) {"
@@ -108,6 +116,13 @@ OPENERS = 5
 # the whole condition of the wake branch, white space collapsed
 WAKE_CONDITION = ("else if (!chargingScreenLoader.active && ScreensaverConfig.reopensOnWake(fromPowerMode === "
                   "PowerModes.Idle, Battery.isCharging, Battery.powerSupply, UndockCheck.undockPending))")
+# v1.6.6: the wake of a showing screensaver is handed to the rule, which closes through wakeCloseRequested
+WAKE_CLOSE_ASK = "ScreensaverConfig.screensaverWoke(Battery.powerSupply, chargingScreenLoader.item !== null);"
+WAKE_CLOSE_ASK_IN_PLACE = ("if (chargingScreenLoader.active) { " + WAKE_CLOSE_ASK
+                           + " } else if (!chargingScreenLoader.active && ScreensaverConfig.reopensOnWake(")
+WAKE_CLOSE_HANDLER = ("function onWakeCloseRequested() { if (chargingScreenLoader.active) { "
+                      "root._closeScreensaverNow(); } }")
+WAKE_CLOSE_CANCEL = "onActiveChanged: if (!active) ScreensaverConfig.cancelWakeClose();"
 # the Loader's own binding: true in the desktop simulator only
 LOADER_ACTIVE = 'HwInfo.modelNumber === "DEV"'
 # an assignment to the Loader's `active` (not a comparison), and the one kind that opens nothing
@@ -359,6 +374,33 @@ def check_main_qml(text: str) -> Findings:
                              f"charger must wait while UndockCheck.undockPending; if a place was added or removed on "
                              f"purpose, give it the guard and change OPENERS in this script.")
 
+    # v1.6.6: "Close on wake" at a wake. The handler hands the wake to ScreensaverConfig.screensaverWoke(), which asks
+    # for the close a moment later through wakeCloseRequested, and not at all for a wake by a tap on the screensaver.
+    # Comments aside, the call stands under `if (chargingScreenLoader.active)` directly in front of the wake branch.
+    code = code_of(text)
+    if WAKE_CLOSE_ASK_IN_PLACE not in code:
+        found.add("wake-close-ask", f"{label}: the wake handler no longer has `{WAKE_CLOSE_ASK_IN_PLACE}...`: 'Close "
+                                    f"on wake' would close nothing at a wake (or at the wrong event, or not a "
+                                    f"screensaver that is still loading), or main.qml decides by itself again and "
+                                    f"one tap on a dimmed screensaver closes it.")
+    if WAKE_CLOSE_CANCEL not in code:
+        found.add("wake-close-cancel", f"{label}: the Loader `chargingScreenLoader` lost `{WAKE_CLOSE_CANCEL}`: a "
+                                       f"close that 'Close on wake' still waits with could stop the next "
+                                       f"screensaver while it loads.")
+    wake_closer = ""
+    for _, block in blocks(text, "Connections"):
+        if has_line(block, r"target:\s*ScreensaverConfig\s*$") \
+                and line_pos(block, "function onWakeCloseRequested") >= 0:
+            wake_closer = block
+            break
+    if not wake_closer:
+        found.add("wake-close-handler", f"{label}: no `Connections {{ target: ScreensaverConfig }}` with "
+                                        f"onWakeCloseRequested: 'Close on wake' would ask for the close at a wake and "
+                                        f"nothing would close the screensaver.")
+    elif WAKE_CLOSE_HANDLER not in code:
+        found.add("wake-close-call", f"{label}: ScreensaverConfig's onWakeCloseRequested is no longer "
+                                     f"`{WAKE_CLOSE_HANDLER}`.")
+
     _, loader = block_with(text, "Loader", r"id:\s*chargingScreenLoader\s*$")
     active = re.findall(r"^[ \t]*active\s*:(.*)$", loader, re.MULTILINE)
     if len(active) != 1 or " ".join(active[0].split()) != LOADER_ACTIVE:
@@ -523,7 +565,32 @@ def self_test(texts: dict) -> int:
         moved = hwc[:m.start()] + hwc[m.end():]
         return moved.replace(hw_register, m.group(0) + hw_register)
 
+    wake_closer_at, wake_closer = block_with(qml, "Connections", r"function onWakeCloseRequested")
     cases = [
+        ("the wake handler without the call to the rule", MAIN_QML, once(qml, WAKE_CLOSE_ASK, ""),
+         "wake-close-ask", "the wake handler no longer has"),
+        ("the wake handler's call under another condition", MAIN_QML,
+         once(qml, WAKE_CLOSE_ASK, "if (chargingScreenLoader.item) " + WAKE_CLOSE_ASK),
+         "wake-close-ask", "the wake handler no longer has"),
+        ("the Loader without the cancel of a waiting close", MAIN_QML, once(qml, WAKE_CLOSE_CANCEL, ""),
+         "wake-close-cancel", "could stop the next screensaver while it loads"),
+        ("the cancel of a waiting close at the wrong change", MAIN_QML,
+         once(qml, WAKE_CLOSE_CANCEL, "onActiveChanged: if (active) ScreensaverConfig.cancelWakeClose();"),
+         "wake-close-cancel", "could stop the next screensaver while it loads"),
+        ("the handler of the rule's close request without the active check", MAIN_QML,
+         inside(qml, wake_closer_at, wake_closer, "if (chargingScreenLoader.active) {", "if (true) {"),
+         "wake-close-call", "onWakeCloseRequested is no longer"),
+        ("the wake handler's call commented out", MAIN_QML, once(qml, WAKE_CLOSE_ASK, "// " + WAKE_CLOSE_ASK),
+         "wake-close-ask", "the wake handler no longer has"),
+        ("the wake handler closing by itself again", MAIN_QML,
+         once(qml, WAKE_CLOSE_ASK, "root._closeScreensaverNow();"),
+         "wake-close-ask", "the wake handler no longer has"),
+        ("no handler for the rule's close request", MAIN_QML,
+         inside(qml, wake_closer_at, wake_closer, "function onWakeCloseRequested", "function onSomethingElse"),
+         "wake-close-handler", "with onWakeCloseRequested"),
+        ("the handler of the rule's close request without its close", MAIN_QML,
+         inside(qml, wake_closer_at, wake_closer, "root._closeScreensaverNow();", ""),
+         "wake-close-call", "onWakeCloseRequested is no longer"),
         # (what is broken, file, the broken text, the kind of message, a part of the message the check must give)
         ("the import", MAIN_QML, once(qml, "import UndockCheck 1.0\n", ""), "import", "no `import UndockCheck 1.0`"),
         ("the import, commented out", MAIN_QML,
@@ -614,7 +681,8 @@ def self_test(texts: dict) -> int:
         ("that line, setting false", MAIN_QML,
          inside(qml, dark_at, dark, READY_DARK_SET, "item.displayOff = false;"), "ready-dark", "would animate unseen"),
         ("its condition without Suspend", MAIN_QML,
-         once(qml, READY_DARK, "if (Power.powerMode === PowerModes.Low_power) {"), "ready-dark", "would animate unseen"),
+         once(qml, READY_DARK, "if (Power.powerMode === PowerModes.Low_power) {"),
+         "ready-dark", "would animate unseen"),
         ("its condition asking the wrong mode", MAIN_QML,
          once(qml, READY_DARK, READY_DARK.replace("PowerModes.Low_power", "PowerModes.Idle")),
          "ready-dark", "would animate unseen"),

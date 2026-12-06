@@ -363,9 +363,20 @@ class MockScreensaverConfig : public QObject {
     }
     // the rule of ScreensaverConfig::closesOnWake / closesOnChargerLoss, without its log line; the mock keeps the
     // choice in one int, the real class in two config.ini keys (screensaverClosePolicy.h, tested in test/screensaver)
-    Q_INVOKABLE bool closesOnWake(bool onCharger, bool loaded) const {
-        return uc::ui::closesOnWake(static_cast<uc::ui::CloseOnWake>(m_closeOnWake), onCharger, loaded);
+    // v1.6.6: screensaverWoke() without the real class's wait: a wake that closes asks at once, unless
+    // wakeByTouch says a touch on the screensaver caused it. The wait and the touch timing are tested on the real
+    // class (test/screensaver, test/screensaver_real).
+    Q_INVOKABLE void screensaverWoke(bool onCharger, bool loaded) {
+        if (uc::ui::closesOnWake(static_cast<uc::ui::CloseOnWake>(m_closeOnWake), onCharger, loaded, wakeByTouch)) {
+            emit wakeCloseRequested();
+        }
     }
+    // v1.6.6: ChargingScreen.qml's touch area reports each press; the tests read the count
+    Q_INVOKABLE void noteScreensaverTouch() { ++screensaverTouches; }
+    Q_INVOKABLE int screensaverTouchCount() const { return screensaverTouches; }
+    Q_INVOKABLE void cancelWakeClose() {}
+    bool wakeByTouch{false};
+    int  screensaverTouches{0};
     Q_INVOKABLE bool closesOnChargerLoss(bool loaded) const {
         return uc::ui::closesOnChargerLoss(static_cast<uc::ui::CloseOnWake>(m_closeOnWake), loaded);
     }
@@ -705,6 +716,7 @@ class MockScreensaverConfig : public QObject {
     void tapRandomizeChanceChanged();
     void tapToCloseChanged();
     void closeOnWakeChanged();
+    void wakeCloseRequested();
     void undockCloseMsChanged();
     void idleEnabledChanged();
     void idleTimeoutChanged();
