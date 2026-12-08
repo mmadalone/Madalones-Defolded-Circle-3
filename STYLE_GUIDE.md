@@ -287,7 +287,9 @@ When a task requires changes to multiple files (C++ + QML + config + .pro + .qrc
 
 ### §3.5 Upstream merge strategy
 ```bash
-git fetch upstream && git merge upstream/main
+# an upstream RELEASE, by its tag, never upstream/main; in a worktree of its own (docs/UPSTREAM_MERGE.md has the steps)
+git fetch upstream refs/tags/vX.Y.Z:refs/upstream-public/vX.Y.Z
+git merge --no-ff --no-commit refs/upstream-public/vX.Y.Z
 ```
 Custom additions at END of lists in `config.h`, `remote-ui.pro`, `main.qrc` to minimize conflicts. Never reformat upstream files. Never rename upstream symbols. Never insert custom code in the middle of upstream functions.
 
@@ -1223,7 +1225,7 @@ Test `item`, not `active`: `active` is already true while a load runs, and a doc
 
 ### §13.11 API version awareness (post-upstream-merge ritual)
 
-After every `git fetch upstream && git merge upstream/main`, run this as part of the post-merge sanity check:
+After every upstream merge (§3.5), run this as part of the post-merge sanity check:
 
 ```bash
 curl -s http://${UC3_HOST}/api/pub/version

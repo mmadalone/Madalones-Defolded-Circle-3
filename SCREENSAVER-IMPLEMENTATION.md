@@ -3629,3 +3629,126 @@ His test (23:07 to 23:10 CET; log in `logs/v1.6.6/autorotate2-test/devlog_202612
 - Always, dimmed, 22:08:13 UTC: a wake closed the screensaver with no touch on it; the owner: a button.
 - Undocked, display off, 22:09:46 UTC: a wake from the dark closed the screensaver (the limit of section 3; no input reached the UI before "Suppress phantom wake-ups" forced LOW_POWER at 22:09:48, so the log does not say what woke it).
 - Not in that log: a tap on a dimmed screensaver with Undocked, and a lift off the pad (the remote was off the charger throughout).
+
+---
+
+## 2026-12-07 Session: the screensaver on Unfolded Circle's UI 0.88.0 (v1.7.0, unreleased)
+
+**Status:** merged, built for the desktop simulator and run in the test suites and the simulator on 2026-12-07; run on
+the owner's remote as test build `1.6.6-catchup1` from 2026-12-07 and committed after his device OK on 2026-12-08
+(section 7). The whole merge is in CHANGELOG "Unreleased" (developer notes) and
+`docs/UPSTREAM_MERGE.md` ("Rehearsal history", 2026-12-07); the records are under `logs/catchup-0.88/` (local). This
+entry holds only what concerns the screensaver.
+
+### 1. What survived as it was
+
+`main.qml`'s three conflict hunks were our charger handler and our wake handler against upstream's simpler ones;
+ours stayed, with upstream's two new log lines (`Charging screen: power supply connected`,
+`Charging screen: woke up while charging`) and its `Charging screen closed, back to …` in our `onClosed`.
+`tools/check_undock_wiring.py`, `check_dropped_keys_guard.py`, `check_touchslider_guards.py` and
+`check_wifi_icon.py` passed on the merged files before any other change. Upstream's black-screen fix
+(`MainContainer.showWhenUncovered()`, on `activeItemChanged` and HOME) only acts when the main container has the
+input, which it never has while the screensaver shows (review, lens "power and screensaver").
+
+### 2. A web view the core asks for while the screensaver shows
+
+Upstream 0.86.0 added web view entities with an `open` command: `WebViewController.openRequested` →
+`applicationWindow.openWebView(entityId)`, which loads the web view screen into the second or third container. Both
+containers and the screensaver are popups with the same z, so the one opened last is on top, and the screen's `open()`
+takes the input; the screensaver gets it back only from `hostContainer` (`reclaimInput()`).
+
+- **The rule** (the owner's choice, 2026-12-07): the request closes the screensaver and the page shows. In
+  `openWebView()`, after the onboarding check: while `applicationWindow.screensaverActive`, log
+  `Web view asked for while the screensaver shows: closing the screensaver for <id>`, keep the id in
+  `pendingWebViewId`, call `root._closeScreensaverNow()` and return. The window's `onScreensaverActiveChanged` calls
+  `Qt.callLater(applicationWindow.openPendingWebView)` when the screensaver has gone. A screensaver that is still
+  loading is cancelled by `_closeScreensaverNow()` (the Loader goes inactive), which runs the same handler.
+- **The first version waited** for the screensaver to close by other means. The review's point: the core has been
+  answered by then, so a request from an automation (a doorbell camera) would show hours later, at the next lift.
+- **With the display off** (the skeptic's finding, from the code): nothing in the UI wakes the display for the
+  request. The page then loads unseen behind the closed screensaver. On the charger `onClosed` has started
+  `dockedRearmTimer`, and the next wake re-opens the screensaver over the page (`reopensOnWake()`; upstream's own
+  "Wake on charger" does the same with its charging screen); off the charger the idle screensaver covers it after
+  the Idle timeout. If the core does wake the display for the request, "Suppress phantom wake-ups" takes that for a
+  wake without activity (`openRequested` is not counted) and sends the remote back to sleep after the grace window.
+  What the core does is for the device test.
+- **Not handled:** a web view screen that was already open when the screensaver came up. Its page keeps running, its
+  dialogs and login sheet (`WebViewDialog.qml`, `WebViewLogin.qml`) are popups that open over the screensaver and
+  call `takeControl()`, and with the on-screen keyboard active the web view passes the d-pad and OK on to the page
+  (two reviewers, from the code; the simulator has no web view library).
+
+### 3. A held on-screen button when the screensaver opens
+
+Upstream 0.88.0: holding a remote's page button repeats its command every 150 ms (`Remote::touchPressed`, the hold
+starts after 600 ms) and ends with `remote.stop_send`. Upstream ends every hold through
+`EntityController::cancelTouchHolds()` when touch input is blocked (LOW_POWER, SUSPEND, a blocking wait). The
+screensaver opens in Normal or Idle, so a hold went on behind it until the finger lifted, the 30 s hold limit, or
+the display went off.
+
+- `main.qml`: `onScreensaverActiveChanged` calls `EntityController.cancelTouchHolds()` when `screensaverActive`
+  becomes true. With no hold running it sends nothing.
+- `EntityController`: the `remote.stop_send` this causes is not user activity. `m_cancellingTouchHolds` is set
+  around upstream's loop, and `onEntityCommand` does not emit `entityCommandIssued` meanwhile (the keeper, the
+  phantom-wake check and ScreenOffSync listen to it). A `stop_send` from a real release still counts, as up to
+  v1.6.6: the skeptic showed that excluding the command by its name would have taken a release's evidence away from
+  the phantom-wake check.
+- Limits (skeptic, from the code): the call runs when the Loader is switched on, not when the popup has opened, so
+  a hold that starts during the load goes on until the finger lifts; and a touch pressed less than 600 ms before
+  the opening has no hold yet, so its release, if it still reaches the button, sends the tap behind the screensaver.
+
+### 4. The touch slider's two new targets
+
+Upstream 0.85.0 added `TouchSliderNumber.qml` (a number's value) and `TouchSliderColorTemperature.qml` (a light's
+colour temperature). They merged without a conflict and without our guards, so the slider changed the device behind
+the screensaver for these two targets. Both now have the four pieces of the other overlays (the press guard, the
+release guards for the screensaver and for no slide under way, the Messages banner for an unavailable entity, and
+the `onScreensaverActiveChanged` handler that sends the value reached once and closes the overlay). In upstream's
+colour-temperature overlay a release with no slide under way would send position 0 as an `On` command; the no-slide
+guard keeps that from happening.
+
+### 5. What is pinned where
+
+- `tools/check_undock_wiring.py`: kinds `webview-screensaver` (the block in `openWebView()`, as text; not its place
+  inside the function) and `screensaver-changed` (the window's handler with both branches). Self-test: 70 broken
+  pieces, 30 kinds.
+- `tools/check_touchslider_guards.py`: six overlays. `test/qml/tst_touch_slider_screensaver.qml`: six data rows.
+- `test/webview/test_webview_home.cpp`, `anOpenRequestClosesTheScreensaverAndOpensTheWebView` (upstream's program
+  that loads the real `main.qml`, with `test/ui/forkMainQmlStubs.h`): the lit, loaded case. No test covers a
+  screensaver that is still loading, the display off, or the docked re-open. The header comment of that case still
+  describes the first version ("remembers it … opens it once the screensaver has closed"); the case itself checks
+  that the screensaver closes by itself.
+- `test/hardware/entityController_test/test_entityController.cpp`,
+  `test_stopSendOfACancelledTouchHold_isNoUserActivity`.
+- Deliberate faults: `logs/catchup-0.88/c88_mutants.py` (`wv_no_close`, `wv_no_resume`) and `c88_holds_counted` in
+  `logs/v1.6.6/mutants.py`; their runs, when done, are `logs/catchup-0.88/out/cmake_mut_*` and
+  `logs/catchup-0.88/mut_holds.console`.
+- That the screensaver's opening ends a hold is run by no test: the guard pins the call.
+
+### 6. The simulator
+
+`logs/catchup-0.88/sim_compare.md`: the merged build against v1.6.6 in the same scripted runs. The five tap-and-wake
+cases give the same results and log lines; `own_off`, `steer` and `tap` have identical logs; the WiFi icon is the
+same in its six states; 21 of the 32 walk screenshots are pixel-identical, 5 differ by the clock or the random rain,
+6 by upstream's darker default selection fill on its lists. Not run on the merged build: `wk_after_always_off`,
+`own_ar50`, `tap_lay`, `note`, `wifi_rows`, `wifi_join8`; `own_ar`'s wake from display-off (the UI started with the
+core in IDLE in that run; the `dark` part covers a wake from display-off on both builds).
+
+### 7. On the remote (2026-12-08)
+
+Test build `1.6.6-catchup1` (firmware 2.14.0, core 0.87.0), installed 2026-12-07 20:32 CET; records
+`logs/catchup-0.88/catchup1-test/` and `logs/catchup-0.88/device-test/` (local).
+
+- The owner's checklist: the screensaver opening, closing and chime on the charger, a lift, a tap on the dimmed
+  screensaver (it stays), a held button, Matrix and the Kodi and Broadlink activities behaved as before; a page
+  background and the new Settings rows work.
+- A web page sent with `webview.open` (a temporary web view, deleted afterwards). With the screensaver dimmed off the
+  charger, the screensaver closed and the page showed until the display dimmed again, when the idle screensaver opened
+  over it. With the display off (on the charger and off it), the core woke the display, the screensaver closed and the
+  page showed; "Suppress phantom wake-ups" (grace 2000 ms on his remote) then found no input and forced LOW_POWER after
+  about 2 s, and the screensaver opened again in the dark over the page. Left for a later release (his choice):
+  whether a web page counts as activity for the suppressor, and whether an open page holds off the idle screensaver.
+- Not tried there: a held on-screen button when the screensaver opens; the touch slider's number and
+  colour-temperature targets.
+- The `TouchSlider.qml` `TypeError` and the `MediaComponent.qml` binding warnings logged when an activity screen
+  opens or closes do not come from this merge: the 0.84-based test build logged them on 2026-12-04
+  (`TouchSlider.qml:108`, the same `featuresLoaded()` line).

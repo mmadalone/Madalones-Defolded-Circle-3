@@ -39,6 +39,11 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/sources \
 
 CI builds don't need this: the container runs as the checkout's owner, and `git describe` finds the tag.
 
+Since the 0.88.0 base (v1.7.0) the version reaches the code through a generated `version.h` (`version.h.in`, written
+by qmake into the build directory) and no longer as a compiler define. A rebuild with another `UC_BUILD_VERSION`
+therefore recompiles what shows the version; the objects no longer have to be deleted by hand to get rid of the
+previous version string.
+
 Output: `binaries/linux-arm64/release/remote-ui`
 
 Intermediate files go to `build/linux-arm64/release-static/` and survive between runs. After a toolchain change, delete
@@ -108,8 +113,15 @@ commands (`.github/workflows/test.yml`):
 (cd test/matrixrain && qmake matrixrain_test.pro && make -j4 && ./test_matrixrain)
 (cd test/qml && qmake matrixrain_qml_test.pro && make -j4 && xvfb-run ./test_qml)
 (cd test/integration && qmake matrixrain_integration_test.pro && make -j4 && xvfb-run ./test_integration)
-mkdir -p test/build && cd test/build && cmake .. && cmake --build . -j4   # upstream's unit tests: run each test* binary
+mkdir -p test/build && cd test/build && cmake .. && cmake --build . -j4 && QT_QPA_PLATFORM=offscreen ctest --output-on-failure   # upstream's unit tests and our CMake programs
 ```
+
+The CMake suite needs more since upstream 0.86.0 (the web view's tests and two programs that load the real
+`main.qml`): Qt's private headers (`Qt5::GuiPrivate`; on Ubuntu `qtbase5-private-dev`, without which CMake fails at
+the configure step), Qt Virtual Keyboard (`libqt5virtualkeyboard5-dev`, `qml-module-qtquick-virtualkeyboard` and, with
+a distribution's Qt, `qml-module-qt-labs-folderlistmodel`, which its keyboard imports), the QtGraphicalEffects QML
+module (`qml-module-qtgraphicaleffects`) and `QT_QPA_PLATFORM=offscreen`. The two programs that load `main.qml` use
+the stand-ins of `test/ui/forkMainQmlStubs.h` for our QML modules.
 
 Before a qmake rebuild of a test, delete stale `*.moc`, `Makefile*` and `.qmake.stash` files in its folder: a stale
 `.moc` hides new test slots.

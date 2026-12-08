@@ -9,7 +9,114 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # Fork releases (Madalone's Defolded Circle 3)
 
-Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.84.0`.
+Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.88.0`.
+
+## Unreleased
+
+Built on Unfolded Circle's UI 0.88.0, the UI of firmware 2.14.0 (v1.6.6 and earlier: 0.84.0). Installs on firmware
+2.12.0 or newer, as before. Checked in the tests, in the desktop simulator and on a remote with firmware 2.14.0.
+
+### Added
+
+Everything Unfolded Circle added to its UI from 0.85.0 to 0.88.0. The full list is in their entries further down
+(`v0.85.0` to `v0.88.0`). In short:
+
+- **Web views**: a web page as a tile, as a widget on an activity page, or on the whole screen, with Settings → Web
+  view for its options.
+- **Page backgrounds**: a full-screen background image for an activity or remote page, set in the web configurator.
+- **Number entities**, and **slider and number widgets** on activity pages. A number can be the target of the touch
+  slider, and so can a light's colour temperature.
+- **Holding an on-screen button of a remote repeats its command**, like a held physical button.
+- **"Selection background"** under Settings → Display & Brightness: how strong the background of the selected tile
+  or menu entry is, in five steps. Upstream's default is one step weaker than before, so their lists look a little
+  darker when selected. Our own settings rows use the focus ring and look as they did.
+- **SVG icons** for custom and TV channel icons.
+- **The 0–9, # and \* icons are drawn again.** Our builds since v1.6.0 lacked them.
+- Sensors with a time stamp, a date or a duration show a readable value.
+
+### Changed
+
+- **A web page asked for while the screensaver shows closes the screensaver and shows the page.** That is the
+  `open` command of a web view, sent for instance by an automation. On the charger the screensaver comes back later
+  through "Run after dismissal while docked".
+- **A held on-screen button stops when the screensaver opens.** Upstream ends such a hold only when the remote goes
+  to sleep, so its command went on repeating behind the screensaver until the finger was lifted.
+- **The touch slider's two new targets leave the slider to the screensaver**, as the other four do: with a number or
+  a light's colour temperature as the target, the slider does nothing behind the screensaver, and a slide under way
+  ends when the screensaver opens.
+- **"Show offline banners" also covers the slider and number widgets**: switched off, a widget of an unavailable
+  device shows no "… is unavailable" banner, like a tile or a button.
+- A button mapped to an IR command sends a short press when it is released and repeats only while held (upstream
+  0.88.0, see their entry).
+
+### Fixed
+
+- Upstream's fix for **a black screen that no button and no touch could leave**, after closing an entity screen
+  opened on top of another screen (their 0.86.0).
+- The "Join other" button at the end of the WiFi network list is fully shown again (their 0.85.1).
+
+### Limits
+
+- **What the new features need from the firmware is Unfolded Circle's matter.** Their docs name two things: SVG icons
+  are supported from firmware 2.13.0, and web views need the firmware's web view library; without it "Web view" is
+  not in the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
+- **A web view left open under the screensaver** keeps running. A dialog of its page (an alert, a question, a login)
+  can then appear over the screensaver and take the buttons until it is answered. And if the on-screen keyboard was
+  up when the screensaver opened, OK and the d-pad pressed on the screensaver also reach the page.
+- **A web page request while the display is off**: the remote wakes the display for it, and a screensaver that shows
+  closes for the page as above. With "Suppress phantom wake-ups" on, the page does not count as activity: when its grace
+  window ends (Settings → Power Saving → Grace window after wake, 500 ms by default) the remote goes back to sleep,
+  and the screensaver may then open over the page again. So a page sent to a sleeping remote shows only that long.
+- **An open web page and the idle screensaver**: with "Idle screensaver" on, the screensaver opens over an open page
+  when the display dims, as over any other screen.
+- **The media player option `hide_volume_overlay`** (set by an integration) is now off whenever the integration's
+  options no longer carry it. Up to v1.6.6 an options update without it kept the last value.
+
+### Developer notes
+
+- **The merge.** `refs/upstream-public/v0.88.0` into v1.6.6, merge base still `781882a` (v0.84.0): 56 upstream
+  commits, 338 files, 32 changed on both sides, 10 textual conflicts. `.gitignore`, `test/CMakeLists.txt` and the
+  declarations in `test/ui/test_entity_controller.cpp`: both sides. `en_US.ts`: upstream's hunks, then our strings
+  checked by message set. `TouchSliderBrightness.qml`: theirs (the same `Math.round` fix). `mediaPlayer.h`: their
+  `volumeSteps` line plus our `hideVolumeOverlay`. `src/main.cpp`: both, their web view block after ours.
+  `ChargingScreen.qml` and the three hunks of `main.qml`: ours plus upstream's log lines. `build.yml`: ours in all
+  seven hunks, upstream's action pins ported by hand. Record and runners: `logs/catchup-0.88/` (local).
+- **What merged without a conflict and was wrong:**
+  - `MediaPlayer::updateOptions` existed twice. Ours is gone; `hide_volume_overlay` is read in upstream's
+    `applyOptions()`, with upstream's rule that the core delivers the complete options.
+  - `TouchSliderNumber.qml` and `TouchSliderColorTemperature.qml` (new upstream files) had none of our screensaver
+    guards. `tools/check_touchslider_guards.py` and `test/qml/tst_touch_slider_screensaver.qml` cover six overlays.
+  - `NumberWidget.qml` and `SliderWidget.qml` called `ui.createNotification()` for "%1 is unavailable"; they call
+    `ui.notification.showUnavailableBanner()` now, as `entities/Base.qml` does.
+  - Upstream's `test/ui/test_screen_stack.cpp` and `test/webview/test_webview_home.cpp` load the real `main.qml`,
+    which imports three modules of ours. New `test/ui/forkMainQmlStubs.h` registers stand-ins (the mocks of
+    `test/qml/`, plus one for `UndockCheck`); each test file gets an include, one call, three `ConfigStub`
+    properties and a `cancelTouchHolds()` on its `EntityControllerStub`. The charging-screen case sets "Double-tap
+    to close" off in the stand-in, since it expects one tap to close.
+  - `test/hardware/entityController_test/entityController_test.pro` globs `src/ui/entity/*.cpp`: it needs
+    `src/ui/imageDecoder.cpp` and `src/webview/webviewsite.cpp` now, and `test/hardware/mock_core_api.cpp` four
+    more stubs (`getWebviewCfg`, `setWebviewCfg`, `setUiInfo`, `respondResult`).
+  - The `ThemeSelector` context (six strings) fell out of `en_US.ts` in the conflict resolution and was put back
+    from v1.6.6.
+- **`main.qml`, two new pieces**, both pinned in `tools/check_undock_wiring.py` (kinds `webview-screensaver` and
+  `screensaver-changed`): `openWebView()` keeps the request in `pendingWebViewId` and calls
+  `root._closeScreensaverNow()` while `screensaverActive`; the window's `onScreensaverActiveChanged` calls
+  `EntityController.cancelTouchHolds()` when the screensaver opens and `openPendingWebView` when it closes. Test:
+  `anOpenRequestClosesTheScreensaverAndOpensTheWebView` in `test/webview/test_webview_home.cpp`.
+- **`EntityController::entityCommandIssued`** (Mod 5, Mod 6, ScreenOffSync) is not emitted for what
+  `cancelTouchHolds()` sends: the `remote.stop_send` of a hold the UI ends by itself is no user action. A
+  `stop_send` from a release still counts. Test: `test_stopSendOfACancelledTouchHold_isNoUserActivity`.
+- **Workflows.** `build.yml`, `test.yml` and `tidy.yml` use the action pins of upstream's tag (upload-artifact
+  v7.0.2, download-artifact v8.0.2, install-qt-action v4.5.0). The job "Upstream unit tests (CMake)" installs
+  `qtgraphicaleffects` and runs `ctest --output-on-failure`, as upstream's own job does. `build.yml`'s push paths
+  list `version.h.in`.
+- **`APP_VERSION` comes from a generated `version.h`** (upstream 0.86.0: `QMAKE_SUBSTITUTES += version.h.in`), not
+  from a compiler define. A local rebuild with another `UC_BUILD_VERSION` no longer keeps the old version string.
+- **Core messages upstream's UI now sends at every connect:** `set_ui_info` and `get_webview_cfg`. A core that does
+  not know them answers 400 and the UI logs one warning each (seen in the desktop simulator, whose core is older).
+- **Results** (local): `logs/catchup-0.88/out/cmake_m2/` (upstream's programs through `ctest`),
+  `logs/catchup-0.88/m2_qml.console`, `m2_real.console`, `m1_integration.console`, `m1_matrix.console`,
+  `m3_hw.console`; the simulator comparison with v1.6.6: `logs/catchup-0.88/sim_compare.md`.
 
 ## v1.6.6 — 2026-12-06 — Matrix opens rotating with Auto-rotate on; Stream spawn works; the WiFi icon shows the signal strength; a tap that wakes the remote keeps the screensaver
 
