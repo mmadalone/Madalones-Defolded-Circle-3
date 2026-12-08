@@ -555,13 +555,15 @@ Rectangle {
                         ListView {
                             id: filterTypesListView
                             Layout.fillWidth: true
-                            Layout.preferredHeight: (count + 1) * 60
+                            // all rows, or scrolling below the header when the screen is too low for them
+                            Layout.preferredHeight: Math.min(count * (60 + spacing) - spacing, entityFilterPopup.height - 160)
                             Layout.topMargin: 10
                             Layout.leftMargin: 20
                             Layout.rightMargin: 20
                             Layout.bottomMargin: 20
 
-                            interactive: false
+                            interactive: contentHeight > height
+                            clip: interactive
                             spacing: 10
                             model: ListModel {
                                 id: filterTypesListModel
@@ -598,6 +600,20 @@ Rectangle {
                                     typeChecked: false
                                 }
                                 ListElement {
+                                    //: Entity type: a numeric value with a range, for example a fan speed. Not a phone number.
+                                    typeName: qsTr("Number")
+                                    typeIcon: "uc:input-numeric"
+                                    typeValue: EntityTypes.Number
+                                    typeChecked: false
+                                }
+                                ListElement {
+                                    //: Entity type: a choice of one option from a list, for example an input source. A noun, not the verb.
+                                    typeName: qsTr("Select")
+                                    typeIcon: "uc:list-dropdown"
+                                    typeValue: EntityTypes.Select
+                                    typeChecked: false
+                                }
+                                ListElement {
                                     typeName: qsTr("Sensor")
                                     typeIcon: "uc:sensor"
                                     typeValue: EntityTypes.Sensor
@@ -608,6 +624,19 @@ Rectangle {
                                     typeIcon: "uc:light-switch"
                                     typeValue: EntityTypes.Switch
                                     typeChecked: false
+                                }
+
+                                // web views only with the firmware's web view library, like Settings > Web view
+                                Component.onCompleted: {
+                                    if (ui.webViewAvailable) {
+                                        filterTypesListModel.append({
+                                            //: Entity type: a web page shown on the remote
+                                            typeName: qsTr("Web view"),
+                                            typeIcon: "uc:globe",
+                                            typeValue: EntityTypes.Webview,
+                                            typeChecked: false
+                                        });
+                                    }
                                 }
                             }
 

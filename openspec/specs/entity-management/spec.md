@@ -18,18 +18,22 @@ Every configured entity SHALL be identified by its `entity_id` and held exactly 
 - **THEN** the tile is empty and greyed out, and it fills in when the entity arrives
 
 ### Requirement: Supported entity types and default icons
-The UI SHALL support the entity types `activity`, `button`, `climate`, `cover`, `light`, `macro`, `media_player`, `remote`, `select`, `sensor`, `switch` and `voice_assistant`. An entity without an icon SHALL get a default icon per type: button and switch `uc:power-on`, climate `uc:climate`, cover `uc:blind`, light `uc:light`, media player `uc:music`, sensor `uc:sensor`, remote `uc:remote`, activity and macro `uc:activity`, voice assistant `uc:microphone`, select `uc:list-dropdown`. An entity of any other type SHALL still be kept as an unsupported entity: it shows its name and its icon (default `uc:warning`), has no state, no features and no attributes, and offers no quick action.
+The UI SHALL support the entity types `activity`, `button`, `climate`, `cover`, `light`, `macro`, `media_player`, `number`, `remote`, `select`, `sensor`, `switch` and `voice_assistant`. An entity without an icon SHALL get a default icon per type: button and switch `uc:power-on`, climate `uc:climate`, cover `uc:blind`, light `uc:light`, media player `uc:music`, number `uc:input-numeric`, sensor `uc:sensor`, remote `uc:remote`, activity and macro `uc:activity`, voice assistant `uc:microphone`, select `uc:list-dropdown`. An entity of any other type SHALL still be kept as an unsupported entity: it shows its name and its icon (default `uc:warning`), has no state, no features and no attributes, and offers no quick action.
 
 #### Scenario: Light without icon
 - **WHEN** the core delivers a light without an `icon`
 - **THEN** the light is shown with the `uc:light` icon
+
+#### Scenario: Number without icon
+- **WHEN** the core delivers a number entity without an `icon`
+- **THEN** the number entity is shown with the `uc:input-numeric` icon
 
 #### Scenario: Unknown entity type
 - **WHEN** the core delivers an entity of type `water_heater`
 - **THEN** the entity is kept and shown with its name and the `uc:warning` icon, without a state and without a quick action
 
 ### Requirement: Device class fallback
-An entity's type and device class SHALL select its control screen through one embedded registry, the single place where a screen is registered: per type a screen directory and a default screen, per device class its screen, and the aliases. A missing or unknown device class SHALL fall back to the type's default: button `button`, switch `switch`, climate `climate`, cover `blind`, light `light`, media player `speaker`, remote `remote`, sensor `custom`, activity `activity`, macro `macro`, select `select`. Covers with device class `shade` SHALL be shown as `blind`, and `door` and `gate` as `window`. A type the registry has no screen for — the voice assistant, an unsupported type — SHALL resolve to no screen. A unit test SHALL verify that every type and device class resolves as listed here and that every screen the registry can name is embedded in the binary's resources.
+An entity's type and device class SHALL select its control screen through one embedded registry, the single place where a screen is registered: per type a screen directory and a default screen, per device class its screen, and the aliases. A missing or unknown device class SHALL fall back to the type's default: button `button`, switch `switch`, climate `climate`, cover `blind`, light `light`, media player `speaker`, number `number`, remote `remote`, sensor `custom`, activity `activity`, macro `macro`, select `select`. Covers with device class `shade` SHALL be shown as `blind`, and `door` and `gate` as `window`. Every number device class SHALL be shown as `number`. A type the registry has no screen for — the voice assistant, an unsupported type — SHALL resolve to no screen. A unit test SHALL verify that every type and device class resolves as listed here and that every screen the registry can name is embedded in the binary's resources.
 
 #### Scenario: Unknown media player class
 - **WHEN** a media player reports device class `projector`
@@ -38,6 +42,10 @@ An entity's type and device class SHALL select its control screen through one em
 #### Scenario: Gate cover
 - **WHEN** a cover reports device class `gate`
 - **THEN** its control screen is the window cover screen
+
+#### Scenario: Number with a device class
+- **WHEN** a number entity reports device class `temperature`
+- **THEN** its control screen is the number screen
 
 #### Scenario: Type without a screen
 - **WHEN** the registry is asked for the screen of a voice assistant or of an unsupported entity type
@@ -224,11 +232,15 @@ Entity selection lists SHALL load from the core in pages: configured entities wi
 - **THEN** scrolling to the end of the list requests no further page
 
 ### Requirement: Search and type filter in entity lists
-Every change of the search text SHALL reload the list from page 1 with the text as `text_search`, and the list SHALL end up showing the result of the newest search text: an answer to an earlier search SHALL be discarded, whenever it arrives. The filter button SHALL open a "Filters" sheet with the types Button, Climate, Cover, Light, Media player, Sensor and Switch; toggling a type adds or removes it from `entity_types` and reloads the list from page 1, "Clear" removes all types, "Done", a tap outside, BACK or HOME close the sheet. With the keypad DPAD_UP / DPAD_DOWN move through the types, DPAD_MIDDLE toggles, DPAD_LEFT clears. The filter button SHALL be highlighted while at least one type is selected. Clearing the search field when the list is opened SHALL NOT start a search of its own.
+Every change of the search text SHALL reload the list from page 1 with the text as `text_search`, and the list SHALL end up showing the result of the newest search text: an answer to an earlier search SHALL be discarded, whenever it arrives. The filter button SHALL open a "Filters" sheet with the types Button, Climate, Cover, Light, Media player, Number, Select, Sensor and Switch; toggling a type adds or removes it from `entity_types` and reloads the list from page 1, "Clear" removes all types, "Done", a tap outside, BACK or HOME close the sheet. With the keypad DPAD_UP / DPAD_DOWN move through the types, DPAD_MIDDLE toggles, DPAD_LEFT clears. The filter button SHALL be highlighted while at least one type is selected. Clearing the search field when the list is opened SHALL NOT start a search of its own.
 
 #### Scenario: Filter lights
 - **WHEN** the user selects Light and Switch in the filter sheet
 - **THEN** the list reloads with `entity_types` [`light`, `switch`] and the filter button is highlighted
+
+#### Scenario: Filter numbers and selects
+- **WHEN** the user selects Number and Select in the filter sheet
+- **THEN** the list reloads with `entity_types` [`number`, `select`] and the filter button is highlighted
 
 #### Scenario: Search
 - **WHEN** the user types "kit"
@@ -288,3 +300,35 @@ While an entity list has no row, also while it waits for the core or when it doe
 #### Scenario: Empty list by keypad
 - **WHEN** an entity list has no row, also while it waits for the core or when it does not load at all
 - **THEN** the filter button is drawn selected and DPAD_MIDDLE opens the filter sheet
+
+### Requirement: Entity option updates
+An entity change event that carries `options` SHALL apply them to the entity, also when the options object is empty, so that removing the last user override in `options.user` takes effect without reloading the entity.
+
+#### Scenario: Last override removed
+- **WHEN** a sensor without driver options has the user override `decimals` 1 and an entity change event delivers empty options
+- **THEN** the sensor value is shown in the automatic format again
+
+### Requirement: User overrides of entity options
+The UI SHALL apply the user overrides in an entity's `options.user` wherever the entity is shown, taking precedence over the driver option of the same name: `decimals` for sensor and number entities, `display_mode` for number entities. An override with an invalid value SHALL be ignored. The overrides are edited in the web-configurator; the UI SHALL NOT offer editing them.
+
+#### Scenario: Override wins
+- **WHEN** a number entity has the option `decimals` 2 and the user override `decimals` 0
+- **THEN** its value is shown without decimal places on its tile, control screen and widgets
+
+### Requirement: Option updates for every entity type
+An entity change event that carries `options` SHALL replace the options of a loaded switch, light, media player, climate and sensor entity, as it does for a number entity. An option missing from the delivered options SHALL have its default. Screens and widgets showing the entity SHALL follow without reloading it.
+
+#### Scenario: Option removed
+- **WHEN** an entity change event delivers options without `color_temperature_steps` for a light that had 3 steps
+- **THEN** the light's colour temperature slider offers every value of 0 to 100 again
+
+### Requirement: Options that follow an update
+The options that follow an entity change event SHALL be: switch `readable`; light `color_temperature_steps`; media player `volume_steps` and `simple_commands`; climate `temperature_unit`, `fan_modes`, `min_temperature`, `max_temperature` and `target_temperature_step`; sensor `custom_label`, `custom_unit`, `native_unit`, `min_value`, `max_value` and `decimals`.
+
+#### Scenario: Climate unit changed
+- **WHEN** an entity change event delivers `temperature_unit` `FAHRENHEIT` for a climate entity shown in °C
+- **THEN** its temperatures are labelled °F without reloading the entity
+
+#### Scenario: Sensor unit changed
+- **WHEN** an entity change event delivers `custom_unit` `kWh` for a sensor shown on an activity page
+- **THEN** the sensor widget shows the value with kWh

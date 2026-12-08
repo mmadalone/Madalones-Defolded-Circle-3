@@ -56,6 +56,13 @@ ListView {
     property QtObject items: pageItems
     property bool _isCurrentItem: pages.currentItem._id === page._id
 
+    // The button mapping of the header's current activity or media player, which takes VOLUME, MUTE, PLAY, ... while
+    // the main screen has the input; null without one. For a screen over the main screen that passes such a button on:
+    // the fullscreen web view when the volume buttons keep their function (Webview.qml).
+    function headerButtonConfig() {
+        return page.headerItem && page.headerItem.buttonConfig ? page.headerItem.buttonConfig() : null;
+    }
+
     property bool blockDraggedDownSignal: false
     // Disables the contentY animation so the header resize logic can follow the
     // top of the view instantly, frame by frame, instead of lagging behind.
@@ -174,6 +181,11 @@ ListView {
             property bool pinToTop: false
             //            clip: true
 
+            // the button mapping of the current activity or media player of the header (headerButtonConfig())
+            function buttonConfig() {
+                return activityList.currentItem ? activityList.currentItem.buttonNavigation.defaultConfig : null;
+            }
+
             function reCalculateHeaderHeight() {
                 const hasMediaComponent = activityList.currentItem && activityList.currentItem.hasMediaComponent;
                 const nextHeight = activityList.count > 0 && Config.enableActivityBar
@@ -225,8 +237,17 @@ ListView {
                 id: headerImage
                 width: parent.width; height: parent.height
                 source: resource.getBackgroundImage(pageImage)
-                sourceSize.width: parent.width
-                sourceSize.height: parent.height
+                // The top 480 x 275 part of a taller image, empty for any other image. That part is decoded at the scale
+                // the header gives a 480 x 275 image; the clip rect is in the coordinates of the scaled image.
+                readonly property rect headerClip: resource.getBackgroundImageClip(pageImage)
+                readonly property real headerClipScale: headerClip.width > 0
+                                                        ? Math.max(width / headerClip.width, height / headerClip.height)
+                                                        : 1
+                sourceClipRect: headerClip.width > 0 ? Qt.rect(0, 0, Math.round(headerClip.width * headerClipScale),
+                                                               Math.round(headerClip.height * headerClipScale))
+                                                     : undefined
+                sourceSize: headerClip.width > 0 ? Qt.size(Math.round(headerClip.width * headerClipScale), 0)
+                                                 : Qt.size(parent.width, parent.height)
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop
                 cache: true
@@ -343,6 +364,7 @@ ListView {
                         }
 
                         property alias entityIcon: entityIcon
+                        property alias buttonNavigation: headerButtonNavigation
                         property bool hasMediaComponent: false
                         property int mediaComponentHeight: hasMediaComponent ? 420 : 180
 
@@ -451,6 +473,7 @@ ListView {
                         // TODO: map buttons to activity button mapping if exists
 
                         Components.ButtonNavigation {
+                            id: headerButtonNavigation
                             overrideActive: page._isCurrentItem && activityListItem._isCurrentItem && ui.inputController.activeItem == mainContainerRoot
                             defaultConfig: {
                                 "VOLUME_UP": {
@@ -562,7 +585,9 @@ ListView {
                                     }
                                 },
                                 "POWER": {
-                                    "pressed": function() {
+                                    // menu: the popup that shows the "Turn off" menu, the main screen's when not given;
+                                    // the fullscreen web view on top of the main screen passes its own (Webview.qml)
+                                    "pressed": function(menu) {
                                         if (mainContainerBlockingMouseArea.enabled) {
                                             mainContainerRoot.closeMenu();
                                             return;
@@ -572,7 +597,8 @@ ListView {
                                             return;
                                         }
 
-                                        popupMenu.title = qsTr("Turn off");
+                                        const turnOffMenu = menu ? menu : popupMenu;
+                                        turnOffMenu.title = qsTr("Turn off");
                                         let menuItems = [];
 
                                         for (let i = 0; i<EntityController.activities.length; i++) {
@@ -617,8 +643,8 @@ ListView {
                                                            });
                                         }
 
-                                        popupMenu.menuItems = menuItems;
-                                        popupMenu.open();
+                                        turnOffMenu.menuItems = menuItems;
+                                        turnOffMenu.open();
                                     }
                                 }
                             }

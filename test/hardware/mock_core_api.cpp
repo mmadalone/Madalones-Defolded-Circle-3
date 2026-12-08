@@ -301,6 +301,11 @@ int Api::searchMedia(const QString&, QVariantMap) { return -1; }
 // Power test (v1.5.3 windowShown): Power's metaobject references these through getPowerModeFromCore(),
 // powerOff() and reboot(); the tests drive Power through the powerModeChanged signal only.
 int Api::getPowerMode() { return -1; }
+// madalone (v1.7.0): upstream 0.86.0's web view calls, which the entity package now reaches
+int Api::getWebviewCfg() { return -1; }
+int Api::setWebviewCfg(const QVariantMap&) { return -1; }
+int Api::setUiInfo(const QString&, const QStringList&) { return -1; }
+void Api::respondResult(int, int, const QString&) {}
 int Api::systemCommand(SystemEnums::Commands) { return -1; }
 
 void Api::setupTimerForRequest(int requestId) {

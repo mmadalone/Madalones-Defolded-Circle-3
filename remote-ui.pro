@@ -74,7 +74,9 @@ isEmpty(UC_BUILD_VERSION) {
     }
 }
 REMOTE_VERSION = $$replace(GIT_VERSION, v, "")
-DEFINES += APP_VERSION=\\\"$$REMOTE_VERSION\\\"
+# APP_VERSION is generated into $$OUT_PWD/version.h (QMAKE_SUBSTITUTES below), not passed as a define: make does not
+# recompile an object whose DEFINES changed, so a rebuild on a new commit kept the old version string in the binary.
+# The build directory is in the include path of the generated Makefile.
 
 # Custom firmware version — keep in sync with deploy/release.json
 VERSION = 1.6.6
@@ -89,7 +91,7 @@ CONFIG(debug, debug|release) {
     DEBUG_BUILD = false
 }
 
-QMAKE_SUBSTITUTES += version.txt.in
+QMAKE_SUBSTITUTES += version.txt.in version.h.in
 
 HEADERS += \
     src/config/config.h \
@@ -140,20 +142,27 @@ HEADERS += \
     src/ui/entity/light.h \
     src/ui/entity/macro.h \
     src/ui/entity/mediaPlayer.h \
+    src/ui/entity/number.h \
     src/ui/entity/remote.h \
     src/ui/entity/select.h \
     src/ui/entity/sensor.h \
     src/ui/entity/sequenceReadinessReport.h \
     src/ui/entity/sequenceStep.h \
+    src/ui/entity/sliderStyle.h \
     src/ui/entity/switch.h \
     src/ui/entity/entityController.h \
+    src/ui/entity/valueFormat.h \
     src/ui/entity/voiceAssistant.h \
     src/ui/entity/voiceSession.h \
+    src/ui/entity/webview.h \
+    src/ui/entity/webviewButtons.h \
+    src/ui/entity/webviewController.h \
     src/ui/fonts.h \
     src/ui/iconFont.h \
     src/ui/group/group.h \
     src/ui/group/groupController.h \
     src/ui/group/groupItem.h \
+    src/ui/imageDecoder.h \
     src/ui/inputController.h \
     src/ui/mediaImageProvider.h \
     src/ui/notification.h \
@@ -233,17 +242,24 @@ SOURCES += \
         src/ui/entity/light.cpp \
         src/ui/entity/macro.cpp \
         src/ui/entity/mediaPlayer.cpp \
+        src/ui/entity/number.cpp \
         src/ui/entity/remote.cpp \
         src/ui/entity/select.cpp \
         src/ui/entity/sensor.cpp \
         src/ui/entity/sequenceReadinessReport.cpp \
+        src/ui/entity/sliderStyle.cpp \
         src/ui/entity/switch.cpp \
         src/ui/entity/entityController.cpp \
+        src/ui/entity/valueFormat.cpp \
         src/ui/entity/voiceAssistant.cpp \
         src/ui/entity/voiceSession.cpp \
+        src/ui/entity/webview.cpp \
+        src/ui/entity/webviewButtons.cpp \
+        src/ui/entity/webviewController.cpp \
         src/ui/group/group.cpp \
         src/ui/group/groupController.cpp \
         src/ui/group/groupItem.cpp \
+        src/ui/imageDecoder.cpp \
         src/ui/iconFont.cpp \
         src/ui/inputController.cpp \
         src/ui/mediaImageProvider.cpp \
@@ -274,6 +290,41 @@ SOURCES += \
         src/ui/matrixrain/inputhandler.cpp \
         src/util.cpp \
         src/voice.cpp
+
+# The site settings of a web view entity (credentials, cookies, TLS exception, user agent): a value type without the
+# library that the entity layer builds, so it is part of every build, CONFIG+=no-webview included.
+HEADERS += src/webview/webviewsite.h
+SOURCES += src/webview/webviewsite.cpp
+
+# === WebView (optional, Linux) ===============================
+# The WebView QML item (UC.WebView) shows a WPE WebKit page rendered by the firmware's libucwebview.so.1, loaded at
+# runtime with QLibrary (docs/webview.md). CONFIG+=no-webview leaves the item out of the binary entirely.
+!no-webview {
+    DEFINES += UC_WEBVIEW
+    # <qpa/qplatformnativeinterface.h> for Qt's EGLDisplay
+    QT += gui-private
+
+    HEADERS += \
+        src/webview/uc_webview.h \
+        src/webview/devicestatesource.h \
+        src/webview/webviewframequeue.h \
+        src/webview/webviewinput.h \
+        src/webview/webviewitem.h \
+        src/webview/webviewlibrary.h \
+        src/webview/webviewpinch.h \
+        src/webview/webviewrequest.h \
+        src/webview/webviewtexture.h
+
+    SOURCES += \
+        src/webview/devicestatesource.cpp \
+        src/webview/webviewframequeue.cpp \
+        src/webview/webviewinput.cpp \
+        src/webview/webviewitem.cpp \
+        src/webview/webviewlibrary.cpp \
+        src/webview/webviewpinch.cpp \
+        src/webview/webviewrequest.cpp \
+        src/webview/webviewtexture.cpp
+}
 
 # === QR code generator =======================================
 HEADERS += \
@@ -370,7 +421,8 @@ macx {
 # === end CONFIG COPY section =======================================
 
 DISTFILES += \
-    version.txt.in
+    version.txt.in \
+    version.h.in
 
 # -----------------------------------------------------------------------------
 # DESTINATION PATH

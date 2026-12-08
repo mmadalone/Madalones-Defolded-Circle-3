@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Qt ${{ env.QT_VERSION }}
-        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ env.QT_VERSION }}
           modules: ""
@@ -54,7 +54,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-results
           path: test/matrixrain/results.xml
@@ -72,7 +72,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Qt ${{ env.QT_VERSION }}
-        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ env.QT_VERSION }}
           modules: ""
@@ -94,7 +94,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qml-test-results
           path: test/qml/results.xml
@@ -112,7 +112,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Qt ${{ env.QT_VERSION }}
-        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ env.QT_VERSION }}
           modules: ""
@@ -135,7 +135,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-test-results
           path: test/integration/results.xml
@@ -157,7 +157,7 @@ jobs:
           submodules: recursive
 
       - name: Install Qt ${{ env.QT_VERSION }}
-        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ env.QT_VERSION }}
           modules: ""
@@ -180,7 +180,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screensaver-real-test-results
           path: test/screensaver_real/results.xml
@@ -206,8 +206,9 @@ jobs:
   touchslider-guards:
     name: "Touch slider screensaver guards"
     runs-on: ubuntu-latest
-    # Fast standalone job (no Qt install needed). The four touch slider overlays
-    # (src/qml/components/TouchSlider{Volume,Brightness,Position,Seek}.qml) are upstream files that carry our
+    # Fast standalone job (no Qt install needed). The six touch slider overlays
+    # (src/qml/components/TouchSlider{Volume,Brightness,Position,Seek,Number,ColorTemperature}.qml; the last two
+    # since upstream v0.85.0) are upstream files that carry our
     # screensaver guards; the v1.6.0 merge dropped one without anyone noticing. Names each guard a merge drops,
     # file by file (tools/check_touchslider_guards.py). The behaviour itself is tested by the QML job
     # (test/qml/tst_touch_slider_screensaver.qml).
@@ -339,8 +340,9 @@ jobs:
     runs-on: ubuntu-24.04
     # Unfolded Circle's own unit tests (test/CMakeLists.txt, merged with upstream v0.84.0). They cover the entity
     # layer, the artwork pipeline, the input controller, power, Wi-Fi and the models that our mods change, plus our
-    # browse-preview cases in test/ui/test_entity_controller.cpp. Upstream's build.yml runs five of the programs;
-    # this job runs every one that is built. Qt as in upstream's unit-tests job, plus the `icu` archive: Qt 5.15.2's
+    # browse-preview cases in test/ui/test_entity_controller.cpp. Upstream's build.yml runs them with ctest, and so
+    # does this job (every program registered with add_test()). Qt as in upstream's unit-tests job, plus the `icu`
+    # archive: Qt 5.15.2's
     # libQt5Core links ICU 56, which Ubuntu 24.04 does not ship (upstream builds ICU 56 from source instead).
 
     steps:
@@ -351,11 +353,11 @@ jobs:
           submodules: recursive
 
       - name: Install Qt ${{ env.QT_VERSION }}
-        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ env.QT_VERSION }}
           modules: 'qtvirtualkeyboard'
-          archives: 'icu qtbase qtdeclarative qtmultimedia qtquickcontrols2 qtsvg qttools qtwebsockets'
+          archives: 'icu qtbase qtdeclarative qtgraphicaleffects qtmultimedia qtquickcontrols2 qtsvg qttools qtwebsockets'
           cache: true
           cache-key-prefix: ${{ env.QT_VERSION }}-upstream-unit-tests-icu
 
@@ -370,14 +372,9 @@ jobs:
         working-directory: test/build
         env:
           QT_QPA_PLATFORM: offscreen
-        run: |
-          failed=0
-          for t in $(find . -maxdepth 2 -type f -executable -name 'test*' | sort); do
-            echo "::group::$t"
-            (cd "$(dirname "$t")" && "./$(basename "$t")") || { failed=1; echo "::error::$t failed"; }
-            echo "::endgroup::"
-          done
-          exit $failed
+        # madalone (v1.7.0): ctest, as upstream's own job since 0.86: every program is registered with add_test(),
+        # ours in test/matrixrain and test/screensaver included, and ctest ends a program that hangs (1500 s each)
+        run: ctest --output-on-failure
 
   hardware-tests:
     name: "Hardware tests (Mod 5 + Mod 6 + EntityController)"
@@ -398,7 +395,7 @@ jobs:
           submodules: recursive
 
       - name: Install Qt ${{ env.QT_VERSION }}
-        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ env.QT_VERSION }}
           modules: ""
@@ -453,7 +450,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hardware-test-results
           path: |

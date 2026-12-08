@@ -6,13 +6,13 @@
         <message>
             <location filename="../../src/qml/components/SelectWidget.qml" line="43"/>
             <source>N/A</source>
-            <translation>Brak</translation>
+            <translation type="vanished">Brak</translation>
         </message>
     </context>
     <context>
         <name>Abbreviation for nothing is selected</name>
         <message>
-            <location filename="../../src/qml/components/SelectWidget.qml" line="55"/>
+            <location filename="../../src/qml/components/SelectWidget.qml" line="62"/>
             <source>None</source>
             <translation>Brak</translation>
         </message>
@@ -91,112 +91,112 @@
     <context>
         <name>Activity</name>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="473"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
             <source>Tap to close</source>
             <extracomment>Tap to close menu, tap to see more or, after a failed run, tap to fix the state</extracomment>
             <translatorcomment>Tap to close menu, tap to see more or, after a failed run, tap to fix the state</translatorcomment>
             <translation>Dotknij, aby zamknąć</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="473"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
             <source>Tap for more</source>
             <translation>Dotknij, aby zobaczyć więcej</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="473"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
             <source>Tap to fix</source>
             <translation>Dotknij, aby naprawić</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="587"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="653"/>
             <source>Fix states</source>
             <extracomment>Title referring to fixing device states that might out of sync</extracomment>
             <translatorcomment>Title referring to fixing device states that might out of sync</translatorcomment>
             <translation>Napraw stany</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="608"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="674"/>
             <source>Quickly access entities included in this activity:</source>
             <translation>Szybki dostęp do encji w tej aktywności:</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="655"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="721"/>
             <source>Back</source>
             <extracomment>Caption to go back</extracomment>
             <translatorcomment>Caption to go back</translatorcomment>
             <translation>Wstecz</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="681"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="747"/>
             <source>None of the entities in this activity has an On/Off state that could be fixed</source>
             <extracomment>Shown in the "Fix states" list if none of the activity's entities has an on/off state</extracomment>
             <translatorcomment>Shown in the "Fix states" list if none of the activity's entities has an on/off state</translatorcomment>
             <translation>Żadna z encji w tej aktywności nie ma stanu włączenia/wyłączenia, który można poprawić</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="709"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="775"/>
             <source>Empty page</source>
             <translation>Pusta strona</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="721"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="787"/>
             <source>You can add UI elements via the Web Configurator</source>
             <translation>Elementy interfejsu możesz dodać w Konfiguratorze Web</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="801"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="873"/>
             <source>%1 is unavailable, its state cannot be changed</source>
             <translation>%1 jest niedostępne, nie można zmienić jego stanu</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="806"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="878"/>
             <source>%1 is running, its state cannot be changed</source>
             <translation>%1 jest uruchomione, nie można zmienić jego stanu</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="850"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="922"/>
             <source>State: %1</source>
             <extracomment>Device state</extracomment>
             <translatorcomment>Device state</translatorcomment>
             <translation>Stan: %1</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="886"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="958"/>
             <source>Set the state of %1. No command is sent to the devices.</source>
             <extracomment>Popup title when fixing the state of an activity. %1 is the activity name</extracomment>
             <translatorcomment>Popup title when fixing the state of an activity. %1 is the activity name</translatorcomment>
             <translation>Ustaw stan %1. Do urządzeń nie zostanie wysłane żadne polecenie.</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="888"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="960"/>
             <source>Set the state of %1. No command is sent to the device.</source>
             <extracomment>Popup title when fixing the state of an entity. %1 is the entity name</extracomment>
             <translatorcomment>Popup title when fixing the state of an entity. %1 is the entity name</translatorcomment>
             <translation>Ustaw stan %1. Do urządzenia nie zostanie wysłane żadne polecenie.</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="894"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="966"/>
             <source>Activity is on</source>
             <extracomment>Button. Mark the activity as running without sending any command</extracomment>
             <translatorcomment>Button. Mark the activity as running without sending any command</translatorcomment>
             <translation>Aktywność jest włączona</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="896"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="968"/>
             <source>Device is on</source>
             <extracomment>Button. Mark the device as switched on without sending a command</extracomment>
             <translatorcomment>Button. Mark the device as switched on without sending a command</translatorcomment>
             <translation>Urządzenie jest włączone</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="903"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="975"/>
             <source>Activity is off</source>
             <extracomment>Button. Mark the activity as stopped without sending any command</extracomment>
             <translatorcomment>Button. Mark the activity as stopped without sending any command</translatorcomment>
             <translation>Aktywność jest wyłączona</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="905"/>
+            <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="977"/>
             <source>Device is off</source>
             <extracomment>Button. Mark the device as switched off without sending a command</extracomment>
             <translatorcomment>Button. Mark the device as switched off without sending a command</translatorcomment>
@@ -358,7 +358,7 @@
             <translation>%1 jest niedostępne</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/Base.qml" line="450"/>
+            <location filename="../../src/qml/components/entities/Base.qml" line="462"/>
             <source>Profile is restricted</source>
             <translation>Profil jest ograniczony</translation>
         </message>
@@ -383,7 +383,7 @@
     <context>
         <name>BaseDetail</name>
         <message>
-            <location filename="../../src/qml/components/entities/BaseDetail.qml" line="209"/>
+            <location filename="../../src/qml/components/entities/BaseDetail.qml" line="233"/>
             <source>Entity unavailable</source>
             <translation>Encja niedostępna</translation>
         </message>
@@ -399,14 +399,14 @@
     <context>
         <name>Binary sensor state battery</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="143"/>
+            <location filename="../../src/ui/entity/sensor.h" line="159"/>
             <source>Normal</source>
             <extracomment>Battery sensor state: battery is normal.</extracomment>
             <translatorcomment>Battery sensor state: battery is normal.</translatorcomment>
             <translation>Normalny</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="222"/>
+            <location filename="../../src/ui/entity/sensor.h" line="238"/>
             <source>Low</source>
             <extracomment>Battery sensor state: battery is low.</extracomment>
             <translatorcomment>Battery sensor state: battery is low.</translatorcomment>
@@ -416,12 +416,12 @@
     <context>
         <name>Binary sensor state battery_charging</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="145"/>
+            <location filename="../../src/ui/entity/sensor.h" line="161"/>
             <source>Charging</source>
             <translation>Ładowanie</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="224"/>
+            <location filename="../../src/ui/entity/sensor.h" line="240"/>
             <source>Not charging</source>
             <translation>Nie ładuje się</translation>
         </message>
@@ -429,14 +429,14 @@
     <context>
         <name>Binary sensor state cold</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="148"/>
+            <location filename="../../src/ui/entity/sensor.h" line="164"/>
             <source>Cold</source>
             <extracomment>Temperature sensor state: too cold.</extracomment>
             <translatorcomment>Temperature sensor state: too cold.</translatorcomment>
             <translation>Zimno</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="227"/>
+            <location filename="../../src/ui/entity/sensor.h" line="243"/>
             <source>Normal</source>
             <extracomment>Temperature sensor state: normal temperature.</extracomment>
             <translatorcomment>Temperature sensor state: normal temperature.</translatorcomment>
@@ -446,12 +446,12 @@
     <context>
         <name>Binary sensor state connectivity</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="150"/>
+            <location filename="../../src/ui/entity/sensor.h" line="166"/>
             <source>Connected</source>
             <translation>Połączone</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="229"/>
+            <location filename="../../src/ui/entity/sensor.h" line="245"/>
             <source>Disconnected</source>
             <translation>Rozłączone</translation>
         </message>
@@ -459,14 +459,14 @@
     <context>
         <name>Binary sensor state door</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="154"/>
+            <location filename="../../src/ui/entity/sensor.h" line="170"/>
             <source>Opened</source>
             <extracomment>Door sensor state: the door is open. An adjective, not the action.</extracomment>
             <translatorcomment>Door sensor state: the door is open. An adjective, not the action.</translatorcomment>
             <translation>Otwarte</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="233"/>
+            <location filename="../../src/ui/entity/sensor.h" line="249"/>
             <source>Closed</source>
             <extracomment>Door sensor state: the door is closed.</extracomment>
             <translatorcomment>Door sensor state: the door is closed.</translatorcomment>
@@ -476,14 +476,14 @@
     <context>
         <name>Binary sensor state gas</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="158"/>
+            <location filename="../../src/ui/entity/sensor.h" line="174"/>
             <source>Detected</source>
             <extracomment>Sensor state: the sensor has detected something. Pairs with "Clear".</extracomment>
             <translatorcomment>Sensor state: the sensor has detected something. Pairs with "Clear".</translatorcomment>
             <translation>Wykryto gaz</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="237"/>
+            <location filename="../../src/ui/entity/sensor.h" line="253"/>
             <source>Clear</source>
             <extracomment>Gas sensor state: no gas detected. Not the verb "to clear".</extracomment>
             <translatorcomment>Gas sensor state: no gas detected. Not the verb "to clear".</translatorcomment>
@@ -493,14 +493,14 @@
     <context>
         <name>Binary sensor state heat</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="161"/>
+            <location filename="../../src/ui/entity/sensor.h" line="177"/>
             <source>Hot</source>
             <extracomment>Temperature sensor state: too hot. Not "popular" or "trending".</extracomment>
             <translatorcomment>Temperature sensor state: too hot. Not "popular" or "trending".</translatorcomment>
             <translation>Gorąco</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="240"/>
+            <location filename="../../src/ui/entity/sensor.h" line="256"/>
             <source>Normal</source>
             <extracomment>Temperature sensor state: normal temperature.</extracomment>
             <translatorcomment>Temperature sensor state: normal temperature.</translatorcomment>
@@ -510,12 +510,12 @@
     <context>
         <name>Binary sensor state light</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="163"/>
+            <location filename="../../src/ui/entity/sensor.h" line="179"/>
             <source>Light detected</source>
             <translation>Wykryto światło</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="242"/>
+            <location filename="../../src/ui/entity/sensor.h" line="258"/>
             <source>No light</source>
             <translation>Brak światła</translation>
         </message>
@@ -523,14 +523,14 @@
     <context>
         <name>Binary sensor state lock</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="166"/>
+            <location filename="../../src/ui/entity/sensor.h" line="182"/>
             <source>Unlocked</source>
             <extracomment>Lock sensor state: the lock is unlocked.</extracomment>
             <translatorcomment>Lock sensor state: the lock is unlocked.</translatorcomment>
             <translation>Odblokowane</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="245"/>
+            <location filename="../../src/ui/entity/sensor.h" line="261"/>
             <source>Locked</source>
             <extracomment>Lock sensor state: the lock is locked.</extracomment>
             <translatorcomment>Lock sensor state: the lock is locked.</translatorcomment>
@@ -540,12 +540,12 @@
     <context>
         <name>Binary sensor state moisture</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="168"/>
+            <location filename="../../src/ui/entity/sensor.h" line="184"/>
             <source>Wet</source>
             <translation>Mokro</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="247"/>
+            <location filename="../../src/ui/entity/sensor.h" line="263"/>
             <source>Dry</source>
             <translation>Sucho</translation>
         </message>
@@ -553,14 +553,14 @@
     <context>
         <name>Binary sensor state motion</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="171"/>
+            <location filename="../../src/ui/entity/sensor.h" line="187"/>
             <source>Detected</source>
             <extracomment>Sensor state: the sensor has detected something. Pairs with "Clear".</extracomment>
             <translatorcomment>Sensor state: the sensor has detected something. Pairs with "Clear".</translatorcomment>
             <translation>Wykryto ruch</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="250"/>
+            <location filename="../../src/ui/entity/sensor.h" line="266"/>
             <source>Clear</source>
             <extracomment>Motion sensor state: no motion detected. Not the verb "to clear".</extracomment>
             <translatorcomment>Motion sensor state: no motion detected. Not the verb "to clear".</translatorcomment>
@@ -570,14 +570,14 @@
     <context>
         <name>Binary sensor state moving</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="174"/>
+            <location filename="../../src/ui/entity/sensor.h" line="190"/>
             <source>Moving</source>
             <extracomment>Sensor state: the object is in motion. Not "relocating" or "moving house".</extracomment>
             <translatorcomment>Sensor state: the object is in motion. Not "relocating" or "moving house".</translatorcomment>
             <translation>W ruchu</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="253"/>
+            <location filename="../../src/ui/entity/sensor.h" line="269"/>
             <source>Not moving</source>
             <extracomment>Sensor state: the object is stationary.</extracomment>
             <translatorcomment>Sensor state: the object is stationary.</translatorcomment>
@@ -587,14 +587,14 @@
     <context>
         <name>Binary sensor state occupancy</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="177"/>
+            <location filename="../../src/ui/entity/sensor.h" line="193"/>
             <source>Detected</source>
             <extracomment>Sensor state: the sensor has detected something. Pairs with "Clear".</extracomment>
             <translatorcomment>Sensor state: the sensor has detected something. Pairs with "Clear".</translatorcomment>
             <translation>Zajęte</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="256"/>
+            <location filename="../../src/ui/entity/sensor.h" line="272"/>
             <source>Clear</source>
             <extracomment>Occupancy sensor state: the room is unoccupied. Not the verb "to clear".</extracomment>
             <translatorcomment>Occupancy sensor state: the room is unoccupied. Not the verb "to clear".</translatorcomment>
@@ -604,14 +604,14 @@
     <context>
         <name>Binary sensor state opening</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="180"/>
+            <location filename="../../src/ui/entity/sensor.h" line="196"/>
             <source>Open</source>
             <extracomment>State: the cover, window or door is open. An adjective, not the action "to open".</extracomment>
             <translatorcomment>State: the cover, window or door is open. An adjective, not the action "to open".</translatorcomment>
             <translation>Otwarte</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="259"/>
+            <location filename="../../src/ui/entity/sensor.h" line="275"/>
             <source>Closed</source>
             <extracomment>State: the cover, window or door is closed.</extracomment>
             <translatorcomment>State: the cover, window or door is closed.</translatorcomment>
@@ -621,14 +621,14 @@
     <context>
         <name>Binary sensor state plug</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="183"/>
+            <location filename="../../src/ui/entity/sensor.h" line="199"/>
             <source>Plugged in</source>
             <extracomment>Plug sensor state: connected to mains power.</extracomment>
             <translatorcomment>Plug sensor state: connected to mains power.</translatorcomment>
             <translation>Podłączone do zasilania</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="262"/>
+            <location filename="../../src/ui/entity/sensor.h" line="278"/>
             <source>Unplugged</source>
             <extracomment>Plug sensor state: disconnected from mains power.</extracomment>
             <translatorcomment>Plug sensor state: disconnected from mains power.</translatorcomment>
@@ -638,14 +638,14 @@
     <context>
         <name>Binary sensor state power</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="186"/>
+            <location filename="../../src/ui/entity/sensor.h" line="202"/>
             <source>On</source>
             <extracomment>Device state: switched on. Not the preposition "on".</extracomment>
             <translatorcomment>Device state: switched on. Not the preposition "on".</translatorcomment>
             <translation>Włączone</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="265"/>
+            <location filename="../../src/ui/entity/sensor.h" line="281"/>
             <source>Off</source>
             <extracomment>Device state: switched off.</extracomment>
             <translatorcomment>Device state: switched off.</translatorcomment>
@@ -655,14 +655,14 @@
     <context>
         <name>Binary sensor state presence</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="189"/>
+            <location filename="../../src/ui/entity/sensor.h" line="205"/>
             <source>Home</source>
             <extracomment>Presence sensor state: the person is at home. Not the Home screen or a home page.</extracomment>
             <translatorcomment>Presence sensor state: the person is at home. Not the Home screen or a home page.</translatorcomment>
             <translation>W domu</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="268"/>
+            <location filename="../../src/ui/entity/sensor.h" line="284"/>
             <source>Not home</source>
             <extracomment>Presence sensor state: the person is away.</extracomment>
             <translatorcomment>Presence sensor state: the person is away.</translatorcomment>
@@ -672,12 +672,12 @@
     <context>
         <name>Binary sensor state problem</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="191"/>
+            <location filename="../../src/ui/entity/sensor.h" line="207"/>
             <source>Problem</source>
             <translation>Problem</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="270"/>
+            <location filename="../../src/ui/entity/sensor.h" line="286"/>
             <source>Ok</source>
             <translation>OK</translation>
         </message>
@@ -685,14 +685,14 @@
     <context>
         <name>Binary sensor state running</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="194"/>
+            <location filename="../../src/ui/entity/sensor.h" line="210"/>
             <source>Running</source>
             <extracomment>Sensor state: the machine is in operation. Not the sport.</extracomment>
             <translatorcomment>Sensor state: the machine is in operation. Not the sport.</translatorcomment>
             <translation>Działa</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="273"/>
+            <location filename="../../src/ui/entity/sensor.h" line="289"/>
             <source>Not running</source>
             <extracomment>Sensor state: the machine is not in operation.</extracomment>
             <translatorcomment>Sensor state: the machine is not in operation.</translatorcomment>
@@ -702,14 +702,14 @@
     <context>
         <name>Binary sensor state safety</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="197"/>
+            <location filename="../../src/ui/entity/sensor.h" line="213"/>
             <source>Unsafe</source>
             <extracomment>Safety sensor state: a hazard is present.</extracomment>
             <translatorcomment>Safety sensor state: a hazard is present.</translatorcomment>
             <translation>Niebezpiecznie</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="276"/>
+            <location filename="../../src/ui/entity/sensor.h" line="292"/>
             <source>Safe</source>
             <extracomment>Safety sensor state: no hazard.</extracomment>
             <translatorcomment>Safety sensor state: no hazard.</translatorcomment>
@@ -719,14 +719,14 @@
     <context>
         <name>Binary sensor state smoke</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="200"/>
+            <location filename="../../src/ui/entity/sensor.h" line="216"/>
             <source>Detected</source>
             <extracomment>Sensor state: the sensor has detected something. Pairs with "Clear".</extracomment>
             <translatorcomment>Sensor state: the sensor has detected something. Pairs with "Clear".</translatorcomment>
             <translation>Wykryto dym</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="279"/>
+            <location filename="../../src/ui/entity/sensor.h" line="295"/>
             <source>Clear</source>
             <extracomment>Smoke sensor state: no smoke detected. Not the verb "to clear".</extracomment>
             <translatorcomment>Smoke sensor state: no smoke detected. Not the verb "to clear".</translatorcomment>
@@ -736,14 +736,14 @@
     <context>
         <name>Binary sensor state sound</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="203"/>
+            <location filename="../../src/ui/entity/sensor.h" line="219"/>
             <source>Detected</source>
             <extracomment>Sensor state: the sensor has detected something. Pairs with "Clear".</extracomment>
             <translatorcomment>Sensor state: the sensor has detected something. Pairs with "Clear".</translatorcomment>
             <translation>Wykryto dźwięk</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="282"/>
+            <location filename="../../src/ui/entity/sensor.h" line="298"/>
             <source>Clear</source>
             <extracomment>Sound sensor state: no sound detected. Not the verb "to clear".</extracomment>
             <translatorcomment>Sound sensor state: no sound detected. Not the verb "to clear".</translatorcomment>
@@ -753,12 +753,12 @@
     <context>
         <name>Binary sensor state tamper</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="205"/>
+            <location filename="../../src/ui/entity/sensor.h" line="221"/>
             <source>Tampering detected</source>
             <translation>Wykryto próbę manipulacji</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="285"/>
+            <location filename="../../src/ui/entity/sensor.h" line="301"/>
             <source>Clear</source>
             <extracomment>Tamper sensor state: no tampering detected. Not the verb "to clear".</extracomment>
             <translatorcomment>Tamper sensor state: no tampering detected. Not the verb "to clear".</translatorcomment>
@@ -768,12 +768,12 @@
     <context>
         <name>Binary sensor state update</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="207"/>
+            <location filename="../../src/ui/entity/sensor.h" line="223"/>
             <source>Update detected</source>
             <translation>Wykryto aktualizację</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="287"/>
+            <location filename="../../src/ui/entity/sensor.h" line="303"/>
             <source>Up-to-date</source>
             <translation>Aktualne</translation>
         </message>
@@ -781,14 +781,14 @@
     <context>
         <name>Binary sensor state vibration</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="210"/>
+            <location filename="../../src/ui/entity/sensor.h" line="226"/>
             <source>Detected</source>
             <extracomment>Sensor state: the sensor has detected something. Pairs with "Clear".</extracomment>
             <translatorcomment>Sensor state: the sensor has detected something. Pairs with "Clear".</translatorcomment>
             <translation>Wykryto wibracje</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="290"/>
+            <location filename="../../src/ui/entity/sensor.h" line="306"/>
             <source>Clear</source>
             <extracomment>Vibration sensor state: no vibration detected. Not the verb "to clear".</extracomment>
             <translatorcomment>Vibration sensor state: no vibration detected. Not the verb "to clear".</translatorcomment>
@@ -798,14 +798,14 @@
     <context>
         <name>Binary sensor state window</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="213"/>
+            <location filename="../../src/ui/entity/sensor.h" line="229"/>
             <source>Open</source>
             <extracomment>State: the cover, window or door is open. An adjective, not the action "to open".</extracomment>
             <translatorcomment>State: the cover, window or door is open. An adjective, not the action "to open".</translatorcomment>
             <translation>Otwarte</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="293"/>
+            <location filename="../../src/ui/entity/sensor.h" line="309"/>
             <source>Closed</source>
             <extracomment>State: the cover, window or door is closed.</extracomment>
             <translatorcomment>State: the cover, window or door is closed.</translatorcomment>
@@ -815,14 +815,14 @@
     <context>
         <name>Binary sensor state without device class</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="216"/>
+            <location filename="../../src/ui/entity/sensor.h" line="232"/>
             <source>On</source>
             <extracomment>Device state: switched on. Not the preposition "on".</extracomment>
             <translatorcomment>Device state: switched on. Not the preposition "on".</translatorcomment>
             <translation>Włączone</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="296"/>
+            <location filename="../../src/ui/entity/sensor.h" line="312"/>
             <source>Off</source>
             <extracomment>Device state: switched off.</extracomment>
             <translatorcomment>Device state: switched off.</translatorcomment>
@@ -832,7 +832,7 @@
     <context>
         <name>Blind</name>
         <message>
-            <location filename="../../src/qml/components/entities/cover/deviceclass/Blind.qml" line="312"/>
+            <location filename="../../src/qml/components/entities/cover/deviceclass/Blind.qml" line="313"/>
             <source>Stop</source>
             <extracomment>Button caption to stop window blinds motion</extracomment>
             <translatorcomment>Button caption to stop window blinds motion</translatorcomment>
@@ -867,7 +867,7 @@
     <context>
         <name>ChargingScreen</name>
         <message>
-            <location filename="../../src/qml/components/ChargingScreen.qml" line="275"/>
+            <location filename="../../src/qml/components/ChargingScreen.qml" line="276"/>
             <source>- Charging</source>
             <translation>- Ładowanie</translation>
         </message>
@@ -1161,7 +1161,7 @@ Climate fan</translatorcomment>
     <context>
         <name>Curtain</name>
         <message>
-            <location filename="../../src/qml/components/entities/cover/deviceclass/Curtain.qml" line="388"/>
+            <location filename="../../src/qml/components/entities/cover/deviceclass/Curtain.qml" line="389"/>
             <source>Stop</source>
             <extracomment>Button caption to stop window blinds motion</extracomment>
             <translatorcomment>Button caption to stop window blinds motion</translatorcomment>
@@ -1256,6 +1256,30 @@ Climate fan</translatorcomment>
             <location filename="../../src/qml/settings/settings/Display.qml" line="110"/>
             <source>Button backlight brightness</source>
             <translation>Jasność podświetlenia przycisków</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Display.qml" line="140"/>
+            <source>Selection background</source>
+            <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
+            <translation>Tło zaznaczenia</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Display.qml" line="142"/>
+            <source>Background of the selected tile or menu entry when using the buttons.</source>
+            <extracomment>Help text of the "Selection background" setting</extracomment>
+            <translation>Tło wybranego kafelka lub pozycji menu podczas korzystania z przycisków.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Display.qml" line="162"/>
+            <source>Off</source>
+            <extracomment>No background for the selected tile or menu row</extracomment>
+            <translation>Wyłączone</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Display.qml" line="186"/>
+            <source>Selected entry</source>
+            <extracomment>Example text in the preview of the selection background</extracomment>
+            <translation>Wybrana pozycja</translation>
         </message>
     </context>
     <context>
@@ -1357,7 +1381,7 @@ Climate fan</translatorcomment>
             <translation>Dodaj</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="814"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="843"/>
             <source>Select all</source>
             <translation>Zaznacz wszystkie</translation>
         </message>
@@ -1384,51 +1408,69 @@ Climate fan</translatorcomment>
             <translation>Gotowe</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="570"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="572"/>
             <source>Button</source>
             <translation>Przycisk</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="576"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="578"/>
             <source>Climate</source>
             <translation>Klimatyzacja</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="583"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="585"/>
             <source>Cover</source>
             <extracomment>Entity type: blinds, shades, curtains. Not a lid or a book cover.</extracomment>
             <translatorcomment>Entity type: blinds, shades, curtains. Not a lid or a book cover.</translatorcomment>
             <translation>Roleta</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="589"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="591"/>
             <source>Light</source>
             <translation>Światło</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="595"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="597"/>
             <source>Media player</source>
             <translation>Odtwarzacz multimedialny</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="601"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="604"/>
+            <source>Number</source>
+            <extracomment>Entity type: a numeric value with a range, for example a fan speed. Not a phone number.</extracomment>
+            <translation>Liczba</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="611"/>
+            <source>Select</source>
+            <extracomment>Entity type: a choice of one option from a list, for example an input source. A noun, not the verb.</extracomment>
+            <translation>Wybór</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="617"/>
             <source>Sensor</source>
             <translation>Czujnik</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="607"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="623"/>
             <source>Switch</source>
             <translation>Przełącznik</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="741"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="634"/>
+            <source>Web view</source>
+            <extracomment>Entity type: a web page shown on the remote</extracomment>
+            <translation>Webview</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="770"/>
             <source>No entities</source>
             <extracomment>No entities are in this list</extracomment>
             <translatorcomment>No entities are in this list</translatorcomment>
             <translation>Brak encji</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/EntityList.qml" line="878"/>
+            <location filename="../../src/qml/components/entities/EntityList.qml" line="907"/>
             <source>Loading</source>
             <extracomment>The application is loading</extracomment>
             <translatorcomment>The application is loading</translatorcomment>
@@ -1541,7 +1583,7 @@ Climate fan</translatorcomment>
     <context>
         <name>Garage</name>
         <message>
-            <location filename="../../src/qml/components/entities/cover/deviceclass/Garage.qml" line="302"/>
+            <location filename="../../src/qml/components/entities/cover/deviceclass/Garage.qml" line="303"/>
             <source>Stop</source>
             <extracomment>Button caption to stop window blinds motion</extracomment>
             <translatorcomment>Button caption to stop window blinds motion</translatorcomment>
@@ -2643,6 +2685,34 @@ Climate fan</translatorcomment>
         </message>
     </context>
     <context>
+        <name>Number state</name>
+        <message>
+            <location filename="../../src/ui/entity/number.h" line="41"/>
+            <source>Unavailable</source>
+            <translation>Niedostępne</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/number.h" line="43"/>
+            <source>Unknown</source>
+            <translation>Nieznane</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/number.h" line="46"/>
+            <source>On</source>
+            <extracomment>Device state: switched on. Not the preposition "on".</extracomment>
+            <translation>Włączone</translation>
+        </message>
+    </context>
+    <context>
+        <name>NumberWidget</name>
+        <message>
+            <location filename="../../src/qml/components/NumberWidget.qml" line="71"/>
+            <source>%1 is unavailable</source>
+            <extracomment>Notification when a number was changed but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
+            <translation>%1 jest niedostępne</translation>
+        </message>
+    </context>
+    <context>
         <name>OnOff</name>
         <message>
             <location filename="../../src/qml/components/entities/light/OnOff.qml" line="18"/>
@@ -2704,24 +2774,24 @@ Climate fan</translatorcomment>
     <context>
         <name>Page</name>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="571"/>
+            <location filename="../../src/qml/components/Page.qml" line="588"/>
             <source>Turn off</source>
             <translation>Wyłącz</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="598"/>
+            <location filename="../../src/qml/components/Page.qml" line="615"/>
             <source>Turn off all</source>
             <translation>Wyłącz wszystko</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="633"/>
+            <location filename="../../src/qml/components/Page.qml" line="650"/>
             <source>%1 is %2</source>
             <extracomment>Used to show the entity state: %1 is the entity name, %2 is the state</extracomment>
             <translatorcomment>Used to show the entity state: %1 is the entity name, %2 is the state</translatorcomment>
             <translation>%1 jest %2</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="715"/>
+            <location filename="../../src/qml/components/Page.qml" line="732"/>
             <source>Press and hold the Home button or use the Web Configurator to configure the page</source>
             <extracomment>Web configurator is the name of the application, does not need translation</extracomment>
             <translatorcomment>Web configurator is the name of the application, does not need translation</translatorcomment>
@@ -3518,7 +3588,7 @@ powrotu</translation>
     <context>
         <name>SelectWidget</name>
         <message>
-            <location filename="../../src/qml/components/SelectWidget.qml" line="295"/>
+            <location filename="../../src/qml/components/SelectWidget.qml" line="308"/>
             <source>Select an option</source>
             <translation>Wybierz opcję</translation>
         </message>
@@ -3526,17 +3596,17 @@ powrotu</translation>
     <context>
         <name>Sensor state</name>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="42"/>
+            <location filename="../../src/ui/entity/sensor.h" line="45"/>
             <source>Unavailable</source>
             <translation>Niedostępne</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="44"/>
+            <location filename="../../src/ui/entity/sensor.h" line="47"/>
             <source>Unknown</source>
             <translation>Nieznane</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/sensor.h" line="47"/>
+            <location filename="../../src/ui/entity/sensor.h" line="50"/>
             <source>On</source>
             <extracomment>Device state: switched on. Not the preposition "on".</extracomment>
             <translatorcomment>Device state: switched on. Not the preposition "on".</translatorcomment>
@@ -3614,20 +3684,26 @@ powrotu</translation>
             <translation>Wi-Fi i Bluetooth</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/Settings.qml" line="105"/>
+            <location filename="../../src/qml/settings/Settings.qml" line="113"/>
             <source>Localization</source>
             <extracomment>Settings page for the language, country, time zone, units and clock format of the remote.</extracomment>
             <translation>Język i region</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/Settings.qml" line="110"/>
+            <location filename="../../src/qml/settings/Settings.qml" line="118"/>
             <source>Administrator PIN</source>
             <translation>PIN administratora</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/Settings.qml" line="115"/>
+            <location filename="../../src/qml/settings/Settings.qml" line="123"/>
             <source>Factory reset</source>
             <translation>Przywracanie ustawień fabrycznych</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/Settings.qml" line="106"/>
+            <source>Web view</source>
+            <extracomment>Settings page of the web pages shown on the remote: their global settings and a test page; listed only when the firmware provides the web view library</extracomment>
+            <translation>Webview</translation>
         </message>
     </context>
     <context>
@@ -3689,6 +3765,15 @@ Konfigurator Web</translation>
             <location filename="../../src/qml/components/docks/Setup.qml" line="46"/>
             <source>Dock setup</source>
             <translation>Konfiguracja stacji dokującej</translation>
+        </message>
+    </context>
+    <context>
+        <name>SliderWidget</name>
+        <message>
+            <location filename="../../src/qml/components/SliderWidget.qml" line="159"/>
+            <source>%1 is unavailable</source>
+            <extracomment>Notification when a slider was moved but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
+            <translation>%1 jest niedostępne</translation>
         </message>
     </context>
     <context>
@@ -3994,6 +4079,33 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
         </message>
     </context>
     <context>
+        <name>Time span</name>
+        <message>
+            <location filename="../../src/ui/entity/valueFormat.cpp" line="80"/>
+            <source>%1d</source>
+            <extracomment>Time span of a sensor: number of days with a short unit label. %1 is the number. Example: 3d</extracomment>
+            <translation>%1d</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/valueFormat.cpp" line="83"/>
+            <source>%1h</source>
+            <extracomment>Time span of a sensor: number of hours with a short unit label. %1 is the number. Example: 21h</extracomment>
+            <translation>%1h</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/valueFormat.cpp" line="86"/>
+            <source>%1m</source>
+            <extracomment>Time span of a sensor: number of minutes with a short unit label. %1 is the number. Example: 30m</extracomment>
+            <translation>%1m</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/valueFormat.cpp" line="89"/>
+            <source>%1s</source>
+            <extracomment>Time span of a sensor: number of seconds with a short unit label. %1 is the number. Example: 15s</extracomment>
+            <translation>%1s</translation>
+        </message>
+    </context>
+    <context>
         <name>Timezone</name>
         <message>
             <location filename="../../src/qml/onboarding/Timezone.qml" line="69"/>
@@ -4091,6 +4203,36 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
         <message>
             <location filename="../../src/qml/components/TouchSliderBrightness.qml" line="61"/>
             <source>%1 is not available. Please check your configuration.</source>
+            <translation>%1 jest niedostępne. Sprawdź swoją konfigurację.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TouchSliderColorTemperature</name>
+        <message>
+            <location filename="../../src/qml/components/TouchSliderColorTemperature.qml" line="81"/>
+            <source>Touch slider is not available.</source>
+            <extracomment>Notification title when the Remote 3 touch slider controls a light that is unavailable</extracomment>
+            <translation>Suwak dotykowy jest niedostępny.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/TouchSliderColorTemperature.qml" line="83"/>
+            <source>%1 is not available. Please check your configuration.</source>
+            <extracomment>Notification text when the touch slider's light is unavailable. %1 is the entity name</extracomment>
+            <translation>%1 jest niedostępne. Sprawdź swoją konfigurację.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TouchSliderNumber</name>
+        <message>
+            <location filename="../../src/qml/components/TouchSliderNumber.qml" line="86"/>
+            <source>Touch slider is not available.</source>
+            <extracomment>Notification title when the Remote 3 touch slider controls a number entity that is unavailable</extracomment>
+            <translation>Suwak dotykowy jest niedostępny.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/TouchSliderNumber.qml" line="88"/>
+            <source>%1 is not available. Please check your configuration.</source>
+            <extracomment>Notification text when the touch slider's number entity is unavailable. %1 is the entity name</extracomment>
             <translation>%1 jest niedostępne. Sprawdź swoją konfigurację.</translation>
         </message>
     </context>
@@ -4433,6 +4575,25 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
         </message>
     </context>
     <context>
+        <name>Web view state</name>
+        <message>
+            <location filename="../../src/ui/entity/webview.h" line="35"/>
+            <source>Unavailable</source>
+            <translation>Niedostępne</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/webview.h" line="37"/>
+            <source>Unknown</source>
+            <translation>Nieznany</translation>
+        </message>
+        <message>
+            <location filename="../../src/ui/entity/webview.h" line="40"/>
+            <source>On</source>
+            <extracomment>Web view state: the web page can be shown. Not the preposition "on".</extracomment>
+            <translation>Włączone</translation>
+        </message>
+    </context>
+    <context>
         <name>WebConfig</name>
         <message>
             <location filename="../../src/qml/components/WebConfig.qml" line="133"/>
@@ -4455,6 +4616,801 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
             <extracomment>Text explaining that the profile has restricted access</extracomment>
             <translatorcomment>Text explaining that the profile has restricted access</translatorcomment>
             <translation>Ograniczony</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebView</name>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="59"/>
+            <source>Light</source>
+            <extracomment>Web view settings: the web pages are asked to use their light colour scheme</extracomment>
+            <translation>Jasny</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="62"/>
+            <source>Dark</source>
+            <extracomment>Web view settings: the web pages are asked to use their dark colour scheme</extracomment>
+            <translation>Ciemny</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="307"/>
+            <source>Clear cache</source>
+            <extracomment>Web view settings: the cached files of the web pages are deleted whenever a web page is closed (a setting, not the button that clears them now)</extracomment>
+            <translation>Wyczyść pamięć podręczną</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="74"/>
+            <source>Clear all data</source>
+            <comment>website data on close</comment>
+            <extracomment>Web view settings: all website data (cookies, cache, storage) is deleted whenever a web page is closed (a setting); the short form shown in the settings row, keep it short</extracomment>
+            <translation>Usuń wszystkie dane</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="77"/>
+            <source>Clear all website data</source>
+            <comment>website data on close</comment>
+            <extracomment>Web view settings: all website data (cookies, cache, storage) is deleted whenever a web page is closed (a setting)</extracomment>
+            <translation>Usuń wszystkie dane stron</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="80"/>
+            <source>Keep</source>
+            <comment>website data on close</comment>
+            <extracomment>Web view settings: the website data (cookies, cache, storage) of the web pages is kept when a web page is closed (a setting)</extracomment>
+            <translation>Zachowaj</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="100"/>
+            <source>Select color scheme</source>
+            <extracomment>Title of the list to choose the colour scheme of the web pages (Settings &gt; Web view)</extracomment>
+            <translation>Wybierz schemat kolorów</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="110"/>
+            <source>Website data on close</source>
+            <extracomment>Title of the list to choose what happens with the website data when a web page is closed (Settings &gt; Web view)
+----------
+Web view settings: what happens with the website data (cookies, cache, storage) when a web page is closed; the row shows Keep, Clear cache or Clear all data</extracomment>
+            <translation>Dane stron przy zamknięciu</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="112"/>
+            <source>Stay signed in to pages</source>
+            <extracomment>Web view settings: second line of "Keep" in the list of what happens with the website data when a web page closes; keep it short</extracomment>
+            <translation>Pozostań zalogowany na stronach</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="114"/>
+            <source>Delete cached files</source>
+            <extracomment>Web view settings: second line of "Clear cache" in the list of what happens with the website data when a web page closes; keep it short</extracomment>
+            <translation>Usuń pliki z pamięci podręcznej</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="116"/>
+            <source>Signs you out of pages</source>
+            <extracomment>Web view settings: second line of "Clear all website data" in the list of what happens with the website data when a web page closes: cookies and stored data are deleted too; keep it short</extracomment>
+            <translation>Wylogowuje Cię ze stron</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="141"/>
+            <source>Clear website data</source>
+            <extracomment>Title of the question before all website data of the web pages is deleted (Settings &gt; Web view)
+----------
+Web view settings: button that deletes the cookies, cache and stored data of all web pages</extracomment>
+            <translation>Usuń dane stron</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="143"/>
+            <source>This deletes the cookies, the cache and the stored data of all web pages. Pages you signed in to ask you to sign in again.</source>
+            <extracomment>Question before all website data of the web pages is deleted (Settings &gt; Web view)</extracomment>
+            <translation>Spowoduje to usunięcie plików cookie, pamięci podręcznej i zapisanych danych wszystkich stron internetowych. Strony, na których się zalogowano, poproszą o ponowne zalogowanie.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="149"/>
+            <source>Clear</source>
+            <extracomment>Button of the question before all website data of the web pages is deleted</extracomment>
+            <translation>Wyczyść</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="160"/>
+            <source>Website data cleared</source>
+            <extracomment>Notification: all website data of the web pages was deleted (Settings &gt; Web view)</extracomment>
+            <translation>Dane stron zostały usunięte</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="162"/>
+            <source>Cache cleared</source>
+            <extracomment>Notification: the cache of the web pages was deleted (Settings &gt; Web view)</extracomment>
+            <translation>Pamięć podręczna została wyczyszczona</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="165"/>
+            <source>Clearing website data is not supported by this firmware</source>
+            <extracomment>Notification: the firmware's web view cannot delete website data</extracomment>
+            <translation>Usuwanie danych stron nie jest obsługiwane przez to oprogramowanie</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="169"/>
+            <source>The website data could not be cleared</source>
+            <extracomment>Notification: deleting all website data of the web pages failed (Settings &gt; Web view)</extracomment>
+            <translation>Nie udało się usunąć danych stron</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="171"/>
+            <source>The cache could not be cleared</source>
+            <extracomment>Notification: deleting the cache of the web pages failed (Settings &gt; Web view)</extracomment>
+            <translation>Nie udało się wyczyścić pamięci podręcznej</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="207"/>
+            <source>Color scheme</source>
+            <extracomment>Web view settings: the colour scheme (light or dark) the web pages are asked to use</extracomment>
+            <translation>Schemat kolorów</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="209"/>
+            <source>For pages with a dark design</source>
+            <extracomment>Web view settings: second line of "Color scheme": only web pages that also have a dark design follow the setting; keep it short (one line)</extracomment>
+            <translation>Dla stron z ciemnym motywem</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="229"/>
+            <source>What closing a page deletes</source>
+            <extracomment>Web view settings: second line of "Website data on close": what is deleted when a web page closes (nothing, the cache or all website data); keep it short (one line)</extracomment>
+            <translation>Co usuwa zamknięcie strony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="248"/>
+            <source>Buttons</source>
+            <extracomment>Web view settings: opens the page of what the remote's buttons do in a full-screen web page</extracomment>
+            <translation>Przyciski</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="250"/>
+            <source>In a full-screen web page</source>
+            <extracomment>Web view settings: second line of "Buttons"; keep it short (one line)</extracomment>
+            <translation>Na pełnoekranowej stronie internetowej</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="266"/>
+            <source>Allow invalid certificates</source>
+            <extracomment>Web view settings: switch that lets every web page load with a self-signed, expired or otherwise invalid TLS certificate</extracomment>
+            <translation>Zezwalaj na nieprawidłowe certyfikaty</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="268"/>
+            <source>Accept self-signed, expired and other invalid certificates on all web pages. Their connections are then not protected against attackers.</source>
+            <extracomment>Web view settings: help text of "Allow invalid certificates"</extracomment>
+            <translation>Akceptuj samopodpisane, wygasłe i inne nieprawidłowe certyfikaty na wszystkich stronach. Połączenia z nimi nie będą wtedy chronione przed atakującymi.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="289"/>
+            <source>Cache and website data</source>
+            <extracomment>Web view settings: section with the buttons that delete the cache and the website data of all web pages</extracomment>
+            <translation>Pamięć podręczna i dane stron</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="292"/>
+            <source>All web pages share their cache, cookies and stored data.</source>
+            <extracomment>Web view settings: help text of the buttons that delete the cache and the website data</extracomment>
+            <translation>Wszystkie strony internetowe współdzielą pamięć podręczną, pliki cookie i zapisane dane.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="294"/>
+            <source>Clearing needs a newer firmware.</source>
+            <extracomment>Web view settings: the firmware's web view cannot delete the cache and the website data</extracomment>
+            <translation>Czyszczenie wymaga nowszego oprogramowania sprzętowego.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="341"/>
+            <source>Web view test</source>
+            <extracomment>Web view settings: opens a test page to load any web address in the web view</extracomment>
+            <translation>Test Webview</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="343"/>
+            <source>Load any web address to try it</source>
+            <extracomment>Web view settings: second line of "Web view test", which opens a page with an address field; keep it short (one line)</extracomment>
+            <translation>Wczytaj dowolny adres internetowy, aby go wypróbować</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebViewButtons</name>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="120"/>
+            <source>Back</source>
+            <comment>web page</comment>
+            <extracomment>Web view settings, Buttons: the BACK button of the remote</extracomment>
+            <translation>Wstecz</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="55"/>
+            <source>Up</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the up button of the remote's d-pad</extracomment>
+            <translation>W górę</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="57"/>
+            <source>Down</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the down button of the remote's d-pad</extracomment>
+            <translation>W dół</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="59"/>
+            <source>Left</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the left button of the remote's d-pad</extracomment>
+            <translation>W lewo</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="61"/>
+            <source>Right</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the right button of the remote's d-pad</extracomment>
+            <translation>W prawo</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="63"/>
+            <source>OK</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the middle button of the remote's d-pad</extracomment>
+            <translation>OK</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="65"/>
+            <source>Volume up</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the VOLUME + button of the remote</extracomment>
+            <translation>Głośniej</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="67"/>
+            <source>Volume down</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the VOLUME - button of the remote</extracomment>
+            <translation>Ciszej</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="69"/>
+            <source>Channel up</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the CHANNEL + button of the remote</extracomment>
+            <translation>Kanał w górę</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="71"/>
+            <source>Channel down</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the CHANNEL - button of the remote</extracomment>
+            <translation>Kanał w dół</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="73"/>
+            <source>Mute</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the MUTE button of the remote</extracomment>
+            <translation>Wycisz</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="75"/>
+            <source>Previous</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the PREV (previous track) button of the remote</extracomment>
+            <translation>Poprzedni</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="77"/>
+            <source>Play</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the PLAY / pause button of the remote</extracomment>
+            <translation>Odtwórz</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="79"/>
+            <source>Next</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the NEXT (next track) button of the remote</extracomment>
+            <translation>Następny</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="81"/>
+            <source>Stop</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the STOP button of the Remote 3</extracomment>
+            <translation>Zatrzymaj</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="83"/>
+            <source>Record</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the RECORD button of the Remote 3</extracomment>
+            <translation>Nagraj</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="85"/>
+            <source>Menu</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the MENU button of the Remote 3</extracomment>
+            <translation>Menu</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="87"/>
+            <source>Red</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the red colour button of the Remote Two</extracomment>
+            <translation>Czerwony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="89"/>
+            <source>Green</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the green colour button of the Remote Two</extracomment>
+            <translation>Zielony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="91"/>
+            <source>Yellow</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the yellow colour button of the Remote Two</extracomment>
+            <translation>Żółty</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="93"/>
+            <source>Blue</source>
+            <comment>remote button</comment>
+            <extracomment>Web view settings, Buttons: the blue colour button of the Remote Two</extracomment>
+            <translation>Niebieski</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="102"/>
+            <source>Zoom in</source>
+            <extracomment>Web view settings, Buttons: the button zooms the web page in one step</extracomment>
+            <translation>Powiększ</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="104"/>
+            <source>Zoom out</source>
+            <extracomment>Web view settings, Buttons: the button zooms the web page out one step</extracomment>
+            <translation>Pomniejsz</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="106"/>
+            <source>Reset zoom</source>
+            <extracomment>Web view settings, Buttons: the button sets the zoom of the web page back to the web view's zoom</extracomment>
+            <translation>Zresetuj powiększenie</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="108"/>
+            <source>Scroll up</source>
+            <extracomment>Web view settings, Buttons: the button scrolls the web page up a little</extracomment>
+            <translation>Przewiń w górę</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="110"/>
+            <source>Scroll down</source>
+            <extracomment>Web view settings, Buttons: the button scrolls the web page down a little</extracomment>
+            <translation>Przewiń w dół</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="112"/>
+            <source>Page up</source>
+            <extracomment>Web view settings, Buttons: the button scrolls the web page up by one screen</extracomment>
+            <translation>Strona w górę</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="114"/>
+            <source>Page down</source>
+            <extracomment>Web view settings, Buttons: the button scrolls the web page down by one screen</extracomment>
+            <translation>Strona w dół</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="116"/>
+            <source>Top of the page</source>
+            <extracomment>Web view settings, Buttons: the button scrolls to the top of the web page</extracomment>
+            <translation>Początek strony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="118"/>
+            <source>Bottom of the page</source>
+            <extracomment>Web view settings, Buttons: the button scrolls to the bottom of the web page</extracomment>
+            <translation>Koniec strony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="122"/>
+            <source>Forward</source>
+            <comment>web page</comment>
+            <extracomment>Web view settings, Buttons: the button goes forward to the next web page in the history</extracomment>
+            <translation>Dalej</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="124"/>
+            <source>Back or close</source>
+            <extracomment>Web view settings, Buttons: the button goes back to the previous web page, or closes the web view on the first page</extracomment>
+            <translation>Wstecz lub zamknij</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="126"/>
+            <source>Reload</source>
+            <comment>web page</comment>
+            <extracomment>Web view settings, Buttons: the button loads the web page again</extracomment>
+            <translation>Odśwież</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="128"/>
+            <source>Stop loading</source>
+            <extracomment>Web view settings, Buttons: the button stops loading the web page</extracomment>
+            <translation>Zatrzymaj wczytywanie</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="130"/>
+            <source>Close</source>
+            <comment>web page</comment>
+            <extracomment>Web view settings, Buttons: the button closes the web view</extracomment>
+            <translation>Zamknij</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="132"/>
+            <source>Show or hide navigation</source>
+            <extracomment>Web view settings, Buttons: the button shows or hides the bar with Back, Forward, Reload and Close</extracomment>
+            <translation>Pokaż lub ukryj nawigację</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="134"/>
+            <source>Next element</source>
+            <extracomment>Web view settings, Buttons: the button moves the focus to the next element of the web page, like the Tab key</extracomment>
+            <translation>Następny element</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="136"/>
+            <source>Previous element</source>
+            <extracomment>Web view settings, Buttons: the button moves the focus to the previous element of the web page, like Shift+Tab</extracomment>
+            <translation>Poprzedni element</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="138"/>
+            <source>Nothing</source>
+            <extracomment>Web view settings, Buttons: the button does nothing in a full-screen web page</extracomment>
+            <translation>Brak akcji</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="153"/>
+            <source>Sends %1</source>
+            <extracomment>Web view settings, Buttons: the button sends this key to the web page; %1 is the name of the key a web page receives (for example ArrowUp or ChannelUp), not translated</extracomment>
+            <translation>Wysyła %1</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="156"/>
+            <source>Normal function</source>
+            <extracomment>Web view settings, Buttons: the button keeps its function without the web page, e.g. the button mapping of the activity</extracomment>
+            <translation>Normalna funkcja</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="172"/>
+            <source>Default</source>
+            <extracomment>Web view settings, Buttons: second line of the default action in the list of actions of a button
+----------
+Web view settings, Buttons: second line of the default key in the list of keys a button can send to the web page</extracomment>
+            <translation>Domyślne</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="184"/>
+            <source>Send key to page</source>
+            <extracomment>Web view settings, Buttons: the last entry of the list of actions of a button: opens the list of the keys the button can send to the web page</extracomment>
+            <translation>Wyślij klawisz do strony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="221"/>
+            <source>Key for %1</source>
+            <extracomment>Web view settings, Buttons: title of the list of keys a button can send to the web page; %1 is the name of the button</extracomment>
+            <translation>Klawisz dla %1</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="298"/>
+            <source>What the buttons do in a full-screen web page, for all web views. A web view can change single buttons.</source>
+            <extracomment>Web view settings, Buttons: the text above the list of the remote's buttons</extracomment>
+            <translation>Co robią przyciski na pełnoekranowej stronie internetowej, dla wszystkich Webview. Webview może dostosować poszczególne przyciski.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebViewDialog</name>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="232"/>
+            <source>Leave this page?</source>
+            <extracomment>Title of the question a web page asks before the user leaves it (the page may have unsaved changes)</extracomment>
+            <translation>Opuścić tę stronę?</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="236"/>
+            <source>%1 says</source>
+            <extracomment>Title of a message, question or text input a web page shows; %1 is the page's address, such as https://example.com</extracomment>
+            <translation>%1 informuje</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="239"/>
+            <source>This page says</source>
+            <extracomment>Title of a message, question or text input of a web page that has no address of its own</extracomment>
+            <translation>Ta strona informuje</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="296"/>
+            <source>Changes you made may not be saved.</source>
+            <extracomment>Text of the question a web page asks before the user leaves it; pages cannot word it themselves</extracomment>
+            <translation>Wprowadzone zmiany mogą nie zostać zapisane.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="313"/>
+            <source>Your answer</source>
+            <extracomment>Placeholder of the text field of a web page's text input dialog</extracomment>
+            <translation>Twoja odpowiedź</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="334"/>
+            <source>Stay</source>
+            <extracomment>Button of the question a web page asks before the user leaves it: stay on the page</extracomment>
+            <translation>Zostań</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="336"/>
+            <source>Cancel</source>
+            <extracomment>Button of a web page's question or text input dialog that answers no</extracomment>
+            <translation>Anuluj</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="353"/>
+            <source>Leave</source>
+            <extracomment>Button of the question a web page asks before the user leaves it: leave the page</extracomment>
+            <translation>Opuść</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewDialog.qml" line="355"/>
+            <source>OK</source>
+            <extracomment>Button of a web page's message, question or text input dialog that answers yes</extracomment>
+            <translation>OK</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebViewLoadIndicator</name>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="66"/>
+            <source>The page could not be loaded</source>
+            <extracomment>Web view entity, on the whole screen or as a widget of an activity page: the web page did not load (no network, a wrong address, the server does not answer)</extracomment>
+            <translation>Nie udało się wczytać strony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="68"/>
+            <source>Press OK to try again</source>
+            <extracomment>Web view entity on the whole screen, below "The page could not be loaded": OK loads the page again</extracomment>
+            <translation>Naciśnij OK, aby spróbować ponownie</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="78"/>
+            <source>The server %1 wasn't found. Check the Remote's Wi-Fi connection and the address.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the name of the web server could not be found (DNS). %1 is the server's name, such as www.example.com</extracomment>
+            <translation>Nie znaleziono serwera %1. Sprawdź połączenie Wi-Fi pilota i adres.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="83"/>
+            <source>The Remote isn't connected to a network.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the remote has no network connection (or no route to the server)</extracomment>
+            <translation>Pilot nie jest połączony z siecią.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="88"/>
+            <source>%1 refused the connection. Check that the server is running and the port is correct.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the server answered that nothing listens on the port. %1 is the server's name or IP address, such as 192.168.1.20</extracomment>
+            <translation>%1 odrzucił połączenie. Sprawdź, czy serwer działa i port jest prawidłowy.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="93"/>
+            <source>%1 didn't respond in time.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the server did not answer. %1 is the server's name or IP address</extracomment>
+            <translation>%1 nie odpowiedział na czas.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="98"/>
+            <source>The certificate of %1 isn't trusted (expired, wrong name, or self-signed).</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the server's HTTPS certificate was not accepted. %1 is the server's name</extracomment>
+            <translation>Certyfikat dla %1 nie jest zaufany (wygasł, ma nieprawidłową nazwę lub jest samopodpisany).</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="103"/>
+            <source>Only http:// and https:// addresses can be opened.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the web address uses another scheme, such as ftp:// or file://</extracomment>
+            <translation>Można otwierać tylko adresy http:// i https://.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="107"/>
+            <source>The page stopped working.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the web engine's process of the page crashed (twice)</extracomment>
+            <translation>Strona przestała działać.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="111"/>
+            <source>The page needs more memory than the Remote has.</source>
+            <extracomment>Web view entity, below "The page could not be loaded": the web page used more memory than the remote allows</extracomment>
+            <translation>Strona wymaga więcej pamięci, niż ma pilot.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="324"/>
+            <source>Try again</source>
+            <extracomment>Web view entity on the whole screen, button below "The page could not be loaded": load the page again</extracomment>
+            <translation>Spróbuj ponownie</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="338"/>
+            <source>Details</source>
+            <extracomment>Web view entity on the whole screen: the button below "The page could not be loaded" and the title of the sheet it opens, with the technical error (the server's address, the error code)</extracomment>
+            <translation>Szczegóły</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLoadIndicator.qml" line="489"/>
+            <source>Close</source>
+            <extracomment>Button of the sheet with the technical details of a web page that could not be loaded</extracomment>
+            <translation>Zamknij</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebViewLogin</name>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="114"/>
+            <source>The page cancelled the sign-in</source>
+            <extracomment>Notification when a web page's login dialog closes because the page went on without the login</extracomment>
+            <translation>Strona anulowała logowanie</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="136"/>
+            <source>Wrong user name or password</source>
+            <extracomment>Error under the password field when a web server rejected the user name or password the user entered</extracomment>
+            <translation>Nieprawidłowa nazwa użytkownika lub hasło</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="196"/>
+            <source>Sign in to the proxy %1</source>
+            <extracomment>Title of the login dialog of a proxy server; %1 is the proxy's address, such as http://proxy:3128</extracomment>
+            <translation>Zaloguj się do serwera proxy %1</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="198"/>
+            <source>Sign in to %1</source>
+            <extracomment>Title of the login dialog of a web site; %1 is the site's address, such as https://example.com</extracomment>
+            <translation>Zaloguj się do %1</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="215"/>
+            <source>The site says: “%1”</source>
+            <extracomment>Line of the web login dialog with the server's own name for the protected area; %1 is that text</extracomment>
+            <translation>Strona informuje: „%1”</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="228"/>
+            <source>Not secure: this connection is not encrypted</source>
+            <extracomment>Warning of the web login dialog when the site uses http instead of https</extracomment>
+            <translation>Niezabezpieczone: to połączenie nie jest szyfrowane</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="236"/>
+            <source>User name</source>
+            <extracomment>Placeholder of the user name field of a web site's login dialog</extracomment>
+            <translation>Nazwa użytkownika</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="249"/>
+            <source>Password</source>
+            <extracomment>Placeholder of the password field of a web site's login dialog</extracomment>
+            <translation>Hasło</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="268"/>
+            <source>Cancel</source>
+            <extracomment>Button of a web site's login dialog: continue without signing in</extracomment>
+            <translation>Anuluj</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewLogin.qml" line="284"/>
+            <source>Sign in</source>
+            <extracomment>Button of a web site's login dialog: send the user name and password</extracomment>
+            <translation>Zaloguj się</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebViewRequests</name>
+        <message>
+            <location filename="../../src/qml/components/WebViewRequests.qml" line="82"/>
+            <source>Downloads are not supported</source>
+            <extracomment>Notification when a web page starts a download, which the remote cannot save</extracomment>
+            <translation>Pobieranie plików nie jest obsługiwane</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewRequests.qml" line="85"/>
+            <source>PDF documents cannot be shown here</source>
+            <extracomment>Notification when a link of a web page opens a PDF document, which the remote cannot show</extracomment>
+            <translation>Dokumenty PDF nie mogą być tutaj wyświetlane</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewRequests.qml" line="88"/>
+            <source>This document cannot be shown here</source>
+            <extracomment>Notification when a link of a web page opens a file the remote cannot show (not a web page or image)</extracomment>
+            <translation>Ten dokument nie może być tutaj wyświetlony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/WebViewRequests.qml" line="96"/>
+            <source>The page tried to open a link that cannot be shown</source>
+            <extracomment>Notification when a web page tries to open a new window with an address the remote cannot show</extracomment>
+            <translation>Strona próbowała otworzyć link, który nie może być wyświetlony</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebViewTest</name>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="301"/>
+            <source>Downloads are not supported</source>
+            <extracomment>Notification when a web page starts a download, which the remote cannot save</extracomment>
+            <translation>Pobieranie plików nie jest obsługiwane</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="304"/>
+            <source>PDF documents cannot be shown here</source>
+            <extracomment>Notification when a link of a web page opens a PDF document, which the remote cannot show</extracomment>
+            <translation>Dokumenty PDF nie mogą być tutaj wyświetlane</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="307"/>
+            <source>This document cannot be shown here</source>
+            <extracomment>Notification when a link of a web page opens a file the remote cannot show (not a web page or image)</extracomment>
+            <translation>Ten dokument nie może być tutaj wyświetlony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="317"/>
+            <source>The page tried to open a link that cannot be shown</source>
+            <extracomment>Notification when a web page tries to open a new window with an address the remote cannot show</extracomment>
+            <translation>Strona próbowała otworzyć link, który nie może być wyświetlony</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="331"/>
+            <source>The web page closed itself</source>
+            <extracomment>Notification when the web page shown in the user interface closed itself (window.close())</extracomment>
+            <translation>Strona internetowa zamknęła się</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="352"/>
+            <source>Web address</source>
+            <extracomment>Placeholder of the address field on the web view test page (Settings &gt; Web view &gt; Web view test), which shows a web page inside the user interface</extracomment>
+            <translation>Adres internetowy</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="372"/>
+            <source>Load</source>
+            <extracomment>Button on the web view test page that loads the entered web address in the embedded web view</extracomment>
+            <translation>Wczytaj</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/WebViewTest.qml" line="483"/>
+            <source>Web view unavailable</source>
+            <extracomment>Status line of the web view test page when the firmware has no web view library</extracomment>
+            <translation>Webview jest niedostępny</translation>
+        </message>
+    </context>
+    <context>
+        <name>Webview</name>
+        <message>
+            <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="409"/>
+            <source>The web page closed itself</source>
+            <extracomment>Notification when the web page shown in the user interface closed itself (window.close())</extracomment>
+            <translation>Strona internetowa zamknęła się</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="433"/>
+            <source>This remote cannot show web pages</source>
+            <extracomment>Fullscreen web view of a web view entity, on a remote whose firmware cannot show web pages</extracomment>
+            <translation>Ten pilot nie może wyświetlać stron internetowych</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="435"/>
+            <source>The web page has no valid address</source>
+            <extracomment>Fullscreen web view of a web view entity whose web address is missing or invalid</extracomment>
+            <translation>Strona internetowa nie ma prawidłowego adresu</translation>
         </message>
     </context>
     <context>
@@ -4627,12 +5583,12 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
             <translation>Inne sieci</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="392"/>
+            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="394"/>
             <source>No networks found</source>
             <translation>Nie znaleziono sieci</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="404"/>
+            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="406"/>
             <source>Join other</source>
             <extracomment>Join other wifi network</extracomment>
             <translatorcomment>Join other wifi network</translatorcomment>
@@ -4680,13 +5636,13 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
             <translation>Usuń</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="454"/>
+            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="456"/>
             <source>Enabled</source>
             <extracomment>State of a saved WiFi network: the remote connects to it</extracomment>
             <translation>Włączone</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="456"/>
+            <location filename="../../src/qml/settings/settings/WifiNetworkList.qml" line="458"/>
             <source>Disabled</source>
             <extracomment>State of a saved WiFi network: the remote does not connect to it</extracomment>
             <translation>Wyłączone</translation>
@@ -4804,7 +5760,7 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
     <context>
         <name>Window</name>
         <message>
-            <location filename="../../src/qml/components/entities/cover/deviceclass/Window.qml" line="290"/>
+            <location filename="../../src/qml/components/entities/cover/deviceclass/Window.qml" line="291"/>
             <source>Stop</source>
             <extracomment>Button caption to stop window blinds motion</extracomment>
             <translatorcomment>Button caption to stop window blinds motion</translatorcomment>
@@ -4814,7 +5770,7 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
     <context>
         <name>main</name>
         <message>
-            <location filename="../../src/qml/main.qml" line="832"/>
+            <location filename="../../src/qml/main.qml" line="973"/>
             <source>Done</source>
             <translation>Gotowe</translation>
         </message>
@@ -4906,91 +5862,91 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
             <translation>Błąd podczas ustawiania podświetlenia przycisków: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="551"/>
+            <location filename="../../src/config/config.cpp" line="560"/>
             <source>Error setting wakeup sensitivity: %1</source>
             <extracomment>Notification: the wakeup sensitivity could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania czułości wybudzania: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="571"/>
+            <location filename="../../src/config/config.cpp" line="580"/>
             <source>Error setting sleep timeout: %1</source>
             <extracomment>Notification: the sleep timeout could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania czasu do uśpienia: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="591"/>
+            <location filename="../../src/config/config.cpp" line="600"/>
             <source>Error setting display sleep timeout: %1</source>
             <extracomment>Notification: the display timeout could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania wygaszania ekranu: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="611"/>
+            <location filename="../../src/config/config.cpp" line="620"/>
             <source>Error setting update config: %1</source>
             <extracomment>Notification: a software update setting could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania konfiguracji aktualizacji: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="651"/>
+            <location filename="../../src/config/config.cpp" line="660"/>
             <source>Error setting Bluetooth: %1</source>
             <extracomment>Notification: Bluetooth could not be switched on or off. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania Bluetooth: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="671"/>
+            <location filename="../../src/config/config.cpp" line="680"/>
             <source>Error setting WiFi: %1</source>
             <extracomment>Notification: WiFi could not be switched on or off. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania Wi-Fi: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="691"/>
+            <location filename="../../src/config/config.cpp" line="700"/>
             <source>Error setting WiFi in standby: %1</source>
             <extracomment>Notification: "Keep WiFi connected in standby" could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania Wi-Fi w trybie czuwania: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="710"/>
+            <location filename="../../src/config/config.cpp" line="719"/>
             <source>Error setting WiFi band: %1</source>
             <extracomment>Notification: the WiFi band could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania pasma Wi-Fi: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="729"/>
+            <location filename="../../src/config/config.cpp" line="738"/>
             <source>Error setting WiFi scan interval: %1</source>
             <extracomment>Notification: the WiFi scan interval could not be changed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ustawiania interwału skanowania Wi-Fi: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="766"/>
+            <location filename="../../src/config/config.cpp" line="775"/>
             <source>Error getting country list: %1</source>
             <extracomment>Notification: the list of countries could not be loaded. %1 is the core's error message</extracomment>
             <translation>Błąd podczas pobierania listy krajów: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="783"/>
+            <location filename="../../src/config/config.cpp" line="792"/>
             <source>Error getting timezones: %1</source>
             <extracomment>Notification: the list of time zones could not be loaded. %1 is the core's error message</extracomment>
             <translation>Błąd podczas pobierania stref czasowych: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="826"/>
+            <location filename="../../src/config/config.cpp" line="835"/>
             <source>Could not set the admin PIN: %1</source>
             <extracomment>Notification: the administrator PIN could not be set. %1 is the core's error message</extracomment>
             <translation>Nie można ustawić kodu PIN administratora: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="846"/>
+            <location filename="../../src/config/config.cpp" line="855"/>
             <source>Error enabling the web configurator</source>
             <extracomment>Notification: the state of the web configurator could not be read</extracomment>
             <translation>Błąd podczas włączania Konfiguratora Web</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="894"/>
+            <location filename="../../src/config/config.cpp" line="903"/>
             <source>Error enabling the web configurator: %1</source>
             <extracomment>Notification: the web configurator could not be switched on or off. %1 is the core's error message</extracomment>
             <translation>Błąd podczas włączania Konfiguratora Web: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="972"/>
+            <location filename="../../src/config/config.cpp" line="981"/>
             <source>Error while loading configuration. Trying again.</source>
             <translation>Błąd podczas wczytywania konfiguracji. Ponawianie próby.</translation>
         </message>
@@ -5064,17 +6020,17 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
     <context>
         <name>uc::core::Api</name>
         <message>
-            <location filename="../../src/core/core.cpp" line="1382"/>
+            <location filename="../../src/core/core.cpp" line="1475"/>
             <source>Connection error</source>
             <translation>Błąd połączenia</translation>
         </message>
         <message>
-            <location filename="../../src/core/core.cpp" line="1383"/>
+            <location filename="../../src/core/core.cpp" line="1476"/>
             <source>There was an error connecting to the core. If the issue persists, restart the remote.</source>
             <translation>Wystąpił błąd podczas łączenia z Core. Jeśli problem będzie się powtarzał, uruchom pilota ponownie.</translation>
         </message>
         <message>
-            <location filename="../../src/core/core.cpp" line="1852"/>
+            <location filename="../../src/core/core.cpp" line="1952"/>
             <source>Authentication to core failed</source>
             <translation>Uwierzytelnianie w Core nie powiodło się</translation>
         </message>
@@ -5143,13 +6099,13 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
     <context>
         <name>uc::hw::Power</name>
         <message>
-            <location filename="../../src/system/power.cpp" line="63"/>
+            <location filename="../../src/system/power.cpp" line="64"/>
             <source>Error on power off: %1</source>
             <extracomment>Notification: the remote could not be powered off. %1 is the core's error message</extracomment>
             <translation>Błąd podczas wyłączania: %1</translation>
         </message>
         <message>
-            <location filename="../../src/system/power.cpp" line="79"/>
+            <location filename="../../src/system/power.cpp" line="80"/>
             <source>Error on reboot: %1</source>
             <extracomment>Notification: the remote could not be restarted. %1 is the core's error message</extracomment>
             <translation>Błąd podczas ponownego uruchamiania: %1</translation>
@@ -5326,74 +6282,74 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
     <context>
         <name>uc::ui::Controller</name>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="297"/>
+            <location filename="../../src/ui/uiController.cpp" line="327"/>
             <source>Error adding profile: %1</source>
             <extracomment>Notification: a profile could not be created. %1 is the core's error message</extracomment>
             <translation>Błąd podczas dodawania profilu: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="316"/>
+            <location filename="../../src/ui/uiController.cpp" line="346"/>
             <source>Error</source>
             <translation>Błąd</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="317"/>
+            <location filename="../../src/ui/uiController.cpp" line="347"/>
             <source>Deleting a current profile is not permitted. Please switch to another profile and try again.</source>
             <translation>Nie można usunąć profilu, którego właśnie używasz. Przełącz się na inny profil i spróbuj ponownie.</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="334"/>
+            <location filename="../../src/ui/uiController.cpp" line="364"/>
             <source>Error deleting profile: %1</source>
             <extracomment>Notification: a profile could not be deleted. %1 is the core's error message</extracomment>
             <translation>Błąd podczas usuwania profilu: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="354"/>
+            <location filename="../../src/ui/uiController.cpp" line="384"/>
             <source>Error adding page: %1</source>
             <extracomment>Notification: a page could not be created. %1 is the core's error message</extracomment>
             <translation>Błąd podczas dodawania strony: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="377"/>
+            <location filename="../../src/ui/uiController.cpp" line="407"/>
             <source>Error renaming page: %1</source>
             <extracomment>Notification: a page could not be renamed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas zmiany nazwy strony: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="396"/>
+            <location filename="../../src/ui/uiController.cpp" line="426"/>
             <source>Error deleting page: %1</source>
             <extracomment>Notification: a page could not be deleted. %1 is the core's error message</extracomment>
             <translation>Błąd podczas usuwania strony: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="495"/>
+            <location filename="../../src/ui/uiController.cpp" line="525"/>
             <source>Error during factory reset: %1</source>
             <extracomment>Notification: the factory reset failed. %1 is the core's error message</extracomment>
             <translation>Błąd podczas przywracania ustawień fabrycznych: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="639"/>
+            <location filename="../../src/ui/uiController.cpp" line="670"/>
             <source>Profile update error</source>
             <translation>Błąd aktualizacji profilu</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="700"/>
+            <location filename="../../src/ui/uiController.cpp" line="731"/>
             <source>Error updating page: %1</source>
             <extracomment>Notification: a change to a page could not be saved. %1 is the core's error message</extracomment>
             <translation>Błąd podczas aktualizowania strony: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="766"/>
+            <location filename="../../src/ui/uiController.cpp" line="805"/>
             <source>%1 error</source>
             <translation>Błąd: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="766"/>
+            <location filename="../../src/ui/uiController.cpp" line="805"/>
             <source>Error while connecting to %1, with id %2</source>
             <translation>Błąd podczas łączenia z %1 o identyfikatorze %2</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.h" line="255"/>
+            <location filename="../../src/ui/uiController.h" line="292"/>
             <source>The factory reset could not be started. Please try again.</source>
             <translation>Nie można rozpocząć przywracania ustawień fabrycznych. Spróbuj ponownie.</translation>
         </message>
@@ -5401,95 +6357,95 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
     <context>
         <name>uc::ui::EntityController</name>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="292"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="312"/>
             <source>Could not configure the entity: %1</source>
             <extracomment>Error while configuring an entity. %1 is an error message from the remote</extracomment>
             <translation>Nie można skonfigurować encji: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="317"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="337"/>
             <source>Could not rename the entity: %1</source>
             <extracomment>Error while renaming an entity. %1 is an error message from the remote</extracomment>
             <translation>Nie można zmienić nazwy encji: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="326"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="346"/>
             <source>Could not change the entity state: not connected</source>
             <translation>Nie można zmienić stanu encji: brak połączenia</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="346"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="366"/>
             <source>The state cannot be changed while the entity is unavailable or the activity is running</source>
             <extracomment>Error while fixing an entity state</extracomment>
             <translatorcomment>Error while fixing an entity state</translatorcomment>
             <translation>Nie można zmienić stanu, gdy encja jest niedostępna lub aktywność jest uruchomiona</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="350"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="370"/>
             <source>The state of this entity type cannot be changed</source>
             <extracomment>Error while fixing an entity state</extracomment>
             <translatorcomment>Error while fixing an entity state</translatorcomment>
             <translation>Nie można zmienić stanu tego typu encji</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="354"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="374"/>
             <source>Not allowed to change the entity state</source>
             <extracomment>Error while fixing an entity state</extracomment>
             <translatorcomment>Error while fixing an entity state</translatorcomment>
             <translation>Zmiana stanu encji jest niedozwolona</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="358"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="378"/>
             <source>Could not change the entity state: %1</source>
             <extracomment>Error while fixing an entity state. %1 is an error message from the remote</extracomment>
             <translatorcomment>Error while fixing an entity state. %1 is an error message from the remote</translatorcomment>
             <translation>Nie można zmienić stanu encji: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="377"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="397"/>
             <source>Could not change the entity icon: %1</source>
             <extracomment>Error while changing the icon of an entity. %1 is an error message from the remote</extracomment>
             <translation>Nie można zmienić ikony encji: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="454"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="474"/>
             <source>Could not delete the entities: %1</source>
             <extracomment>Error while deleting entities. %1 is an error message from the remote</extracomment>
             <translation>Nie można usunąć encji: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="926"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="994"/>
             <source>%1 is unavailable</source>
             <extracomment>Notification when a command was not sent because the device is unavailable. %1 is the entity name</extracomment>
             <translation>%1 jest niedostępne</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="1120"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="1197"/>
             <source>The device</source>
             <translation>Urządzenie</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="1140"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="1217"/>
             <source>%1 is not responding</source>
             <translation>%1 nie odpowiada</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="1141"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="1218"/>
             <source>The command did not reach the device. Would you like to try again?</source>
             <translation>Polecenie nie dotarło do urządzenia. Czy chcesz spróbować ponownie?</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="1172"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="1249"/>
             <source>Try again</source>
             <translation>Spróbuj ponownie</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="1178"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="1255"/>
             <source>%1 is not responding. Error code: %2</source>
             <translation>%1 nie odpowiada. Kod błędu: %2</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/entityController.cpp" line="1178"/>
+            <location filename="../../src/ui/entity/entityController.cpp" line="1255"/>
             <source>Error sending the command</source>
             <translation>Błąd podczas wysyłania polecenia</translation>
         </message>
@@ -5508,6 +6464,15 @@ Dotknij kodu QR, aby pokazać go na ekranie.</translation>
             <location filename="../../src/ui/page/page.cpp" line="197"/>
             <source>%1 already exists on the page.</source>
             <translation>%1 już istnieje na tej stronie.</translation>
+        </message>
+    </context>
+    <context>
+        <name>uc::ui::WebViewController</name>
+        <message>
+            <location filename="../../src/ui/entity/webviewController.cpp" line="349"/>
+            <source>Error setting web view settings: %1</source>
+            <extracomment>Notification: a setting of the web pages (Settings &gt; Web view) could not be changed. %1 is the core's error message</extracomment>
+            <translation>Błąd podczas zapisywania ustawień Webview: %1</translation>
         </message>
     </context>
 </TS>

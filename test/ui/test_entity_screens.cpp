@@ -18,11 +18,13 @@
 #include "ui/entity/light.h"
 #include "ui/entity/macro.h"
 #include "ui/entity/mediaPlayer.h"
+#include "ui/entity/number.h"
 #include "ui/entity/remote.h"
 #include "ui/entity/select.h"
 #include "ui/entity/sensor.h"
 #include "ui/entity/switch.h"
 #include "ui/entity/voiceAssistant.h"
+#include "ui/entity/webview.h"
 
 using uc::ui::EntityScreens;
 using Type = uc::ui::entity::Base::Type;
@@ -59,10 +61,12 @@ class testEntityScreens : public QObject {
             {Type::Light, QMetaEnum::fromType<LightDeviceClass::Enum>()},
             {Type::Macro, QMetaEnum::fromType<MacroDeviceClass::Enum>()},
             {Type::Media_player, QMetaEnum::fromType<MediaPlayerDeviceClass::Enum>()},
+            {Type::Number, QMetaEnum::fromType<NumberDeviceClass::Enum>()},
             {Type::Remote, QMetaEnum::fromType<RemoteDeviceClass::Enum>()},
             {Type::Select, QMetaEnum::fromType<SelectDeviceClass::Enum>()},
             {Type::Sensor, QMetaEnum::fromType<SensorDeviceClass::Enum>()},
             {Type::Switch, QMetaEnum::fromType<SwitchDeviceClass::Enum>()},
+            {Type::Webview, QMetaEnum::fromType<WebviewDeviceClass::Enum>()},
         };
     }
 

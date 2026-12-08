@@ -49,6 +49,21 @@ const QHash<int, TypeScreens>& registry() {
            {"Speaker", "Speaker"},
            {"Streaming_box", "Streaming_box"},
            {"Tv", "Tv"}}}},
+        // every device class shares the number screen: the device class only sets the default unit
+        {Type::Number,
+         {"number",
+          "Number",
+          {{"Number", "Number"},
+           {"Audio_level", "Number"},
+           {"Battery", "Number"},
+           {"Current", "Number"},
+           {"Duration", "Number"},
+           {"Energy", "Number"},
+           {"Humidity", "Number"},
+           {"Illuminance", "Number"},
+           {"Power", "Number"},
+           {"Temperature", "Number"},
+           {"Voltage", "Number"}}}},
         {Type::Remote, {"remote", "Remote", {{"Remote", "Remote"}}}},
         {Type::Select, {"select", "Select", {{"Select", "Select"}}}},
         {Type::Sensor,
@@ -62,8 +77,13 @@ const QHash<int, TypeScreens>& registry() {
            {"Power", "Power"},
            {"Temperature", "Temperature"},
            {"Voltage", "Voltage"},
-           {"Binary", "Binary"}}}},
+           {"Binary", "Binary"},
+           {"Date", "Custom"},
+           {"Duration", "Custom"},
+           {"Timestamp", "Custom"}}}},
         {Type::Switch, {"switch", "Switch", {{"Switch", "Switch"}, {"Outlet", "Outlet"}}}},
+        // the fullscreen web view
+        {Type::Webview, {"webview", "Webview", {{"Webview", "Webview"}}}},
     };
     return table;
 }

@@ -287,7 +287,7 @@ class MediaPlayer : public Base {
     Q_PROPERTY(QStringList searchMediaClasses READ getSearchMediaClasses NOTIFY searchMediaClassesChanged)
 
     // options
-    Q_PROPERTY(int volumeSteps READ getVolumeSteps CONSTANT)
+    Q_PROPERTY(int volumeSteps READ getVolumeSteps NOTIFY volumeStepsChanged)
     Q_PROPERTY(bool hideVolumeOverlay READ getHideVolumeOverlay NOTIFY hideVolumeOverlayChanged)
 
  public:
@@ -422,6 +422,7 @@ class MediaPlayer : public Base {
     void onSearchMediaError(int requestId, int code, const QString &message);
 
  signals:
+    void volumeStepsChanged();
     void volumeChanged();
     void mutedChanged();
     void mediaDurationChanged();
@@ -482,6 +483,8 @@ class MediaPlayer : public Base {
     int m_lastBrowseRequestId = -1;
 
     // options
+    void applyOptions(const QVariantMap& options);
+
     int         m_volumeSteps;
     QStringList m_simpleCommands;
     bool        m_hideVolumeOverlay = false;

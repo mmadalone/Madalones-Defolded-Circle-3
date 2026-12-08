@@ -25,11 +25,13 @@
 #include "light.h"
 #include "macro.h"
 #include "mediaPlayer.h"
+#include "number.h"
 #include "remote.h"
 #include "select.h"
 #include "sensor.h"
 #include "switch.h"
 #include "voiceAssistant.h"
+#include "webview.h"
 
 namespace uc {
 namespace ui {
@@ -207,6 +209,7 @@ class EntityController : public QObject {
     void activityRemoved(QString entityId);
     void languageChanged(QString language);
     void unitSystemChanged(Config::UnitSystems unitSystem);
+    void dateTimeFormatChanged(QString language, QString timezone, bool clock24h);
     void activityStartedRunning(QString entityId, QString cmdId);
     void activityStartedExternally(QString entityId);
     void voiceAssistantCommandError(QString entityId, int code);
@@ -228,6 +231,7 @@ class EntityController : public QObject {
 
     void onLanguageChanged(QString language);
     void onUnitSystemChanged(Config::UnitSystems unitSystem);
+    void onTimeFormatChanged(const QString& timezone, bool clock24h);
     void onEntityAdded(core::Entity entity);
     void onEntityChanged(const QString& entityId, core::Entity entity);
 
@@ -236,10 +240,18 @@ class EntityController : public QObject {
     void onPowerModeChanged(core::PowerEnums::PowerMode powerMode);
     void onResumeTimeoutWindowSecChanged(int value);
 
+    // Touch input is discarded from now on (low power, a blocking wait), so a held page button never sees its
+    // release: end the touch hold of every remote.
+    void cancelTouchHolds();
+
  private:
     static EntityController*   s_instance;
     static QString             m_language;    // FIXME(#279) because of static createEntityObject
     static Config::UnitSystems m_unitSystem;  // FIXME(#279) because of static createEntityObject
+
+    // time zone and 12 / 24 hour format of the Remote, for the sensor entities
+    QString m_timezone;
+    bool    m_clock24h = true;
 
     core::Api*                    m_core;
     QHash<QString, entity::Base*> m_entities;
@@ -302,6 +314,7 @@ class EntityController : public QObject {
     bool refuseUnavailableEntity(const QString& entityId, const QString& command);
 
     bool    m_wasSuspended = false;  // madalone: also set on LOW_POWER (UCR3 standby), v1.4.19
+    bool    m_cancellingTouchHolds = false;  // madalone (v1.7.0): inside cancelTouchHolds()
     bool    m_resumeWindow = false;
     int     m_resumeTimerTimeout = 2000;
     quint64 m_entityLoadGeneration = 0;
@@ -322,6 +335,17 @@ class EntityController : public QObject {
     void setAllEntitiesAvailable(bool value);
 
     void retrySendAttempt(const QString& commandId);
+
+    /**
+     * @brief Fetches a web view entity again for the secret values of its options.
+     *
+     * entity_change events never carry the secrets of a web view (its password, token, header value and cookie
+     * values), only the core's answer to the UI session's get_entity does. An event that changed the options is
+     * therefore not applied: the entity is fetched instead. Only the answer of the latest fetch of an entity is
+     * applied (ADR 0017).
+     */
+    void                refreshWebviewOptions(const QString& entityId);
+    QHash<QString, int> m_webviewRefreshRequests;
 
  private slots:
     void onCoreConnected();

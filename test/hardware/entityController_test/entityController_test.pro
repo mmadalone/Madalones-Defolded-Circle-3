@@ -26,6 +26,8 @@ SOURCES += \
     ../mock_core_api.cpp \
     ../../../src/ui/notification.cpp \
     ../../../src/ui/mediaImageProvider.cpp \
+    ../../../src/ui/imageDecoder.cpp \
+    ../../../src/webview/webviewsite.cpp \
     ../../../src/util.cpp \
     ../../../src/logging.cpp \
     ../../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp
@@ -39,6 +41,8 @@ HEADERS += \
     ../../../src/core/structs.h \
     ../../../src/ui/notification.h \
     ../../../src/ui/mediaImageProvider.h \
+    ../../../src/ui/imageDecoder.h \
+    ../../../src/webview/webviewsite.h \
     ../../../src/util.h \
     ../../../src/logging.h \
     ../../../3rd-party/QR-Code-generator/cpp/qrcodegen.hpp

@@ -16,6 +16,7 @@ EntityComponents.BaseDetail {
     id: remoteBase
 
     property var pages: entityObj.ui.pages
+    property var defaultBackground: entityObj.ui.background
 
     function parsePageItems(page, index, container) {
         console.debug("Page item: " + container)
@@ -26,12 +27,18 @@ EntityComponents.BaseDetail {
         const gridSizeW = uiPages.width / gridWidth
         const gridSizeH = uiPages.height / gridHeight
 
-        items.forEach(function(item) {
+        items.forEach(function(item, itemIndex) {
             switch (item.type) {
             case "text":
             case "icon":
                 let component = Qt.createComponent("qrc:/components/ButtonIcon.qml");
                 let obj = component.createObject(container, {
+                                                     // held, the remote entity repeats the command
+                                                     "holdEntity": item.command ? entityObj : null,
+                                                     "holdId": "touch:" + entityObj.id + ":" + index + ":" + itemIndex,
+                                                     "holdCmdId": item.command ? String(item.command.cmd_id) : "",
+                                                     "holdParams": item.command && item.command.params ? item.command.params : {},
+                                                     "holdSendPress": true,
                                                      "x": gridSizeW * item.location.x,
                                                      "y": gridSizeH * item.location.y,
                                                      "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
@@ -75,42 +82,21 @@ EntityComponents.BaseDetail {
                                             }
 
                                             if (buttonMap.short_press) {
-                                                const cmdString = String(buttonMap.short_press.cmd_id);
-                                                const canRepeat = !cmdString.includes("remote.");
+                                                // the remote entity decides what the press, the auto-repeats and the release send
+                                                const cmdId = String(buttonMap.short_press.cmd_id);
+                                                const params = buttonMap.short_press.params ? buttonMap.short_press.params : {};
+                                                const hasLongPress = !!buttonMap.long_press;
 
                                                 overrideConfig[buttonMap.button]["pressed"] = function() {
-                                                    EntityController.onEntityCommand(
-                                                                entityObj.id,
-                                                                buttonMap.short_press.cmd_id,
-                                                                buttonMap.short_press.params ? buttonMap.short_press.params : {});
+                                                    entityObj.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
                                                 }
 
                                                 overrideConfig[buttonMap.button]["pressed_repeat"] = function() {
-                                                    if (canRepeat) {
-                                                        EntityController.onEntityCommand(
-                                                                    entityObj.id,
-                                                                    "remote.send",
-                                                                    {
-                                                                        "command": buttonMap.short_press.cmd_id,
-                                                                        "repeat": ui.inputController.repeatCount,
-                                                                        "press": true
-                                                                    });
-                                                    } else {
-                                                        EntityController.onEntityCommand(
-                                                                    entityObj.id,
-                                                                    buttonMap.short_press.cmd_id,
-                                                                    buttonMap.short_press.params ? buttonMap.short_press.params : {});
-                                                    }
+                                                    entityObj.mappedButtonRepeated(buttonMap.button, cmdId, params, true);
                                                 }
 
-                                                // on release of a button we send the stop send command
                                                 overrideConfig[buttonMap.button]["released"] = function() {
-                                                    if (canRepeat) {
-                                                        EntityController.onEntityCommand(
-                                                                    entityObj.id,
-                                                                    "remote.stop_send",
-                                                                    {});
-                                                    }
+                                                    entityObj.mappedButtonReleased(buttonMap.button, cmdId, params, hasLongPress);
                                                 }
                                             }
 
@@ -141,6 +127,7 @@ EntityComponents.BaseDetail {
 
         function onUiConfigChanged() {
             remoteBase.pages = entityObj.ui.pages;
+            remoteBase.defaultBackground = entityObj.ui.background;
         }
     }
 
@@ -155,6 +142,16 @@ EntityComponents.BaseDetail {
                 uiPages.incrementCurrentIndex();
             }
         }
+    }
+
+    // the backgrounds of the pages, drawn under everything else of the screen and moving with the pages
+    Components.UiPageBackground {
+        anchors.fill: parent
+        pages: remoteBase.pages
+        defaultBackground: remoteBase.defaultBackground
+        offset: uiPages.offset
+        count: uiPages.count
+        currentIndex: uiPages.currentIndex
     }
 
     EntityComponents.BaseTitle {

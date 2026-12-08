@@ -19,7 +19,10 @@ EntityComponents.BaseDetail {
     id: activityBase
 
     property var pages: entityObj.ui.pages
+    property var defaultBackground: entityObj.ui.background
     property QtObject mediaWidgetEntityObj
+    // the activity's web view widget has been created (at most one per activity)
+    property bool webViewWidgetCreated: false
     property bool resumeWindow: false
     property bool powerOffPressed: false
     // open the menu on the "Fix states" page once the screen is up, set by the error popup of the activity tile
@@ -121,12 +124,21 @@ EntityComponents.BaseDetail {
         const gridSizeW = uiPages.width / gridWidth
         const gridSizeH = uiPages.height / gridHeight
 
-        items.forEach(function(item) {
+        items.forEach(function(item, itemIndex) {
             switch (item.type) {
             case "text":
             case "icon":
+                // held, an item of a remote entity repeats its command; items of other entities only tap
+                const target = item.command && item.command.entity_id ? EntityController.get(item.command.entity_id) : null;
+                const holdEntity = target && target.type === EntityTypes.Remote ? target : null;
+
                 let component = Qt.createComponent("qrc:/components/ButtonIcon.qml");
                 component.createObject(container, {
+                                           "holdEntity": holdEntity,
+                                           "holdId": "touch:" + entityObj.id + ":" + index + ":" + itemIndex,
+                                           "holdCmdId": holdEntity ? String(item.command.cmd_id) : "",
+                                           "holdParams": holdEntity && item.command.params ? item.command.params : {},
+                                           "holdSendPress": false,
                                            "x": gridSizeW * item.location.x,
                                            "y": gridSizeH * item.location.y,
                                            "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
@@ -180,6 +192,70 @@ EntityComponents.BaseDetail {
                                                  "showName": item.select.show_name ? item.select.show_name : false
                                              });
                 break;
+            case "slider":
+                let sliderComponent = Qt.createComponent("qrc:/components/SliderWidget.qml");
+                sliderComponent.createObject(container, {
+                                                 "x": gridSizeW * item.location.x,
+                                                 "y": gridSizeH * item.location.y,
+                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                 // the orientation follows the size in cells, not in pixels
+                                                 "vertical": (item.size && item.size.height ? item.size.height : 1)
+                                                             > (item.size && item.size.width ? item.size.width : 1),
+                                                 "entityId": item.slider.entity_id,
+                                                 "feature": item.slider.feature ? item.slider.feature : "",
+                                                 "customText": item.text ? item.text : "",
+                                                 "showName": item.slider.show_name ? item.slider.show_name : false,
+                                                 "showValue": item.slider.show_value === undefined ? true : item.slider.show_value,
+                                                 "iconMin": item.slider.icon_min ? item.slider.icon_min : "",
+                                                 "iconMax": item.slider.icon_max ? item.slider.icon_max : "",
+                                                 "minOverride": item.slider.min,
+                                                 "maxOverride": item.slider.max,
+                                                 "updateMode": item.slider.update_mode ? item.slider.update_mode : "on_release",
+                                                 "sliderStyle": item.slider.style ? item.slider.style : "",
+                                                 "sliderColor": item.slider.color ? item.slider.color : "",
+                                                 "sliderFill": item.slider.fill ? item.slider.fill : ""
+                                             });
+                break;
+            case "number":
+                let numberComponent = Qt.createComponent("qrc:/components/NumberWidget.qml");
+                numberComponent.createObject(container, {
+                                                 "x": gridSizeW * item.location.x,
+                                                 "y": gridSizeH * item.location.y,
+                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                 "vertical": (item.size && item.size.height ? item.size.height : 1)
+                                                             > (item.size && item.size.width ? item.size.width : 1),
+                                                 "entityId": item.number.number_id,
+                                                 "customText": item.text ? item.text : "",
+                                                 "showName": item.number.show_name ? item.number.show_name : false,
+                                                 "displayMode": item.number.display_mode ? item.number.display_mode : "auto",
+                                                 "step": item.number.step > 0 ? item.number.step : 0
+                                             });
+                break;
+            case "webview":
+                // at most one per activity, which the core checks: a second one would load a second page
+                if (activityBase.webViewWidgetCreated || !item.webview || !item.webview.webview_id) {
+                    console.warn("Ignoring a web view item: one per activity, with a webview_id");
+                    break;
+                }
+                activityBase.webViewWidgetCreated = true;
+                let webViewComponent = Qt.createComponent("qrc:/components/WebViewWidget.qml");
+                webViewComponent.createObject(container, {
+                                                  "x": gridSizeW * item.location.x,
+                                                  "y": gridSizeH * item.location.y,
+                                                  "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                  "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                  "entityId": item.webview.webview_id,
+                                                  "interactive": item.webview.interactive !== false,
+                                                  "zoom": item.webview.zoom ? item.webview.zoom : 0,
+                                                  // loaded while its page is the current one and the screen is open
+                                                  "pageShown": Qt.binding(function() {
+                                                      return container.PathView.isCurrentItem === true
+                                                              && activityBase.state === "open";
+                                                  })
+                                              });
+                break;
             default:
                 console.log("Not implemented item type: " + item.type);
                 break;
@@ -205,8 +281,10 @@ EntityComponents.BaseDetail {
                                                 // let's setup short press first
                                                 let e = EntityController.get(buttonMap.short_press.entity_id);
 
-                                                const cmdString = String(buttonMap.short_press.cmd_id);
-                                                const canRepeat = !cmdString.includes("remote.");
+                                                // a remote entity decides what the press, the auto-repeats and the release send
+                                                const cmdId = String(buttonMap.short_press.cmd_id);
+                                                const params = buttonMap.short_press.params ? buttonMap.short_press.params : {};
+                                                const hasLongPress = !!buttonMap.long_press;
 
                                                 console.info(entityObj.name + " button mapping short press: " + buttonMap.button + " -> " + JSON.stringify(buttonMap.short_press));
 
@@ -221,13 +299,9 @@ EntityComponents.BaseDetail {
                                                             }
                                                             activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
                                                             break;
-                                                        case EntityTypes.Remote: {
-                                                            EntityController.onEntityCommand(
-                                                                        e.id,
-                                                                        buttonMap.short_press.cmd_id,
-                                                                        buttonMap.short_press.params ? buttonMap.short_press.params : {});
+                                                        case EntityTypes.Remote:
+                                                            e.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
                                                             break;
-                                                        }
                                                         default:
                                                             activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
                                                             break;
@@ -246,23 +320,9 @@ EntityComponents.BaseDetail {
                                                             }
                                                             activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
                                                             break;
-                                                        case EntityTypes.Remote: {
-                                                            if (canRepeat) {
-                                                                EntityController.onEntityCommand(
-                                                                            e.id,
-                                                                            "remote.send",
-                                                                            {
-                                                                                "command": buttonMap.short_press.cmd_id,
-                                                                                "repeat": ui.inputController.repeatCount
-                                                                            });
-                                                            } else {
-                                                                EntityController.onEntityCommand(
-                                                                            e.id,
-                                                                            buttonMap.short_press.cmd_id,
-                                                                            buttonMap.short_press.params ? buttonMap.short_press.params : {});
-                                                            }
+                                                        case EntityTypes.Remote:
+                                                            e.mappedButtonRepeated(buttonMap.button, cmdId, params, false);
                                                             break;
-                                                        }
                                                         default:
                                                             activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
                                                             break;
@@ -272,13 +332,8 @@ EntityComponents.BaseDetail {
 
                                                 // for the remote entity we need to define a release event as well
                                                 overrideConfig[buttonMap.button]["released"] = function() {
-                                                    if (e) {
-                                                        if (e.type === EntityTypes.Remote && canRepeat) {
-                                                            EntityController.onEntityCommand(
-                                                                        e.id,
-                                                                        "remote.stop_send",
-                                                                        {});
-                                                        }
+                                                    if (e && e.type === EntityTypes.Remote) {
+                                                        e.mappedButtonReleased(buttonMap.button, cmdId, params, hasLongPress);
                                                     }
                                                 }
                                             }
@@ -391,6 +446,7 @@ EntityComponents.BaseDetail {
 
         function onUiConfigChanged() {
             activityBase.pages = entityObj.ui.pages;
+            activityBase.defaultBackground = entityObj.ui.background;
         }
 
         function onSliderConfigChanged() {
@@ -430,6 +486,16 @@ EntityComponents.BaseDetail {
                 voice.stop();
             }
         }
+    }
+
+    // the backgrounds of the pages, drawn under everything else of the screen and moving with the pages
+    Components.UiPageBackground {
+        anchors.fill: parent
+        pages: activityBase.pages
+        defaultBackground: activityBase.defaultBackground
+        offset: uiPages.offset
+        count: uiPages.count
+        currentIndex: uiPages.currentIndex
     }
 
     Rectangle {
@@ -745,6 +811,12 @@ EntityComponents.BaseDetail {
             property QtObject entity
 
             function activate() {
+                // a web view opens like its `open` command (main.qml): on top of the activity, whose button mapping it
+                // keeps for the `pass` buttons, POWER and VOICE
+                if (entity.type === EntityTypes.Webview) {
+                    openWebView(entity.id);
+                    return;
+                }
                 loadThirdContainer(EntityController.screenUrl(entity), { "entityId": entity.id, "entityObj": entity });
             }
 

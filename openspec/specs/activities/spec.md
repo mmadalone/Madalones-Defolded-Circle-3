@@ -188,7 +188,7 @@ The "Fix states" page SHALL list the activity itself as its first row, separated
 - **THEN** the notification reads "The state cannot be changed while the entity is unavailable or the activity is running", "The state of this entity type cannot be changed" or "Not allowed to change the entity state" respectively; other errors read "Could not change the entity state: <message>", and without a connection "Could not change the entity state: not connected"
 
 ### Requirement: Activity UI pages
-The activity screen SHALL render the pages of the activity's `user_interface` option as swipeable pages with a page indicator when there is more than one. Each page SHALL be a grid of `grid.width` × `grid.height` cells (default 4 × 6); an item occupies `location` and `size` (default 1 × 1). Item types text, icon, media_player, sensor and select SHALL be rendered; other types are ignored. An empty page SHALL read "Empty page" and "You can add UI elements via the Web Configurator". DPAD_LEFT/DPAD_RIGHT SHALL switch pages. A `user_interface` update from the core SHALL re-render the pages.
+The activity screen SHALL render the pages of the activity's `user_interface` option as swipeable pages with a page indicator when there is more than one. Each page SHALL be a grid of `grid.width` × `grid.height` cells (default 4 × 6); an item occupies `location` and `size` (default 1 × 1). Item types text, icon, media_player, sensor, select, slider and number SHALL be rendered; other types are ignored. An empty page SHALL read "Empty page" and "You can add UI elements via the Web Configurator". DPAD_LEFT/DPAD_RIGHT SHALL switch pages. A `user_interface` update from the core SHALL re-render the pages.
 
 #### Scenario: Text button
 - **WHEN** the user taps a text or icon item with a command
@@ -201,6 +201,10 @@ The activity screen SHALL render the pages of the activity's `user_interface` op
 #### Scenario: Start another activity from a page
 - **WHEN** an item sends `activity.start` to another activity
 - **THEN** the current activity screen closes and the other activity's screen opens after 1 s
+
+#### Scenario: Slider item
+- **WHEN** an activity page has a slider item bound to a light
+- **THEN** the item is rendered as a slider for the light's brightness
 
 ### Requirement: Physical button mapping in an activity
 The activity's `button_mapping` SHALL be applied while its screen is open. A `short_press` mapping SHALL send `cmd_id` with `params` to its entity on press and on every auto-repeat; a `long_press` mapping on a long press. For a media player mapped to VOLUME_UP or VOLUME_DOWN with the volume-up/down feature the volume overlay SHALL be shown as well. For a remote entity with a `cmd_id` that does not contain "remote." (a simple IR command), each auto-repeat SHALL send `remote.send` with `command` = cmd_id and `repeat` = 4, and the release SHALL send `remote.stop_send`; a `cmd_id` containing "remote." SHALL be repeated verbatim without a stop command. A VOICE mapping SHALL be skipped when the activity or the remote has a voice assistant configured. Unmapped keys keep their defaults: DPAD_LEFT/RIGHT page, POWER turns off, VOICE long press starts the voice assistant. A `button_mapping` update from the core SHALL be applied live. A mapping whose target entity is Unavailable SHALL NOT send its command; the refusal names that entity, as specified in `entity-commands`. While the activity itself is Unavailable its whole button mapping SHALL be inactive and BACK and HOME SHALL close the activity screen (see `entity-detail-controls`).
@@ -310,3 +314,69 @@ At the right the activity screen header SHALL show the status cluster of the con
 #### Scenario: Wi-Fi down and battery shown everywhere
 - **WHEN** the remote is not connected to Wi-Fi and "Show battery indicator everywhere" is on
 - **THEN** the crossed-out Wi-Fi icon and the battery indicator are shown side by side, not on top of each other
+
+### Requirement: Icon size on activity page buttons
+An image icon on a text or icon button of an activity page SHALL use the whole button as its box: it SHALL keep its own aspect ratio, be drawn as large as the button allows without being cut or stretched, and be centred. A glyph icon and the placeholder of a failed icon SHALL be drawn at 40 % of the button's shorter side, centred. The examples assume a Remote 3 with a 4 × 6 grid, where one cell is 120 x 120 px.
+
+#### Scenario: Square icon on a 1 × 1 button
+- **WHEN** a 1:1 SVG icon is placed on a 1 × 1 button
+- **THEN** it is drawn 120 x 120, filling the button
+
+#### Scenario: Square icon on a 2 × 1 button
+- **WHEN** a 1:1 SVG icon is placed on a 2 × 1 button
+- **THEN** it stays square at 120 x 120, centred, with empty space left and right
+
+#### Scenario: Wide icon on a matching button
+- **WHEN** a 2:1 SVG icon is placed on a 2 × 1 button
+- **THEN** it is drawn 240 x 120 and fills the button
+
+#### Scenario: Very wide icon on a 4 × 1 button
+- **WHEN** a 4:1 SVG icon is placed on a 4 × 1 button
+- **THEN** it is drawn 480 x 120 and fills the button
+
+#### Scenario: Very wide icon on a taller button
+- **WHEN** a 4:1 SVG icon is placed on a 4 × 2 button
+- **THEN** it is drawn 480 x 120, vertically centred
+
+#### Scenario: Wide icon on a 1 × 1 button
+- **WHEN** a 2:1 SVG icon is placed on a 1 × 1 button
+- **THEN** it fits the width at 120 x 60, vertically centred
+
+#### Scenario: Tall icon on a wide button
+- **WHEN** a 1:2 SVG icon is placed on a 2 × 1 button
+- **THEN** it is drawn 60 x 120, horizontally centred
+
+#### Scenario: Tall icon on a tall button
+- **WHEN** a 1:4 SVG icon is placed on a 1 × 4 button
+- **THEN** it is drawn 120 x 480 and fills the button
+
+#### Scenario: Wide icon on a whole-page button
+- **WHEN** a 4:1 SVG icon is placed on a button covering the whole 4 × 6 page (480 x 720)
+- **THEN** it is drawn 480 x 120, centred on the page, and is not rasterized larger than that
+
+#### Scenario: Glyph icon unchanged
+- **WHEN** `uc:power-on` is placed on a 2 × 1 button
+- **THEN** the glyph is drawn at 48 px, centred, as before this change
+
+#### Scenario: Bitmap icon unchanged
+- **WHEN** a PNG custom icon is placed on a 2 × 1 button
+- **THEN** it is drawn as before this change
+
+#### Scenario: Icon file that cannot be used
+- **WHEN** a button's SVG icon is missing, rejected or fails to decode
+- **THEN** a missing file leaves the button without an icon, and a rejected or undecodable file shows the placeholder glyph at 40 % of the shorter side
+
+#### Scenario: Icon still loading
+- **WHEN** a page is shown while its SVG icons are still being decoded
+- **THEN** each button shows no icon and no placeholder until its icon is ready, and it already reacts to a tap
+
+### Requirement: Ready check option default
+An activity's `ready_check` option SHALL count as true unless it is the boolean `false`: when it is missing, `null` or not a boolean, the readiness report is requested and shown as for `true`. This SHALL apply to the options the activity is loaded with and to an option update.
+
+#### Scenario: Null ready check
+- **WHEN** an activity's options carry `ready_check` `null`
+- **THEN** the readiness report is requested before `activity.on` is sent
+
+#### Scenario: Ready check set back to its default
+- **WHEN** an option update delivers `ready_check` `null` for an activity that had it `false`
+- **THEN** the readiness check is on again

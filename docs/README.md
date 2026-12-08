@@ -41,11 +41,19 @@ The index of project documentation. **New here? Start with the
 - [Icon font](icon-font.md): the Free edition built into every binary, the licensed edition the firmware installs and
   names in `UC_ICON_FONT_PATH`, how missing icons fall back, and how the font is rebuilt.
 - [Startup sequence](startup.md)
+- [The WebView item](webview.md): the embedded WPE WebKit web view, loaded from the firmware's `libucwebview.so.1` at
+  runtime, its threading, environment switches and how to test it on a device; the web view entity and what the
+  library still lacks for it.
 - [Measuring the resource budgets](measuring-resource-usage.md): for the maintainers, how to take idle CPU,
   memory, start-up, frame rate, latency and binary size numbers on a device, matching the `platform-constraints`
   budgets; the [results](measurement-results.md) so far.
 - [Key navigation](key-navigation.md): how d-pad / button presses reach the UI, input and focus ownership, the idioms a screen must follow, and the traps.
 - [Design system](design-system.md): colour tokens, type roles, layout rules and the d-pad selection contract for both panels (v2: decisions accepted, open questions listed). The [audit](design-system/audit.md) and the [mockups](design-system/mockups/README.md) behind it are in `design-system/`.
+
+## User support
+
+- [Supported icon and image formats](icon-and-image-formats.md): user support article about icon and background image
+  formats, sizes and SVG restrictions.
 
 ## Resources
 

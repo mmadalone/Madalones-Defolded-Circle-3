@@ -17,6 +17,7 @@ import SoundEffects 1.0
 import SoftwareUpdate 1.0
 import Entity.Controller 1.0
 import TouchSlider 1.0
+import WebView.Controller 1.0
 
 import "qrc:/components" as Components
 import "qrc:/settings/softwareupdate" as Softwareupdate
@@ -34,6 +35,16 @@ ApplicationWindow {
     // Global flag: true when the screensaver is covering the UI.
     // Used by TouchSlider components to suppress volume/seek during screensaver.
     property bool screensaverActive: chargingScreenLoader.active
+    // madalone (v1.7.0): the screensaver opens: a held on-screen button stops repeating its command behind it
+    // (upstream ends such holds only when the remote goes to sleep). It closes: the web view it was closed for
+    // (openWebView()) opens now.
+    onScreensaverActiveChanged: {
+        if (screensaverActive) {
+            EntityController.cancelTouchHolds();
+        } else {
+            Qt.callLater(applicationWindow.openPendingWebView);
+        }
+    }
     // DEV-only dock fake: F12 toggles Battery.powerSupply (src/ui/devDockToggle.cpp, an application
     // event filter, so it works even under modal focus capture).
 
@@ -73,7 +84,7 @@ ApplicationWindow {
         }
 
         if (!containerSecond.loader.active) {
-            console.debug("Loading second container", source);
+            console.info("Loading second container", source, parameters.entityId ? parameters.entityId : "");
             containerSecond.loader.openAfterLoad = openAfterLoad;
             containerSecond.loader.active = true;
             containerSecond.loader.setSource(source, parameters);
@@ -93,6 +104,10 @@ ApplicationWindow {
       animations. Used when a screen has to be replaced by something else right away.
       */
     function unloadSecondAndThirdContainer() {
+        if (containerSecond.loader.active || containerThird.loaderThird.active) {
+            console.info("Dropping the open screens", containerSecond.loader.source, containerThird.loaderThird.source);
+        }
+
         if (containerThird.loaderThird.active) {
             containerThird.close();
             containerThird.loaderThird.source = "";
@@ -104,6 +119,16 @@ ApplicationWindow {
             containerSecond.loader.source = "";
             containerSecond.loader.active = false;
             root.isActivityOpen = false;
+        }
+
+        // A screen on top moves the second container out of view (containerSecondHideAnimation), and only its closing
+        // moves it back. A dropped screen does not close: the next screen would open out of view, a black screen.
+        containerSecondHideAnimation.complete();
+        containerSecondShowAnimation.complete();
+        if (containerSecond.x !== 0 || containerSecond.scale !== 1) {
+            console.info("Second container moved back into view");
+            containerSecond.x = 0;
+            containerSecond.scale = 1;
         }
     }
 
@@ -128,10 +153,114 @@ ApplicationWindow {
         }
 
         if (!containerThird.loaderThird.active) {
-            console.debug("Loading third container", source);
+            console.info("Loading third container", source, parameters.entityId ? parameters.entityId : "",
+                         "on top of", containerSecond.loader.source);
             containerThird.loaderThird.openAfterLoad = openAfterLoad;
             containerThird.loaderThird.active = true;
             containerThird.loaderThird.setSource(source, parameters);
+        }
+    }
+
+    // A web view the `open` command asked for while it cannot be shown yet: an activity's loading screen is up (open is
+    // a step of its sequence), or the screen it goes on top of is still loading. Opened once that is done.
+    property string pendingWebViewId: ""
+
+    /**
+      Shows a web view entity fullscreen on top of the current screen (core-api entity_webview.md "Open"): a tap on its
+      tile or on a web view widget that is not interactive, or the `open` command (WebViewController.openRequested).
+      Closing it returns to that screen. An open fullscreen web view stays as it is for the same web view, another
+      web view replaces its page.
+      */
+    function openWebView(entityId) {
+        const entityObj = EntityController.get(entityId);
+
+        if (!entityObj) {
+            console.warn("Cannot open an unknown web view:", entityId);
+            return;
+        }
+
+        if (ui.isOnboarding) {
+            console.warn("No web view during the onboarding:", entityId);
+            return;
+        }
+
+        // madalone (v1.7.0): the screensaver is in front. A web view asked for now (the core's `open` command, e.g.
+        // a doorbell camera) would open on top of it and take the keys. So the screensaver closes, as for any
+        // screen the user asks for, and the web view opens when it has closed (onScreensaverActiveChanged).
+        if (applicationWindow.screensaverActive) {
+            console.info("Web view asked for while the screensaver shows: closing the screensaver for", entityId);
+            applicationWindow.pendingWebViewId = entityId;
+            root._closeScreensaverNow();
+            return;
+        }
+
+        if (activityLoading.visible || containerSecond.loader.status === Loader.Loading
+                || containerThird.loaderThird.status === Loader.Loading) {
+            applicationWindow.pendingWebViewId = entityId;
+            return;
+        }
+        applicationWindow.pendingWebViewId = "";
+
+        for (const screen of [containerThird.loaderThird.item, containerSecond.loader.item]) {
+            if (screen && screen.isWebViewScreen === true) {
+                screen.showEntity(entityObj);
+                return;
+            }
+        }
+
+        const source = EntityController.screenUrl(entityObj);
+        if (!containerSecond.loader.active) {
+            loadSecondContainer(source, { "entityId": entityObj.id, "entityObj": entityObj });
+        } else if (!containerThird.loaderThird.active) {
+            // on top of the screen that is open, whose button mapping the other buttons keep
+            loadThirdContainer(source, { "entityId": entityObj.id, "entityObj": entityObj,
+                                         "underlyingScreen": containerSecond.loader.item });
+        } else {
+            // an entity of the activity is open on top of it (its menu): that screen closes first, the web view
+            // follows once the container is free (loaderThird's onActiveChanged)
+            applicationWindow.pendingWebViewId = entityId;
+            if (containerThird.loaderThird.item) {
+                containerThird.loaderThird.item.close();
+            }
+        }
+    }
+
+    function openPendingWebView() {
+        if (applicationWindow.pendingWebViewId !== "") {
+            openWebView(applicationWindow.pendingWebViewId);
+        }
+    }
+
+    /**
+      HOME on a fullscreen web view on top of another screen closes that screen as well (Webview.qml goHome()). A
+      screen with a close() of its own closes as on BACK; the others (the rename dialogs, the profile switcher) are
+      dropped the way a closed screen is.
+      */
+    function closeScreenBelowWebView() {
+        const screen = containerSecond.loader.item;
+
+        if (!screen) {
+            return;
+        }
+
+        if (typeof screen.close === "function") {
+            screen.close();
+            return;
+        }
+
+        console.info("Dropping the screen below the web view:", containerSecond.loader.source);
+        keyboard.hide();
+        containerSecond.loader.source = "";
+        containerSecond.loader.active = false;
+        containerSecond.close();
+        root.isActivityOpen = false;
+    }
+
+    Connections {
+        target: WebViewController
+
+        function onOpenRequested(entityId) {
+            applicationWindow.openWebView(entityId);
         }
     }
 
@@ -491,12 +620,23 @@ ApplicationWindow {
                 }
             }
 
+            // a web view waits for the screen it opens on top of (openWebView())
+            Connections {
+                target: loader
+
+                function onStatusChanged() {
+                    if (loader.status === Loader.Ready) {
+                        Qt.callLater(applicationWindow.openPendingWebView);
+                    }
+                }
+            }
+
             Connections {
                 target: loader.item
                 ignoreUnknownSignals: true
 
                 function onClosed() {
-                    console.debug("Second container closed signal called");
+                    console.info("Second container closed", loader.source);
                     loader.source = "";
                     loader.active = false
                     containerSecond.close();
@@ -573,20 +713,39 @@ ApplicationWindow {
                 }
             }
 
+            // a web view waits for the screen it replaces (openWebView())
+            Connections {
+                target: loaderThird
+
+                function onActiveChanged() {
+                    if (!loaderThird.active) {
+                        Qt.callLater(applicationWindow.openPendingWebView);
+                    }
+                }
+            }
+
             Connections {
                 target: loaderThird.item
                 ignoreUnknownSignals: true
 
                 function onClosed() {
-                    console.debug("Third container closed signal called");
+                    console.info("Third container closed", loaderThird.source);
+                    // HOME on a fullscreen web view: the screen below it closes as well
+                    const toHome = loaderThird.item && loaderThird.item.closeToHome === true;
                     containerThird.close();
                     containerSecondShowAnimation.start();
+                    if (toHome) {
+                        applicationWindow.closeScreenBelowWebView();
+                    }
                 }
             }
         }
 
         ActivityComponents.LoadingScreen {
             id: activityLoading
+
+            // a web view opened by a step of the sequence waits for the activity screen (openWebView())
+            onClosed: Qt.callLater(applicationWindow.openPendingWebView)
         }
 
         Components.LoadingScreen {
@@ -870,6 +1029,7 @@ ApplicationWindow {
                 function onPowerSupplyChanged(value) {
                     if (value) {
                         idleScreensaverTimer.stop();
+                        console.info("Charging screen: power supply connected");
                         if (root._bootGraceActive) {
                             // madalone (v1.4.40): boot-while-docked. Initial Battery state pump
                             // happens before InputController / ButtonNavigation / Popup parenting
@@ -959,6 +1119,7 @@ ApplicationWindow {
                                  && ScreensaverConfig.reopensOnWake(fromPowerMode === PowerModes.Idle,
                                                                     Battery.isCharging, Battery.powerSupply,
                                                                     UndockCheck.undockPending)) {
+                            console.info("Charging screen: woke up while charging");
                             chargingScreenLoader.active = true;
                             dockedRearmTimer.stop();   // madalone (v1.4.15): wake re-opened it; cancel pending rearm
                         }

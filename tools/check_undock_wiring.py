@@ -36,6 +36,9 @@ seconds without Qt and names each missing piece. It checks:
     closes it in onWakeCloseRequested with `if (chargingScreenLoader.active) { root._closeScreensaverNow(); }`; the
     Loader drops a waiting close when it goes inactive (`onActiveChanged: if (!active)
     ScreensaverConfig.cancelWakeClose();`): 'Close on wake' at a wake, which a tap on the screensaver must not trigger;
+  - (v1.7.0) openWebView() closes the screensaver for a web view asked for while it shows and keeps the request;
+    the window's onScreensaverActiveChanged ends the touch holds when the screensaver opens and opens the kept web
+    view when it closes;
   - `chargingScreenLoader.active` is assigned something other than `false` in exactly five places, wherever the
     assignment stands on its line (the idle timer, the two timers above, the dock handler, the wake branch): a sixth
     place that opens the screensaver would need the same guard;
@@ -108,7 +111,7 @@ KINDS = ("import", "binding", "binding-property", "binding-value", "close-handle
          "timer-guard", "timer-guard-step", "wake", "wake-active", "wake-pending", "wake-condition", "wake-body",
          "openers", "loader-active", "ready-dark", "ready-dark-order", "handler", "handler-push", "startup-push",
          "startup-order", "hardware", "hardware-order", "wake-close-ask", "wake-close-handler", "wake-close-call",
-         "wake-close-cancel")
+         "wake-close-cancel", "webview-screensaver", "screensaver-changed")
 
 OPEN = "chargingScreenLoader.active = true;"
 PENDING_GUARD = "if (UndockCheck.undockPending) {"
@@ -123,6 +126,13 @@ WAKE_CLOSE_ASK_IN_PLACE = ("if (chargingScreenLoader.active) { " + WAKE_CLOSE_AS
 WAKE_CLOSE_HANDLER = ("function onWakeCloseRequested() { if (chargingScreenLoader.active) { "
                       "root._closeScreensaverNow(); } }")
 WAKE_CLOSE_CANCEL = "onActiveChanged: if (!active) ScreensaverConfig.cancelWakeClose();"
+# v1.7.0 (upstream 0.88's web view and touch holds): a web view asked for while the screensaver shows closes the
+# screensaver first; a held on-screen button ends when the screensaver opens
+WEBVIEW_SCREENSAVER = ('if (applicationWindow.screensaverActive) { console.info("Web view asked for while the '
+                       'screensaver shows: closing the screensaver for", entityId); '
+                       'applicationWindow.pendingWebViewId = entityId; root._closeScreensaverNow(); return; }')
+SCREENSAVER_CHANGED = ('onScreensaverActiveChanged: { if (screensaverActive) { EntityController.cancelTouchHolds(); } '
+                       'else { Qt.callLater(applicationWindow.openPendingWebView); } }')
 # the Loader's own binding: true in the desktop simulator only
 LOADER_ACTIVE = 'HwInfo.modelNumber === "DEV"'
 # an assignment to the Loader's `active` (not a comparison), and the one kind that opens nothing
@@ -401,6 +411,16 @@ def check_main_qml(text: str) -> Findings:
         found.add("wake-close-call", f"{label}: ScreensaverConfig's onWakeCloseRequested is no longer "
                                      f"`{WAKE_CLOSE_HANDLER}`.")
 
+    # v1.7.0: the two places where upstream 0.88's web view and touch holds meet the screensaver
+    if WEBVIEW_SCREENSAVER not in code:
+        found.add("webview-screensaver", f"{label}: openWebView() lost `{WEBVIEW_SCREENSAVER}`: a web view the core "
+                                         f"asks for while the screensaver shows would open on top of it and take the "
+                                         f"keys, or would never open.")
+    if SCREENSAVER_CHANGED not in code:
+        found.add("screensaver-changed", f"{label}: the window lost `{SCREENSAVER_CHANGED}`: a held on-screen button "
+                                         f"would go on repeating its command behind the screensaver, or the web view "
+                                         f"the screensaver was closed for would not open.")
+
     _, loader = block_with(text, "Loader", r"id:\s*chargingScreenLoader\s*$")
     active = re.findall(r"^[ \t]*active\s*:(.*)$", loader, re.MULTILINE)
     if len(active) != 1 or " ".join(active[0].split()) != LOADER_ACTIVE:
@@ -567,6 +587,21 @@ def self_test(texts: dict) -> int:
 
     wake_closer_at, wake_closer = block_with(qml, "Connections", r"function onWakeCloseRequested")
     cases = [
+        ("openWebView() without the screensaver's close", MAIN_QML,
+         once(qml, "applicationWindow.pendingWebViewId = entityId;\n            root._closeScreensaverNow();",
+              "applicationWindow.pendingWebViewId = entityId;"),
+         "webview-screensaver", "would open on top of it"),
+        ("openWebView() without the kept request", MAIN_QML,
+         once(qml, "applicationWindow.pendingWebViewId = entityId;\n            root._closeScreensaverNow();",
+              "root._closeScreensaverNow();"),
+         "webview-screensaver", "would open on top of it"),
+        ("the screensaver's opening no longer ends the touch holds", MAIN_QML,
+         once(qml, "EntityController.cancelTouchHolds();", ""),
+         "screensaver-changed", "would go on repeating its command"),
+        ("the screensaver's closing no longer opens the kept web view", MAIN_QML,
+         once(qml, "            Qt.callLater(applicationWindow.openPendingWebView);\n        }\n    }",
+              "        }\n    }"),
+         "screensaver-changed", "would go on repeating its command"),
         ("the wake handler without the call to the rule", MAIN_QML, once(qml, WAKE_CLOSE_ASK, ""),
          "wake-close-ask", "the wake handler no longer has"),
         ("the wake handler's call under another condition", MAIN_QML,

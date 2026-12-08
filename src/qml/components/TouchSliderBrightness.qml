@@ -257,7 +257,6 @@ Item {
                     function onBrightnessChanged() {
                         if (!sliderContainer.touchSliderActive) {
                             sliderContentVisualValue.width = caclulateSliderWidth(entityObj.brightness);
-                            // madalone (v1.6.4): Math.round; upstream's Math.rodun threw a TypeError here
                             sliderContentValueText.text = Math.round(entityObj.brightness / 255 * 100);
                         }
                     }

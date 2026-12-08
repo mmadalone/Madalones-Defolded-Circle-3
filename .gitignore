@@ -36,6 +36,9 @@ Thumbs.db
 /.qmake.cache
 /.qmake.stash
 _NOTES.md
+# qmake substitutes of an in-source qmake run (version.txt.in, version.h.in)
+/version.txt
+/version.h
 *.bak
 
 # qtcreator generated files
@@ -157,3 +160,5 @@ _diag_capture_*.log
 **/prompts/opsx*
 **/workflows/opsx*
 **/skills/openspec-*/
+/tools/env/
+/_work/

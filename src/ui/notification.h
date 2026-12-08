@@ -129,7 +129,8 @@ class Notification : public QObject {
     // the error pop-ups are on, and the caller opens its pop-up; otherwise the error banner (createErrorBanner) and
     // true
     Q_INVOKABLE bool bannerInsteadOfPopUp(const QString &message, bool warning);
-    // madalone (v1.6.3): the QML callers of createUnavailableBanner() (the tiles)
+    // madalone (v1.6.3): the QML callers of createUnavailableBanner() (the tiles; since v1.7.0 also the slider and
+    // number widgets of an activity page)
     Q_INVOKABLE void showUnavailableBanner(const QString &message, bool warning) {
         createUnavailableBanner(message, warning);
     }

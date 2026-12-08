@@ -368,6 +368,7 @@ Popup {
         // after this signal, and InputController would then send their repeats and their release to the page behind.
         if (buttonNavigation) ui.inputController.dropPendingKeys(buttonNavigation.scope);
         if (buttonNavigation) buttonNavigation.releaseControl();
+        console.info("Charging screen closed, back to", ui.inputController.activeItem);
     }
 
     // --- Helper: send direction input to theme ---

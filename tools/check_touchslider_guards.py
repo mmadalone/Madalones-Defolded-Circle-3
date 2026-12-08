@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 madalone. Drift check for the touch slider's screensaver guards.
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Drift check for the screensaver guards in the four touch slider overlays.
+"""Drift check for the screensaver guards in the six touch slider overlays.
 
 History
 -------
-While the screensaver shows, the touch slider belongs to it (Matrix speed, Starfield speed or density). The overlays that send
-a slide to a device, src/qml/components/TouchSlider{Volume,Brightness,Position,Seek}.qml, are upstream files that
-carry our guards for that:
+While the screensaver shows, the touch slider belongs to it (Matrix speed, Starfield speed or density). The overlays
+that send a slide to a device (in src/qml/components/: TouchSlider{Volume,Brightness,Position,Seek}.qml, and since
+v1.7.0 TouchSlider{Number,ColorTemperature}.qml) are upstream files that carry our guards for that:
 
   - v1.2.0: a press while the screensaver shows starts no slide (the press guard).
   - v1.4.7: moves and the lift under the screensaver are ignored too (a move guard and the release guard).
@@ -15,6 +15,8 @@ carry our guards for that:
   - v1.6.4: a slide that is under way when the screensaver opens ends right there (the handler of
     applicationWindow.screensaverActive), and a lift with no slide under way sends nothing but still closes the
     overlay 1 s later (the no-slide guard).
+  - v1.7.0: the merge of upstream v0.88.0 brought two more overlays, TouchSlider{Number,ColorTemperature}.qml,
+    without any of these guards; they got the same ones.
 
 The behaviour is tested in test/qml/tst_touch_slider_screensaver.qml. This check runs in seconds without Qt, so a
 merge that drops a guard is named at once, file by file, even before the QML job runs. It checks:
@@ -26,7 +28,8 @@ merge that drops a guard is named at once, file by file, even before the QML job
   - each overlay has a `Connections` with `target: applicationWindow` and no `ignoreUnknownSignals` (a renamed
     screensaverActive must warn), whose onScreensaverActiveChanged returns early unless the screensaver opened while a
     slide is active, then stops updateDataTimer, sends the target (only if the entity is enabled and the value
-    differs), sets touchSliderActive to false and calls close();
+    differs, with the overlay's own comparison and command, listed in OVERLAYS), sets touchSliderActive to false and
+    calls close();
   - the brightness overlay no longer calls upstream's `Math.rodun` (a TypeError).
 
 A statement counts only as live code at the start of a line, so a commented-out guard is reported as missing. It is a
@@ -48,12 +51,23 @@ import re
 import sys
 from pathlib import Path
 
-# overlay file -> (the entity property it sends, the entity setter, the overlay's target property)
+# overlay file -> (its test "the entity's value differs from the target", its command that sends the target), as
+# upstream's own release writes them; the handler sends with `if (entityObj.enabled && <test>) {` and the command
 OVERLAYS = {
-    "TouchSliderVolume.qml": ("volume", "setVolume", "targetVolume"),
-    "TouchSliderBrightness.qml": ("brightness", "setBrightness", "targetBrightness"),
-    "TouchSliderPosition.qml": ("position", "setPosition", "targetPosition"),
-    "TouchSliderSeek.qml": ("mediaPosition", "seek", "targetPosition"),
+    "TouchSliderVolume.qml": ("entityObj.volume != sliderContainer.targetVolume",
+                              "entityObj.setVolume(sliderContainer.targetVolume);"),
+    "TouchSliderBrightness.qml": ("entityObj.brightness != sliderContainer.targetBrightness",
+                                  "entityObj.setBrightness(sliderContainer.targetBrightness);"),
+    "TouchSliderPosition.qml": ("entityObj.position != sliderContainer.targetPosition",
+                                "entityObj.setPosition(sliderContainer.targetPosition);"),
+    "TouchSliderSeek.qml": ("entityObj.mediaPosition != sliderContainer.targetPosition",
+                            "entityObj.seek(sliderContainer.targetPosition);"),
+    # v1.7.0: new in upstream v0.88.0
+    "TouchSliderNumber.qml": ("(!entityObj.hasValue || entityObj.value !== sliderContainer.targetValue)",
+                              "entityObj.setValue(sliderContainer.targetValue);"),
+    "TouchSliderColorTemperature.qml": (
+        "entityPosition() !== sliderContainer.targetPosition",
+        "entityObj.setColorTemperature(entityObj.colorTempFromPosition(sliderContainer.targetPosition));"),
 }
 SCREENSAVER_GUARD = "if (applicationWindow.screensaverActive) return;"
 NO_SLIDE_GUARD = "if (!sliderContainer.touchSliderActive) {"
@@ -88,7 +102,7 @@ def function_body(text: str, name: str) -> str:
     return block_after(text, m.start()) if m else ""
 
 
-def check_overlay(path: Path, label: str, prop: str, setter: str, target: str) -> list:
+def check_overlay(path: Path, label: str, differs: str, send: str) -> list:
     text = path.read_text(encoding="utf-8")
     errors = []
 
@@ -132,9 +146,9 @@ def check_overlay(path: Path, label: str, prop: str, setter: str, target: str) -
         steps = [
             (HANDLER_RETURN, "every opening of the screensaver would end, or send for, a slide that isn't there"),
             ("updateDataTimer.stop();", "the 200 ms updates would go on under the screensaver"),
-            (f"if (entityObj.enabled && entityObj.{prop} != sliderContainer.{target}) {{",
+            (f"if (entityObj.enabled && {differs}) {{",
              "the value would be sent to an unavailable entity, or again when the device already has it"),
-            (f"entityObj.{setter}(sliderContainer.{target});", "the value the slider showed would not be sent"),
+            (send, "the value the slider showed would not be sent"),
             ("sliderContainer.touchSliderActive = false;", "the slide would stay active under the screensaver"),
             ("sliderContainer.close();", "the overlay would stay open"),
         ]

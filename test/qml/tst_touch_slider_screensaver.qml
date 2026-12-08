@@ -1,8 +1,9 @@
 // Copyright (c) 2026 madalone. v1.6.4 — the touch slider overlays (components/TouchSlider{Volume,Brightness,Position,
-// Seek}.qml) and the screensaver, which takes the touch slider over while it shows: a slide under way when it opens
-// ends there (the value the slider showed is sent once, only if the device doesn't have it yet, then nothing more), a
-// slide under it never reaches the device, and a lift with no slide under way sends nothing but still closes the
-// overlay. Also upstream's Math.rodun typo in the brightness overlay.
+// Seek}.qml, and since v1.7.0 TouchSlider{Number,ColorTemperature}.qml, new in upstream v0.88.0) and the screensaver,
+// which takes the touch slider over while it shows: a slide under way when it opens ends there (the value the slider
+// showed is sent once, only if the device doesn't have it yet, then nothing more), a slide under it never reaches the
+// device, and a lift with no slide under way sends nothing but still closes the overlay. Also upstream's Math.rodun
+// typo in the brightness overlay.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick 2.15
@@ -11,7 +12,7 @@ import QtTest 1.2
 import TouchSlider 1.0
 import TestLog 1.0
 
-// the four slider overlays under test
+// the six slider overlays under test
 import "qrc:/components" as Sliders
 
 Item {
@@ -37,6 +38,18 @@ Item {
             property int position: 30
             property int mediaPosition: 100
             property int mediaDuration: 1000
+            // v1.7.0: a number entity (src/ui/entity/number.h): 0..100 in steps of 1, with a value
+            property real value: 40
+            property bool hasValue: true
+            property real min: 0
+            property real max: 100
+            property real step: 1
+            property string unit: ""
+            property string icon: ""
+            // v1.7.0: a light's colour temperature (src/ui/entity/light.h), 0..100, with the default 100 positions: a
+            // position is the colour temperature itself, so the tests compare colorTemp with targetPosition
+            property int colorTemp: 40
+            property int colorTempPositionMax: 100
             property int sent: 0
             // entity::Base announces availability changes as entityEnabledChanged (src/ui/entity/entity.h)
             signal entityEnabledChanged()
@@ -45,6 +58,17 @@ Item {
             function setBrightness(v) { sent++; brightness = v; }
             function setPosition(v) { sent++; position = v; }
             function seek(v) { sent++; mediaPosition = v; }
+            function setValue(v) { sent++; value = v; }
+            function formatValue(v) { return String(v); }
+            function setColorTemperature(v) { sent++; colorTemp = v; }
+            // the three as in Light (src/ui/entity/light.cpp), whose COLOR_TEMP_MAX is 100
+            function colorTempToPosition(ct) {
+                return Math.round(Math.max(0, Math.min(100, ct)) * colorTempPositionMax / 100);
+            }
+            function colorTempFromPosition(p) {
+                return Math.round(Math.max(0, Math.min(colorTempPositionMax, p)) * 100 / colorTempPositionMax);
+            }
+            function colorTempPositionsPerSweep(gain) { return Math.max(3, gain * colorTempPositionMax); }
         }
     }
 
@@ -52,6 +76,8 @@ Item {
     Component { id: brightnessComponent; Sliders.TouchSliderBrightness {} }
     Component { id: positionComponent; Sliders.TouchSliderPosition {} }
     Component { id: seekComponent; Sliders.TouchSliderSeek {} }
+    Component { id: numberComponent; Sliders.TouchSliderNumber {} }
+    Component { id: colorTemperatureComponent; Sliders.TouchSliderColorTemperature {} }
 
     SignalSpy { id: openSpy; signalName: "open" }
     SignalSpy { id: closeSpy; signalName: "close" }
@@ -85,6 +111,10 @@ Item {
                 { tag: "brightness", component: brightnessComponent, prop: "brightness", target: "targetBrightness" },
                 { tag: "position", component: positionComponent, prop: "position", target: "targetPosition" },
                 { tag: "seek", component: seekComponent, prop: "mediaPosition", target: "targetPosition" },
+                // v1.7.0: new in upstream v0.88.0
+                { tag: "number", component: numberComponent, prop: "value", target: "targetValue" },
+                { tag: "colorTemperature", component: colorTemperatureComponent, prop: "colorTemp",
+                  target: "targetPosition" },
             ];
         }
 

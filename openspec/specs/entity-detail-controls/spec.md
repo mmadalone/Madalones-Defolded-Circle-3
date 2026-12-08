@@ -61,7 +61,7 @@ While the entity state is Unavailable, the control screen SHALL cover everything
 - **THEN** the overlay disappears and the screen's command keys act again
 
 ### Requirement: Entity tile content
-An entity tile SHALL be 130 px high and show the entity icon (100 px) at the left, the name (up to two lines, elided) and a one-line state line. The icon SHALL be at full opacity when the entity counts as active and at 40 % otherwise: Button when Available or On; Switch and Light when On; Climate when not Off; Cover when Open; Macro, Sensor and Select always. A tile of an entity that is not enabled SHALL be shown at 50 % opacity with a ban icon in place of the entity icon. A red link-slash icon SHALL precede the state line when the integration state is known and not `connected`. The state line SHALL be: the state text for Button and Switch; the state text followed by the brightness as a rounded percentage of 255 for a Light that is On (e.g. "On 50%"); the state text followed by the current temperature and unit label for Climate (e.g. "Heat 21.5°C"); the state text followed by the position for Cover (e.g. "Open 40%"), and the state text alone as long as the cover has not reported a position; value, a space and unit for Sensor (value only for binary sensors); the current option for a Select that is On, otherwise its state text; nothing for Macro. A cover's state line SHALL be refreshed whenever the core reports a new `position`, including a report that carries no state. A light that was Unavailable or Unknown SHALL keep its brightness, so that when it is On again — for example after its integration reconnected — the percentage is shown again without a new brightness report. A climate entity's temperature SHALL be shown whatever its value, 0 included, with the unit of the entity from the moment the tile is shown; a climate entity with feature `current_temperature` SHALL show "--" in place of the temperature as long as it has not reported a numeric current temperature, or when it reports none (null or a non-numeric value), and a climate entity without that feature and without a reported temperature SHALL show the state text alone.
+An entity tile SHALL be 130 px high and show the entity icon (100 px) at the left, the name (up to two lines, elided) and a one-line state line. The icon SHALL be at full opacity when the entity counts as active and at 40 % otherwise: Button when Available or On; Switch and Light when On; Climate when not Off; Cover when Open; Macro, Sensor and Select always. A tile of an entity that is not enabled SHALL be shown at 50 % opacity with a ban icon in place of the entity icon. A red link-slash icon SHALL precede the state line when the integration state is known and not `connected`. The state line SHALL be: the state text for Button and Switch; the state text followed by the brightness as a rounded percentage of 255 for a Light that is On (e.g. "On 50%"); the state text followed by the current temperature and unit label for Climate (e.g. "Heat 21.5°C"); the state text followed by the position for Cover (e.g. "Open 40%"), and the state text alone as long as the cover has not reported a position; value, a space and unit for Sensor (value only for binary sensors); the current option for a Select that is On, otherwise its state text; nothing for Macro. A cover's state line SHALL be refreshed whenever the core reports a new `position`, including a report that carries no state. A light that was Unavailable or Unknown SHALL keep its brightness, so that when it is On again — for example after its integration reconnected — the percentage is shown again without a new brightness report. A climate entity's temperature SHALL be shown whatever its value, 0 included, with the unit of the entity from the moment the tile is shown; a climate entity with feature `current_temperature` SHALL show "—" in place of the temperature as long as it has not reported a numeric current temperature, or when it reports none (null or a non-numeric value), and a climate entity without that feature and without a reported temperature SHALL show the state text alone.
 
 #### Scenario: Dimmed light
 - **WHEN** a light is On with brightness 128
@@ -173,7 +173,7 @@ When the light control screen opens it SHALL build its pages from the features: 
 - **THEN** only the On/Off page is shown and the colour temperature cannot be changed
 
 ### Requirement: Light brightness and colour temperature
-The brightness page SHALL show a vertical brightness slider from 0 to 255 in steps of 1, labelled with the rounded percentage (0–100, no unit sign). When the light also has `color_temperature`, a colour temperature slider from 0 to the entity option `color_temperature_steps` (default 100) in steps of 1, labelled with the raw value, SHALL be shown next to it and both take half the width. Every value change SHALL play a Bump haptic. Releasing a slider SHALL send `light.on` with `brightness` or `color_temperature` respectively. The sliders follow the entity's reported values.
+The brightness page SHALL show a vertical brightness slider from 0 to 255 in steps of 1, labelled with the rounded percentage (0–100, no unit sign). When the light also has `color_temperature`, a colour temperature slider with the positions of the requirement "Colour temperature positions", labelled with the colour temperature of 0..100, SHALL be shown next to it and both take half the width. Every value change SHALL play a Bump haptic. Releasing a slider SHALL send `light.on` with `brightness` or `color_temperature` respectively. The sliders follow the entity's reported values.
 
 #### Scenario: Drag brightness
 - **WHEN** the user drags the brightness slider to 191 and releases it
@@ -286,7 +286,7 @@ A cover without feature `position` SHALL show its state as "Open", "Closed" or "
 - **THEN** no command is sent
 
 ### Requirement: Cover position
-A cover with feature `position` SHALL show the position as a large "<n>%" and a slider from 0 to 100 in steps of 1 that follows the reported `position`; every change plays a Bump haptic, and releasing the slider SHALL send `cover.position` with `position`. Holding DPAD_UP for 300 ms SHALL raise the slider by 1 at once and then every 150 ms, switching to every 40 ms after the fifth step; DPAD_DOWN lowers it the same way. On release of the held key, `cover.position` with the new `position` SHALL be sent 500 ms later, and no open or close command is sent. The touch slider controls the position while the screen is open (see `touch-slider`). Until the cover has reported a position the readout SHALL read "--" instead of a percentage; a cover without feature `position` never reports one. As soon as the user sets the position on screen, with the slider or with a held DPAD_UP / DPAD_DOWN, the readout SHALL show that value. A reported `position` SHALL be taken as a percentage and clamped to 0..100; a non-numeric value SHALL be ignored and the previous position kept.
+A cover with feature `position` SHALL show the position as a large "<n>%" and a slider from 0 to 100 in steps of 1 that follows the reported `position`; every change plays a Bump haptic, and releasing the slider SHALL send `cover.position` with `position`. Holding DPAD_UP for 300 ms SHALL raise the slider by 1 at once and then every 150 ms, switching to every 40 ms after the fifth step; DPAD_DOWN lowers it the same way. On release of the held key, `cover.position` with the new `position` SHALL be sent 500 ms later, and no open or close command is sent. The touch slider controls the position while the screen is open (see `touch-slider`). Until the cover has reported a position the readout SHALL read "—" without the percent sign; a cover without feature `position` never reports one. As soon as the user sets the position on screen, with the slider or with a held DPAD_UP / DPAD_DOWN, the readout SHALL show that value. A reported `position` SHALL be taken as a percentage and clamped to 0..100; a non-numeric value SHALL be ignored and the previous position kept.
 
 #### Scenario: Hold to adjust
 - **WHEN** DPAD_DOWN is held for about one second on a cover at 80 % with `position`
@@ -298,18 +298,22 @@ A cover with feature `position` SHALL show the position as a large "<n>%" and a 
 
 #### Scenario: Position never reported
 - **WHEN** the screen of a cover that has never reported a position is opened
-- **THEN** the readout reads "--", and it shows the value being set as soon as the user drags the slider
+- **THEN** the readout reads "—", and it shows the value being set as soon as the user drags the slider
 
 #### Scenario: Position outside the range
 - **WHEN** the core reports `position` 140 for a cover
 - **THEN** the cover is shown at 100 %
 
 ### Requirement: Sensor device classes and units
-A sensor SHALL use device class `custom` (also for an empty or unknown class), `battery`, `current`, `energy`, `humidity`, `power`, `temperature`, `voltage` or `binary`. The default unit SHALL be % for battery and humidity, A for current, kWh for energy, W for power, °C for temperature and V for voltage, and empty for custom; a reported `unit` attribute SHALL replace it. The `value` SHALL be shown as reported, without rounding and without unit conversion. The options `native_unit`, `decimals`, `min_value` and `max_value` SHALL NOT affect what is shown; `custom_label` and `custom_unit` are only used by the sensor widget.
+A sensor SHALL use device class `custom` (also for an empty or unknown class), `battery`, `current`, `energy`, `humidity`, `power`, `temperature`, `voltage`, `date`, `duration`, `timestamp` or `binary`. The default unit SHALL be % for battery and humidity, A for current, kWh for energy, W for power, °C for temperature, V for voltage and s for duration, and empty for custom, date and timestamp; a reported `unit` attribute SHALL replace it. The `value` SHALL be shown without unit conversion, formatted as the requirement "Sensor value format" describes, and for a date, duration or timestamp sensor as the requirements "Sensor date format", "Sensor duration format" and "Sensor timestamp format" describe. The options `native_unit`, `min_value` and `max_value` SHALL NOT affect what is shown; `custom_label` and `custom_unit` are only used by the sensor widget, and `custom_unit` SHALL NOT be used for a date, duration or timestamp sensor.
 
 #### Scenario: Temperature in a US unit system
-- **WHEN** a temperature sensor without `unit` attribute reports value 21.456 and the unit system is US
-- **THEN** it is shown as "21.456 °C"
+- **WHEN** a temperature sensor without `unit` attribute and without `decimals` option reports value 21.456 and the unit system is US
+- **THEN** it is shown as "21.46 °C"
+
+#### Scenario: Duration without a unit
+- **WHEN** a duration sensor without `unit` attribute reports value 90
+- **THEN** it is shown as "90 s"
 
 ### Requirement: Binary sensor values
 For a sensor with device class `binary`, the `unit` attribute SHALL carry the binary device class, and the `value` SHALL be shown as a translated text: the first text when the value is `on` (case-insensitive), the second for any other value. The pairs SHALL be: battery Normal/Low; battery_charging Charging/Not charging; carbon_monoxide and gas Detected/Clear; cold Cold/Normal; connectivity Connected/Disconnected; door and garage_door Opened/Closed; heat Hot/Normal; light Light detected/No light; lock Unlocked/Locked; moisture Wet/Dry; motion, occupancy, smoke, sound and vibration Detected/Clear; moving Moving/Not moving; opening and window Open/Closed; plug Plugged in/Unplugged; power On/Off; presence Home/Not home; problem Problem/Ok; running Running/Not running; safety Unsafe/Safe; tamper Tampering detected/Clear; update Update detected/Up-to-date; none or unknown classes On/Off. The value SHALL be kept as reported and the text SHALL be determined whenever it is shown, from that value, the current binary device class and the current language: a change of the display language SHALL update the text (500 ms after the change, with the state texts), and so SHALL a `unit` attribute that arrives after the value. A binary sensor that has not reported a value SHALL show no text.
@@ -331,14 +335,18 @@ For a sensor with device class `binary`, the `unit` attribute SHALL carry the bi
 - **THEN** it shows "On" until the unit arrives and "Detected" from then on
 
 ### Requirement: Sensor control screen
-The sensor control screen SHALL show the value centred in large type (up to two lines, elided) over a dark gradient and SHALL offer no controls or key mappings besides closing. For battery, current, energy, humidity, power, temperature and voltage it SHALL show a heading "Battery", "Current", "Energy", "Humidity", "Power", "Temperature" or "Voltage" above "<value> <unit>"; a custom sensor shows "<value> <unit>" without heading; for both an empty value SHALL read "N/A". A binary sensor SHALL show only its value text, shrunk horizontally to fit.
+The sensor control screen SHALL show the value centred in large type (up to two lines, elided) over a dark gradient and SHALL offer no controls or key mappings besides closing. For battery, current, energy, humidity, power, temperature and voltage it SHALL show a heading "Battery", "Current", "Energy", "Humidity", "Power", "Temperature" or "Voltage" above "<value> <unit>"; a custom, date, duration or timestamp sensor shows "<value> <unit>" without heading; for both an empty value and the value of an unavailable sensor SHALL read "—" without the unit. A binary sensor SHALL show only its value text, shrunk horizontally to fit.
 
 #### Scenario: No value yet
 - **WHEN** a humidity sensor has not reported a value
-- **THEN** its screen shows "Humidity" and "N/A %"
+- **THEN** its screen shows "Humidity" and "—"
+
+#### Scenario: Timestamp sensor
+- **WHEN** the screen of a timestamp sensor is opened
+- **THEN** it shows the formatted date and time without a heading
 
 ### Requirement: Sensor widget on activity pages
-A sensor item on an activity UI page SHALL show a one-line label and below it the value, both clipped to the item's grid area; the label is elided and the value uses up to two lines before eliding. The label SHALL be the entity's `custom_label` when the item's `show_label` is on and the label is set, otherwise the item's text. The value SHALL be "<value> <unit>", using `custom_unit` when set and the entity's unit otherwise; the unit SHALL be left out when `show_unit` is off. A red link-slash icon SHALL precede the label when the entity is not enabled. An unknown entity SHALL show "N/A". The widget SHALL update when the value or unit changes or the entity is loaded later.
+A sensor item on an activity UI page SHALL show a one-line label and below it the value, both clipped to the item's grid area; the label is elided and the value uses up to two lines before eliding. The label SHALL be the entity's `custom_label` when the item's `show_label` is on and the label is set, otherwise the item's text. The value SHALL be "<value> <unit>", using `custom_unit` when set and the entity's unit otherwise; the unit SHALL be left out when `show_unit` is off. A red link-slash icon SHALL precede the label when the entity is not enabled. A missing or unavailable entity and an empty value SHALL show "—" without the unit. The widget SHALL update when the value or unit changes or the entity is loaded later.
 
 #### Scenario: Custom label wins over item text
 - **WHEN** a sensor item has text "Living" and `show_label` on, and the entity's `custom_label` is "Room temp"
@@ -373,7 +381,7 @@ The select control screen SHALL list the entity's `options` as rows of 120 px (u
 - **THEN** the tile's state line reads the translated "None" and the entity reports no current option
 
 ### Requirement: Select widget on activity pages
-A select item on an activity UI page SHALL show a one-line label (the entity name when the item's `show_name` is on, otherwise the item's text), the current option below it (up to two lines, elided; the translated "None", dimmed, when no option is selected) and a chevron, clipped to the item's grid area. A red link-slash icon SHALL precede the label when the entity is not enabled; an unknown entity SHALL show "N/A" for label and option. Tapping the item SHALL open a full-screen "Select an option" list that takes the keys and behaves like the select control screen (row tap, DPAD_UP / DOWN / MIDDLE, DPAD_LEFT / RIGHT, PREV / NEXT), closing after a selection; BACK, HOME, the close icon or a tap outside SHALL close it without sending anything. The list slides and fades in and out in 300 ms.
+A select item on an activity UI page SHALL show a one-line label (the entity name when the item's `show_name` is on, otherwise the item's text), the current option below it (up to two lines, elided; the translated "None", dimmed, when no option is selected) and a chevron, clipped to the item's grid area. A red link-slash icon SHALL precede the label when the entity is not enabled; a missing entity SHALL show the item's text as label and "—" as option. Tapping the item SHALL open a full-screen "Select an option" list that takes the keys and behaves like the select control screen (row tap, DPAD_UP / DOWN / MIDDLE, DPAD_LEFT / RIGHT, PREV / NEXT), closing after a selection; BACK, HOME, the close icon or a tap outside SHALL close it without sending anything. The list slides and fades in and out in 300 ms.
 
 #### Scenario: Choose from an activity page
 - **WHEN** the user taps a select item and then taps an option
@@ -419,3 +427,411 @@ The icons of the status cluster of a control screen title SHALL stand side by si
 #### Scenario: Long entity name
 - **WHEN** the entity name does not fit on three lines next to the status cluster
 - **THEN** the name ends left of the cluster and its third line ends with an ellipsis
+
+### Requirement: Colour temperature positions
+A colour temperature slider, on the light screen and in a slider item, SHALL offer the number of positions of the light's `color_temperature_steps` option, spread evenly over 0..100 and rounded to whole numbers; without the option, or with more than 100 steps, it SHALL offer 0..100 in steps of 1. A position SHALL be sent as its value of 0..100, and a reported `color_temperature` SHALL be shown at the nearest position.
+
+#### Scenario: Three steps
+- **WHEN** a light with `color_temperature_steps` 3 is set with its colour temperature slider to the middle position
+- **THEN** `light.on` is sent with `color_temperature` = 50
+
+#### Scenario: Reported value between positions
+- **WHEN** a light with `color_temperature_steps` 3 reports `color_temperature` 30
+- **THEN** its colour temperature slider stands at the middle position
+
+### Requirement: Sensor value format
+A numeric sensor value SHALL be rounded for display only. With effective decimals, the user override `decimals` and otherwise the `decimals` option (0..6), it SHALL be shown with exactly that many decimal places. Without them it SHALL be shown with at most 2 decimal places and without trailing zeros. A text value SHALL be shown as reported. This applies to the tile, the control screen and the sensor widget.
+
+#### Scenario: Decimals option
+- **WHEN** a sensor with option `decimals` 1 reports 21
+- **THEN** it is shown as "21.0"
+
+#### Scenario: Floating point artifact
+- **WHEN** a sensor without `decimals` reports 1.499999999999997
+- **THEN** it is shown as "1.5"
+
+#### Scenario: Text value
+- **WHEN** a custom sensor with option `decimals` 1 reports the text "21.456"
+- **THEN** it is shown as "21.456"
+
+### Requirement: Number entity options
+A number entity SHALL take its range from the options `min` (default 0) and `max` (default 100), either of which may be `null` for no limit, and its step size from `step` (default 1, at least 0.000001). The unit SHALL be the `unit` option, otherwise the default unit of the device class: dB for audio_level, % for battery and humidity, A for current, s for duration, kWh for energy, lx for illuminance, W for power, °C for temperature, V for voltage; no unit conversion is applied.
+
+#### Scenario: Unit from the device class
+- **WHEN** a number entity with device class `current` has no `unit` option
+- **THEN** its value is shown with the unit "A"
+
+#### Scenario: Temperature number in a US unit system
+- **WHEN** a number entity with device class `temperature` reports 21 and the unit system is US
+- **THEN** it is shown in °C
+
+### Requirement: Number value format
+A number value SHALL be shown with the effective decimals: the user override `decimals`, otherwise the `decimals` option (0..6), otherwise the largest number of decimal places of `step` and of the limits `min` and `max` that are set. The value SHALL always be shown with that many decimal places. A number entity without a value (`null`) SHALL show no value: its tile shows the state text and its screen and widgets "—" without a unit.
+
+#### Scenario: Decimals from the step size
+- **WHEN** a number entity with `step` 0.5 and no `decimals` reports 21
+- **THEN** it is shown as "21.0"
+
+#### Scenario: Value unknown
+- **WHEN** a number entity reports `value` null
+- **THEN** its control screen shows "—" without a unit
+
+### Requirement: Number representation
+The effective display mode of a number entity SHALL be the user override `display_mode`, otherwise the `display_mode` option, otherwise `auto`. `slider` SHALL show a slider, `stepper` a stepper, and `auto` a slider for up to 256 positions `(max - min) / step` and a stepper for more. A number entity without `min` or without `max` SHALL always be shown as a stepper.
+
+#### Scenario: Many positions
+- **WHEN** a number entity with display mode `auto` has `min` 0, `max` 30 and `step` 0.1
+- **THEN** it is shown as a stepper
+
+#### Scenario: Unbounded slider
+- **WHEN** a number entity with display mode `slider` has `max` null
+- **THEN** it is shown as a stepper
+
+### Requirement: Number control screen
+The number control screen SHALL show the entity name, the value with its unit in large type, and the representation: a vertical slider whose value is sent with `number.set_value` when it is released, or decrement and increment buttons sending `number.decrement` and `number.increment` without a `step` parameter. DPAD_UP and VOLUME_UP SHALL send `number.increment`, DPAD_DOWN and VOLUME_DOWN `number.decrement`; PREV and NEXT SHALL set the value to `min` and `max` when these are set.
+
+#### Scenario: Step with the d-pad
+- **WHEN** DPAD_UP is pressed on a number control screen
+- **THEN** `number.increment` is sent without parameters and the UI does not calculate the new value
+
+#### Scenario: Slider released
+- **WHEN** the user drags the slider of a number screen to 40 and releases it
+- **THEN** `number.set_value` is sent with value 40
+
+### Requirement: Number value feedback
+After `number.set_value` the UI SHALL show the value sent at once and replace it with the next reported `value`; without a report within 3 s it SHALL show the last reported value again. For a number entity with option `readable` false the UI SHALL keep the value sent and, after `number.increment` or `number.decrement` on a known value, show it changed by `step` within the range.
+
+#### Scenario: Driver does not confirm
+- **WHEN** the user sets a number entity from 10 to 40 and the driver reports no value within 3 s
+- **THEN** the value shown returns to 10
+
+#### Scenario: Write-only number
+- **WHEN** the user sets a number entity with `readable` false to 30
+- **THEN** 30 stays shown
+
+### Requirement: Number widget on activity pages
+A number item on an activity UI page SHALL show the number entity in its effective representation. As a slider it SHALL behave like a slider item bound to the entity's value with `on_release` updates. As a stepper it SHALL show a one-line label, the value with its unit and decrement and increment buttons, vertically stacked when the item is taller than wide.
+
+#### Scenario: Stepper item
+- **WHEN** the user taps the increment button of a number item showing an amplifier's bass level
+- **THEN** `number.increment` is sent without parameters
+
+#### Scenario: Slider representation
+- **WHEN** a number item shows a number entity whose effective display mode is `slider`
+- **THEN** the item is a slider, and `number.set_value` is sent when it is released
+
+### Requirement: Number widget label and availability
+The label of a number item SHALL follow the label rules of the select widget. A red link-slash icon SHALL precede the label of an unavailable entity or an entity that is not a number. An unavailable entity SHALL read "—", with the value and buttons at 15 % opacity and the label at 50 %, and its buttons SHALL refuse the press with a notification like a tile.
+
+#### Scenario: Unavailable entity
+- **WHEN** the user taps a button of a number item whose entity is unavailable
+- **THEN** no command is sent and a notification says the entity is unavailable
+
+### Requirement: Number widget display mode
+A number item's `display_mode` `slider` or `stepper` SHALL decide its representation over the entity's user override, its `display_mode` option and the 256-position rule. With `auto`, absent or unknown, the item SHALL follow the entity's effective display mode. An unbounded number SHALL be a stepper whatever the item's mode. The control screen SHALL keep the entity's representation.
+
+#### Scenario: Item slider over user stepper
+- **WHEN** a number item with `display_mode` `slider` shows a bounded number whose user override is `stepper`
+- **THEN** the item is a slider, and the number's control screen shows a stepper
+
+#### Scenario: Item stepper over auto
+- **WHEN** a number item with `display_mode` `stepper` shows a number with 100 positions and display mode `auto`
+- **THEN** the item is a stepper
+
+#### Scenario: Item slider on an unbounded number
+- **WHEN** a number item with `display_mode` `slider` shows a number without `max`
+- **THEN** the item is a stepper
+
+#### Scenario: Item auto
+- **WHEN** a number item with `display_mode` `auto` shows a number whose user override is `stepper`
+- **THEN** the item is a stepper
+
+### Requirement: Number widget step
+A number item with a `step` SHALL send `number.increment` and `number.decrement` from its stepper buttons with the parameter `step`, and without a parameter when the item has no `step`. For a number with `readable` false the value shown SHALL change by the item's step within the range, not rounded to the entity's step. A number item shown as a slider SHALL ignore its `step`.
+
+#### Scenario: Item step
+- **WHEN** the user taps the increment button of a number item with `step` 2.5
+- **THEN** `number.increment` is sent with `step` 2.5
+
+#### Scenario: Write-only number with an item step
+- **WHEN** the user taps the decrement button of a number item with `step` 1.5 for a number with `readable` false, `step` 5 and value 50
+- **THEN** 48.5 is shown
+
+### Requirement: Slider widget on activity pages
+A slider item SHALL show a label, the formatted value and a horizontal or vertical (taller than wide) slider for its entity feature: number `value`, light `dim` or `color_temperature`, media player `volume`, cover `position`, climate `target_temperature`, with the type's default when no feature is set. The item's `min` / `max` SHALL narrow the range. Other features, `seek` and an unbounded number SHALL be shown as unsupported.
+
+#### Scenario: Narrower range
+- **WHEN** a volume slider item has `max` 60
+- **THEN** the slider ends at volume 60
+
+#### Scenario: Seek feature
+- **WHEN** a slider item is bound to a media player's `seek` feature
+- **THEN** it shows the red mark and "—" and sends nothing
+
+### Requirement: Slider widget updates
+A slider item SHALL send its value when it is released, or every 200 ms while dragging and once more on release with `update_mode` `live`. It SHALL show the dragged value at once and the entity value again when the entity does not confirm within 3 s. A drag on an unavailable entity SHALL be refused with a notification like a tile.
+
+#### Scenario: Live volume
+- **WHEN** the user drags a live volume slider item for one second
+- **THEN** volume commands are sent at most every 200 ms and once more on release
+
+#### Scenario: Unavailable entity
+- **WHEN** the user drags a slider item whose entity is unavailable
+- **THEN** no command is sent, a notification says the entity is unavailable and the slider returns to the entity value
+
+### Requirement: Slider widget styles
+A slider item SHALL be drawn in its `style`: `default`, a thin track with the label and value above it; `bar`, the whole item as the track with the label, the value and the icons inside it; `buttons`, the value between a minus and a plus button, the plus on top when the item is vertical. A missing or unknown style SHALL be `default`.
+
+#### Scenario: Unknown style
+- **WHEN** a slider item has the style `knob`
+- **THEN** it is drawn in the default style
+
+### Requirement: Slider widget buttons
+The `buttons` style SHALL ignore `update_mode`, the icons, `color` and `fill`. A button SHALL send `increment` or `decrement` to a number entity, and to the other features the feature command with the value one step further within the range; for a light's brightness the step SHALL be one percent.
+
+#### Scenario: Number buttons
+- **WHEN** the user taps the plus button of a slider item in the buttons style bound to a number entity
+- **THEN** `number.increment` is sent without parameters
+
+#### Scenario: Brightness buttons
+- **WHEN** the user taps the plus button of a slider item in the buttons style bound to a light at 50 %
+- **THEN** `light.on` is sent with the brightness of 51 %
+
+### Requirement: Slider widget colour and fill
+A slider item SHALL fill its track in its `color`: `neutral` the primary foreground, `entity` the light's current colour, `gradient` the feature gradient; and with its `fill`: `start` from the minimum, `center` from zero, `cursor` a marker at the value only. A vertical slider SHALL fill from the bottom. Inside a bar, the label, the value and the icons SHALL take the colour of higher contrast where they lie over the fill.
+
+#### Scenario: Number around zero
+- **WHEN** a slider item is bound to a number entity with the range -10 to 10 and the value 4
+- **THEN** the fill runs from zero to 4
+
+### Requirement: Slider widget feature defaults
+A missing, `auto` or unknown `color` or `fill` SHALL be the default of the feature:
+
+| Feature | Colour | Gradient | Fill |
+|---|---|---|---|
+| number `value` | neutral | none | center |
+| light `dim` | neutral | dark to foreground | start |
+| light `color_temperature` | gradient | cool to warm | cursor |
+| media player `volume`, cover `position`, `tilt_position` | neutral | none | start |
+| climate `target_temperature` | neutral | cool to heat | start |
+
+#### Scenario: Colour temperature
+- **WHEN** a slider item in the bar style is bound to a light's `color_temperature` without `color` and `fill`
+- **THEN** the track shows the gradient from cool at the minimum to warm and a cursor band marks the value
+
+### Requirement: Slider widget colour and fill fallbacks
+`entity` SHALL apply to a light's `dim` only, and be neutral for a light without a known colour; for another feature it SHALL be the default. `gradient` SHALL be neutral for a feature without a gradient. `center` SHALL be `start` unless the range runs from below to above zero.
+
+#### Scenario: Light without a colour
+- **WHEN** a slider item with the colour `entity` is bound to the brightness of a light without the `color` feature
+- **THEN** the fill is the primary foreground
+
+#### Scenario: Center without zero
+- **WHEN** a volume slider item has the fill `center`
+- **THEN** the fill runs from the minimum
+
+### Requirement: Slider widget interaction
+In the default style a press SHALL move the value to the finger. In the bar style a drag SHALL move the value by the dragged distance in proportion to the track length, and a tap without movement SHALL change nothing. A touch that starts on a slider SHALL NOT swipe the page. A range of at most 10 positions SHALL show separators between the positions of a bar and tick marks at the positions of a default slider, and the value SHALL snap to the nearest position on release.
+
+#### Scenario: Tap on a bar
+- **WHEN** the user taps a slider item in the bar style without moving
+- **THEN** no command is sent and the value stays
+
+#### Scenario: Relative drag
+- **WHEN** the user drags a slider item in the bar style bound to a number entity with the range -10 to 10 and the value 4 a quarter of its length to the right, starting anywhere on it
+- **THEN** `number.set_value` with 9 is sent on release
+
+### Requirement: Slider widget states
+A slider item whose feature is not supported SHALL be drawn at 0.4 opacity with the red mark and the value "—". For an unavailable entity the track, the value, the icons and the buttons SHALL be drawn at 15 % opacity and the label at 50 %, the value SHALL read "—" and a red mark SHALL precede the label. Without an entity the value SHALL read "—".
+
+#### Scenario: Unavailable entity
+- **WHEN** the entity of a slider item becomes unavailable
+- **THEN** the value reads "—", the track fades to 15 % opacity and a red mark precedes the label
+
+### Requirement: No-value placeholder
+A value the UI does not know SHALL read "—" (em dash) without a unit: a value never reported, null or empty, the value of an unavailable entity and the value of an entity that is not loaded. "N/A" and "--" SHALL NOT be shown for such a value.
+
+#### Scenario: Sensor without a value
+- **WHEN** a temperature sensor item shows a sensor that has not reported a value
+- **THEN** the value reads "—" without "°C"
+
+#### Scenario: Unavailable sensor
+- **WHEN** the sensor of a sensor item becomes unavailable
+- **THEN** the value reads "—" and the red link-slash icon precedes the label
+
+### Requirement: Sensor timestamp format
+A `timestamp` sensor value that is a date and time in RFC 3339 format with a UTC offset SHALL be shown as the short date of the display language and the time, converted to the configured time zone. The time SHALL be shown as in the status bar clock: in the 12 or 24 hour format and without seconds. The text SHALL follow a change of the language, the time zone and the time format without a new value. Any other value SHALL be shown as a sensor of class `custom` shows it.
+
+#### Scenario: Time zone of the Remote
+- **WHEN** a timestamp sensor reports "2026-11-15T04:23:31+00:00", the language is German (Switzerland), the time zone Europe/Zurich and the time format 24 hours
+- **THEN** it is shown as "15.11.26 05:23"
+
+#### Scenario: Time format is changed
+- **WHEN** the user switches the time format to 12 hours while a timestamp sensor is shown
+- **THEN** the sensor shows the time in the 12 hour format without reporting a new value
+
+#### Scenario: Value without UTC offset
+- **WHEN** a timestamp sensor reports "2026-11-15T04:23:31"
+- **THEN** it is shown as "2026-11-15T04:23:31"
+
+### Requirement: Sensor date format
+A `date` sensor value in the format `YYYY-MM-DD` SHALL be shown as the short date of the display language, without a time zone conversion, and SHALL follow a change of the language without a new value. Any other value SHALL be shown as a sensor of class `custom` shows it.
+
+#### Scenario: German date
+- **WHEN** a date sensor reports "2026-11-15" and the language is German (Switzerland)
+- **THEN** it is shown as "15.11.26"
+
+#### Scenario: Not a date
+- **WHEN** a date sensor reports "next week"
+- **THEN** it is shown as "next week"
+
+### Requirement: Sensor duration format
+A numeric `duration` sensor value in the unit `d`, `h` or `min` SHALL be shown as a time span: the whole part of the value in the unit of the sensor and the rest, rounded down, in the next smaller unit (hours, minutes, seconds), which SHALL be left out when it is zero. With effective decimals the value SHALL first be rounded to that many decimal places. Each part SHALL carry a translated short unit label, and no unit SHALL follow the time span. The value SHALL NOT be converted to a larger unit.
+
+#### Scenario: Hours and minutes
+- **WHEN** a duration sensor with unit `h` reports 1.5
+- **THEN** it is shown as "1h 30m" without a unit after it
+
+#### Scenario: No larger unit
+- **WHEN** a duration sensor with unit `h` reports 93
+- **THEN** it is shown as "93h"
+
+#### Scenario: Days and hours
+- **WHEN** a duration sensor with unit `d` reports 3.9
+- **THEN** it is shown as "3d 21h"
+
+#### Scenario: Minutes and seconds
+- **WHEN** a duration sensor with unit `min` reports 90.5
+- **THEN** it is shown as "90m 30s"
+
+#### Scenario: Rounded with decimals
+- **WHEN** a duration sensor with unit `h` and effective decimals 0 reports 2.75
+- **THEN** it is shown as "3h"
+
+#### Scenario: Negative whole value
+- **WHEN** a duration sensor with unit `h` reports -2
+- **THEN** it is shown as "-2h"
+
+### Requirement: Sensor duration in seconds
+A numeric `duration` sensor value in the unit `s` of 120 seconds or more, after rounding to the effective decimals, SHALL be shown as a time span in the largest unit it fills (days, hours or minutes) and the rest, rounded down, in the next smaller unit, which SHALL be left out when it is zero. No unit SHALL follow the time span. A negative value SHALL be shown as its amount with a leading minus sign.
+
+#### Scenario: At the limit
+- **WHEN** a duration sensor with unit `s` reports 120
+- **THEN** it is shown as "2m"
+
+#### Scenario: Minutes and seconds
+- **WHEN** a duration sensor with unit `s` reports 121
+- **THEN** it is shown as "2m 1s"
+
+#### Scenario: Days and hours
+- **WHEN** a duration sensor with unit `s` reports 673492
+- **THEN** it is shown as "7d 19h"
+
+#### Scenario: Smaller units are dropped
+- **WHEN** a duration sensor with unit `s` reports 3605
+- **THEN** it is shown as "1h"
+
+#### Scenario: Negative seconds
+- **WHEN** a duration sensor with unit `s` reports -33952
+- **THEN** it is shown as "-9h 25m"
+
+### Requirement: Duration shown as a number
+A `duration` sensor value SHALL be shown as the requirement "Sensor value format" describes, followed by the unit, when it is not shown as a time span: less than 120 seconds in the unit `s`, a value in the unit `ms` or any other unit, a negative value in `d`, `h` or `min` with a fractional part, and a text value. The unit SHALL appear and disappear with the value, without a new `unit` attribute.
+
+#### Scenario: Seconds below the limit
+- **WHEN** a duration sensor with unit `s` reports 119
+- **THEN** it is shown as "119 s"
+
+#### Scenario: Seconds reach the limit
+- **WHEN** a duration sensor with unit `s` that shows "119 s" reports 120
+- **THEN** it is shown as "2m" without a unit after it
+
+#### Scenario: Negative value with a fraction
+- **WHEN** a duration sensor with unit `h` that shows "2h" reports -1.5
+- **THEN** it is shown as "-1.5 h"
+
+### Requirement: Number steps stop at a limit
+While the value shown of a number entity is at or beyond a limit that is set, a step towards that limit SHALL send nothing: DPAD_UP, VOLUME_UP and the increment button at `max`, DPAD_DOWN, VOLUME_DOWN and the decrement button at `min`. A limit that is not set and a number without a value SHALL NOT block a step.
+
+#### Scenario: Key at the maximum
+- **WHEN** DPAD_UP is pressed on the screen of a number entity with `max` 10 showing 10
+- **THEN** no command is sent
+
+#### Scenario: Number item at the minimum
+- **WHEN** a number item shows a number entity with `min` 0 at 0
+- **THEN** its decrement button is dimmed and a tap sends nothing, and its increment button sends `number.increment`
+
+#### Scenario: Unbounded number
+- **WHEN** VOLUME_UP is pressed on the screen of a number entity without `max`
+- **THEN** `number.increment` is sent
+
+### Requirement: Stepper buttons at a limit
+The decrement or increment button of a number entity whose step sends nothing at a limit SHALL be disabled and dimmed: on the number screen, in a number item and in a slider item in the `buttons` style. The buttons of an unavailable entity SHALL stay pressable and refuse the press with a notification.
+
+#### Scenario: Slider item buttons at the maximum
+- **WHEN** a slider item in the buttons style shows a number entity with `max` 10 at 10
+- **THEN** its plus button is dimmed and a tap sends nothing
+
+### Requirement: Number value feedback after a failed command
+When a `number.set_value` command fails or is rejected, the UI SHALL show the last reported value again at once, without waiting for the 3 s confirmation time, on the number screen, in a number item and in a slider item bound to the number. A command that is sent again around a wakeup SHALL count as failed only after its last attempt.
+
+#### Scenario: Rejected value
+- **WHEN** the user sets a number entity from 10 to 40 and the driver rejects the command
+- **THEN** 10 is shown again together with the error message
+
+### Requirement: Write-only number steps
+For a number entity with option `readable` false the value shown SHALL change by one step, within the range, for every `number.increment` or `number.decrement` that was executed, and SHALL NOT change for a command that was not sent or that failed. The step is the command's `step` parameter, or the entity's `step` without one.
+
+#### Scenario: Quick presses
+- **WHEN** the increment button of a write-only number with step 5 showing 50 is pressed three times while the first command is still being executed
+- **THEN** one `number.increment` is sent and 55 is shown
+
+### Requirement: Number screen slider positions
+The slider of the number control screen SHALL offer the positions `min`, `min` + `step`, `min` + 2 × `step` and so on, and `max` as the last position when the range is not a whole number of steps, as a slider item does for the same entity. The track SHALL follow the finger, and the value shown and sent SHALL be the nearest position.
+
+#### Scenario: Range that is not a whole number of steps
+- **WHEN** the user drags the slider of a number entity with `min` 0, `max` 10 and `step` 3 from the top to the bottom
+- **THEN** the values 10, 9, 6, 3 and 0 are offered
+
+### Requirement: Slider widget feature check
+A slider item SHALL be shown as unsupported when its feature is not in the entity's `features`: light `dim` and `color_temperature`, media player `volume`, cover `position`, climate `target_temperature`. The number's `value` feature is always present. An entity whose features are not loaded yet SHALL be loaded once before the item is judged, and the item SHALL follow a later change of the features.
+
+#### Scenario: Feature removed
+- **WHEN** a slider item is bound to the `position` of a cover whose `features` no longer contain `position`
+- **THEN** it shows the red mark and "—" and sends nothing
+
+### Requirement: Slider widget entity colour
+The colour `entity` SHALL use the light's colour only for a light that has the `color` feature and has reported both `hue` and `saturation`; until then the fill SHALL be neutral.
+
+#### Scenario: Colour not reported yet
+- **WHEN** a slider item with the colour `entity` is bound to a colour light that has not reported `hue` and `saturation`
+- **THEN** the fill is the primary foreground, and takes the light's colour once both are reported
+
+### Requirement: Bar drag from outside the range
+A slider item in the bar style whose entity value lies outside the item's range SHALL start its drag from the nearest end of the range, where the bar shows the value. A drag towards that end SHALL change nothing and send nothing; a drag away from it SHALL change the value from the first position on.
+
+#### Scenario: Value above the range
+- **WHEN** a volume bar has `max` 60, the volume is 80 and the user drags towards the maximum
+- **THEN** no command is sent and the volume stays 80
+
+#### Scenario: Drag back into the range
+- **WHEN** the user drags the same bar a quarter of its length towards the minimum
+- **THEN** the volume 45 is sent on release
+
+### Requirement: Page widget orientation
+A slider item and a number item SHALL be vertical only when the item's `size.height` is greater than its `size.width` in grid cells, whatever the pixel size of a cell on the page's grid.
+
+#### Scenario: Square item on a grid with tall cells
+- **WHEN** a slider item of 2 × 2 cells is on a page with a 6 × 6 grid
+- **THEN** it is drawn horizontal
+
+### Requirement: Unavailable look of page widgets
+Every page widget of an unavailable entity SHALL have the same look: a red link-slash mark of the same size before the label, the label at 50 % opacity, and the value "—" and the other content at 15 % opacity. This SHALL apply to the sensor and select items as it does to the slider and number items.
+
+#### Scenario: Sensor and slider on one page
+- **WHEN** a sensor item and a slider item on the same page show unavailable entities
+- **THEN** both show the red mark, a label at 50 % opacity and "—" at 15 % opacity
+
+#### Scenario: Unavailable select
+- **WHEN** the entity of a select item becomes unavailable
+- **THEN** the item reads "—" instead of its option, with the option and the chevron at 15 % opacity

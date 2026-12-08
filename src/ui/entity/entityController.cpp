@@ -195,6 +195,20 @@ EntityController::EntityController(core::Api* core, const QString& language, con
     qmlRegisterUncreatableType<entity::SelectDeviceClass>("Entity.Select", 1, 0, "SelectDeviceClasses",
                                                           "Enum is not a type");
 
+    // number enums
+    qRegisterMetaType<entity::NumberFeatures::Enum>("Number Features");
+    qRegisterMetaType<entity::NumberStates::Enum>("Number States");
+    qmlRegisterUncreatableType<entity::NumberFeatures>("Entity.Number", 1, 0, "NumberFeatures", "Enum is not a type");
+    qmlRegisterUncreatableType<entity::NumberStates>("Entity.Number", 1, 0, "NumberStates", "Enum is not a type");
+    qmlRegisterUncreatableType<entity::NumberDeviceClass>("Entity.Number", 1, 0, "NumberDeviceClasses",
+                                                          "Enum is not a type");
+
+    // web view enums
+    qRegisterMetaType<entity::WebviewStates::Enum>("Webview States");
+    qmlRegisterUncreatableType<entity::WebviewStates>("Entity.Webview", 1, 0, "WebviewStates", "Enum is not a type");
+    // the `site` property QML hands from a web view entity to the WebView item
+    qRegisterMetaType<uc::webview::WebViewSite>();
+
     QObject::connect(m_core, &core::Api::connected, this, &EntityController::onCoreConnected);
     QObject::connect(m_core, &core::Api::disconnected, this, &EntityController::onCoreDisconnected);
 
@@ -273,6 +287,12 @@ entity::Base* EntityController::createEntityObject(const QString& type, const QS
         case entity::Base::Type::Select:
             return new entity::Select(id, name, m_language, icon, area, deviceClass, enabled, attributes, integrationId,
                                       parent);
+        case entity::Base::Type::Number:
+            return new entity::Number(id, name, m_language, icon, area, deviceClass, enabled, attributes, options,
+                                      integrationId, parent);
+        case entity::Base::Type::Webview:
+            return new entity::Webview(id, name, m_language, icon, area, enabled, attributes, options, integrationId,
+                                       parent);
         default:
             return new entity::Base(id, name, m_language, icon, area, entity::Base::Type::Unsupported, true,
                                     QVariantMap(), integrationId, false, parent);
@@ -678,6 +698,17 @@ void EntityController::connectLazySignals(entity::Base* obj) {
             climate->onUnitSystemChanged(m_unitSystem);
         }
     }
+
+    // Sensor: format of a timestamp and a date — connect then sync to the current settings
+    if (obj->getType() == entity::Base::Type::Sensor) {
+        auto sensor = qobject_cast<entity::Sensor*>(obj);
+
+        if (sensor) {
+            QObject::connect(this, &EntityController::dateTimeFormatChanged, sensor,
+                             &entity::Sensor::onDateTimeFormatChanged);
+            sensor->onDateTimeFormatChanged(m_language, m_timezone, m_clock24h);
+        }
+    }
 }
 
 void EntityController::setAllEntitiesAvailable(bool value) {
@@ -775,9 +806,13 @@ void EntityController::onEntityChanged(const QString& entityId, core::Entity ent
             case entity::Base::Type::Voice_assistant:
                 entityObj->updateFeatures<entity::VoiceAssistantFeatures::Enum>(entity.features);
                 break;
+            case entity::Base::Type::Number:
+                entityObj->updateFeatures<entity::NumberFeatures::Enum>(entity.features);
+                break;
 
             case entity::Base::Type::Sensor:
             case entity::Base::Type::Select:
+            case entity::Base::Type::Webview:
                 // no features, the core sends an empty list
                 break;
             default:
@@ -786,9 +821,42 @@ void EntityController::onEntityChanged(const QString& entityId, core::Entity ent
         }
     }
 
-    if (entity.options.size() > 0) {
+    // the options of a web view in a change event lack its secrets: fetch it instead (refreshWebviewOptions())
+    if (entity.optionsProvided && entityObj->getType() == entity::Base::Type::Webview &&
+        !entity::Webview::secretsInOptions(entity.options)) {
+        refreshWebviewOptions(entityId);
+        return;
+    }
+
+    // empty options of a change event still count: removing the last user override leaves no options
+    if (entity.optionsProvided || entity.options.size() > 0) {
         entityObj->updateOptions(entity.options);
     }
+}
+
+void EntityController::refreshWebviewOptions(const QString& entityId) {
+    const int id = m_core->getEntity(entityId);
+    if (id < 0) {
+        return;
+    }
+    m_webviewRefreshRequests.insert(entityId, id);
+
+    m_core->onResponseWithErrorResult(
+        id, &core::Api::respEntity,
+        [this, entityId, id](core::Entity entity) {
+            if (m_webviewRefreshRequests.value(entityId, -1) != id) {
+                qCDebug(lcEntityController()) << "Dropping the answer of an earlier web view fetch:" << entityId;
+                return;
+            }
+            m_webviewRefreshRequests.remove(entityId);
+            onEntityChanged(entityId, entity);
+        },
+        [this, entityId, id](int code, QString message) {
+            if (m_webviewRefreshRequests.value(entityId, -1) == id) {
+                m_webviewRefreshRequests.remove(entityId);
+            }
+            qCWarning(lcEntityController()) << "Cannot get the web view options:" << entityId << code << message;
+        });
 }
 
 void EntityController::onEntityDeleted(const QString& entityId) {
@@ -990,10 +1058,15 @@ void EntityController::onEntityCommand(const QString& entityId, const QString& c
         }
     }
 
-    // madalone (Mod 5/6): every command reaching here comes from a user action. The keeper arms its idle
+    // madalone (Mod 5/6): a command reaching here comes from a user action. The keeper arms its idle
     // window for media-control commands, the phantom-wake suppressor takes any command as wake-press
     // evidence. Emitted before the duplicate check below, so a repeated press still counts.
-    emit entityCommandIssued(entityId, command);
+    // madalone (v1.7.0): but not the remote.stop_send the UI sends by itself when it ends the touch holds
+    // (cancelTouchHolds(), new in upstream 0.88: the remote goes to sleep, or our screensaver opens). That is no
+    // user action. A stop_send from a release still counts, as it did up to v1.6.6.
+    if (!m_cancellingTouchHolds) {
+        emit entityCommandIssued(entityId, command);
+    }
 
     pendingCommand pendingCmd;
     pendingCmd.entityId = entityId;
@@ -1075,7 +1148,11 @@ void EntityController::retrySendAttempt(const QString& commandId) {
             }
 
             qCDebug(lcEntityController()) << "Command executed successfully" << commandId << "attempt" << attemptCount;
+            const pendingCommand executed = current.value();
             removePendingCommand(commandId);
+            if (entity::Base* e = m_entities.value(executed.entityId)) {
+                e->commandFinished(executed.command, executed.params, true);
+            }
         },
         // failure
         [this, commandId, id](int code, QString message) { handleCommandFailure(commandId, id, code, message); });
@@ -1118,6 +1195,11 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
             retrySendAttempt(commandId);
         });
         return;
+    }
+
+    // the command failed for good: the entity stops showing what it expected the command to do
+    if (entity::Base* failed = m_entities.value(live.entityId)) {
+        failed->commandFinished(live.command, live.params, false);
     }
 
     // we ignore voice commands as they have their own error handling
@@ -1217,6 +1299,13 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
 void EntityController::onLanguageChanged(QString language) {
     m_language = language;
     emit languageChanged(m_language);
+    emit dateTimeFormatChanged(m_language, m_timezone, m_clock24h);
+}
+
+void EntityController::onTimeFormatChanged(const QString& timezone, bool clock24h) {
+    m_timezone = timezone;
+    m_clock24h = clock24h;
+    emit dateTimeFormatChanged(m_language, m_timezone, m_clock24h);
 }
 
 void EntityController::onUnitSystemChanged(Config::UnitSystems unitSystem) {
@@ -1255,6 +1344,17 @@ void EntityController::onResumeTimerTimeout() {
     emit resumewindowChanged();
     emit resumePendingChanged();
     qCDebug(lcEntityController()) << "Resume timer disabled";
+}
+
+void EntityController::cancelTouchHolds() {
+    // madalone (v1.7.0): the commands this sends are not user activity (onEntityCommand)
+    m_cancellingTouchHolds = true;
+    for (entity::Base* e : qAsConst(m_entities)) {
+        if (auto remote = qobject_cast<entity::Remote*>(e)) {
+            remote->cancelTouch();
+        }
+    }
+    m_cancellingTouchHolds = false;
 }
 
 void EntityController::onPowerModeChanged(core::PowerEnums::PowerMode powerMode) {

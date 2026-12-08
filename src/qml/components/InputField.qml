@@ -46,8 +46,12 @@ Rectangle {
     // Neighbours in a keypad focus chain. An attached property (KeyNavigation) can only be set on
     // the item that declares it, so a form sets these instead of inputField.KeyNavigation.*.
     // DPAD_MIDDLE on the field is its Return key and submits through inputField.onAccepted.
+    // Left and right move the caret first: the field hands them to navLeft / navRight only at the
+    // start / end of its text (QQuickTextInput::keyPressEvent ignores them there).
     property Item navUp: null
     property Item navDown: null
+    property Item navLeft: null
+    property Item navRight: null
 
     // bring the on-screen keyboard up whenever the field gains the focus (a form walked with the
     // d-pad); Button / Switch / Checkbox hide it again when they take the focus
@@ -102,9 +106,22 @@ Rectangle {
         target: keyboard
 
         function onClosed() {
-            inputField.focus = false;
+            // A form that manages its focus (ButtonNavigation.manageFocus) hands a focus that left its
+            // controls back to the control the user was last on, this field, and a field that follows
+            // the focus would bring the keyboard right back up: the hide key did nothing in the WiFi
+            // password dialog. The container keeps the focus instead and passes the d-pad on.
+            if (inputFieldContainer.keyboardFollowsFocus && inputField.activeFocus) {
+                inputFieldContainer.forceActiveFocus();
+            } else {
+                inputField.focus = false;
+            }
         }
     }
+
+    KeyNavigation.up: inputFieldContainer.navUp
+    KeyNavigation.down: inputFieldContainer.navDown
+    KeyNavigation.left: inputFieldContainer.navLeft
+    KeyNavigation.right: inputFieldContainer.navRight
 
     Components.Selectable {
         selected: inputField.activeFocus
@@ -128,6 +145,8 @@ Rectangle {
 
         KeyNavigation.up: inputFieldContainer.navUp
         KeyNavigation.down: inputFieldContainer.navDown
+        KeyNavigation.left: inputFieldContainer.navLeft
+        KeyNavigation.right: inputFieldContainer.navRight
 
         onFocusChanged: {
             inputFieldContainer.border.width = focus ? 1 : 0;

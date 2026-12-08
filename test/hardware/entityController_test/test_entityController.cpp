@@ -56,6 +56,7 @@
 #include "../../../src/config/config.h"
 #include "../../../src/ui/entity/entityController.h"
 #include "../../../src/ui/entity/mediaPlayer.h"
+#include "../../../src/ui/entity/remote.h"
 #include "../../../src/ui/notification.h"
 #include "../mock_core_api.h"
 
@@ -505,6 +506,44 @@ class EntityControllerTest : public QObject {
         QCOMPARE(uc::test::MockCoreRecorder::entityCommandCallCount(), 1);
         QCOMPARE(spies.total(), 0);
         QCOMPARE(voiceErrors.count(), 0);
+    }
+
+    // 14b. v1.7.0: a command counts as user activity (entityCommandIssued: Mod 5, Mod 6, ScreenOffSync), a
+    //      remote.stop_send from a release included, as up to v1.6.6. But not the remote.stop_send the UI sends by
+    //      itself when it ends the touch holds (upstream 0.88's cancelTouchHolds(): the remote goes to sleep, or our
+    //      screensaver opens). The command itself is still sent.
+    void test_stopSendOfACancelledTouchHold_isNoUserActivity() {
+        const QString    id = QStringLiteral("hass.main.remote.living_room");
+        uc::core::Entity entity;
+        entity.id = id;
+        entity.type = QStringLiteral("Remote");
+        entity.name = {{QStringLiteral("en"), QStringLiteral("Living room")}};
+        entity.attributes = {{QStringLiteral("state"), QStringLiteral("ON")}};
+        m_controller->onEntityAdded(entity);
+        auto* remote = qobject_cast<uc::ui::entity::Remote*>(m_controller->get(id));
+        QVERIFY(remote);
+
+        QSignalSpy issued(m_controller, &uc::ui::EntityController::entityCommandIssued);
+
+        // a release: counted, as before
+        m_controller->onEntityCommand(id, QStringLiteral("remote.stop_send"), {});
+        QCOMPARE(issued.count(), 1);
+
+        // a finger holds a page button: the hold starts and repeats the command (counted: the user does that)
+        remote->touchPressed(QStringLiteral("page1.button1"), QStringLiteral("VOLUME_UP"), {}, false);
+        QTRY_VERIFY_WITH_TIMEOUT(issued.count() >= 2, 3000);
+        QCOMPARE(issued.last().at(1).toString(), QStringLiteral("remote.send"));
+
+        // the UI ends the hold by itself: stop_send goes to the core, and is no user activity
+        const int issuedBefore = issued.count();
+        const int sentBefore = uc::test::MockCoreRecorder::entityCommandCallCount();
+        m_controller->cancelTouchHolds();
+        QCOMPARE(uc::test::MockCoreRecorder::entityCommandCallCount(), sentBefore + 1);
+        QCOMPARE(issued.count(), issuedBefore);
+
+        // and the next command counts again
+        m_controller->onEntityCommand(id, QStringLiteral("remote.stop_send"), {});
+        QCOMPARE(issued.count(), issuedBefore + 1);
     }
 
     // 15. Pop-ups off: a failure the core answers later. 408 (no answer in time) is neutral like 503; a refused
