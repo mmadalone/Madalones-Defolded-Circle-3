@@ -411,7 +411,7 @@ If ~15 exchanges pass without shipping: pause, summarize, ask whether to continu
 | AP-UC-50 | ⚠️ | Audit-derived remediation shipped without re-verifying the audit's claim (LOC, code path, or architectural assumption may be stale). v1.4.26 → v1.4.33: chased a GridLayout perf hypothesis the audit named; actual cause was upstream Slider's `Repeater.model`. Memo: `feedback_verify_audit_before_remediation.md`. | §1.7, §1.8 |
 | AP-UC-51 | ⚠️ | Symptom fix landed before root cause was empirically confirmed (Logdy capture, probe log, or repro test). v1.4.37 → v1.4.38: a CI-test fix shipped on a wrong assumption about `InputHandler` dispatch path; symptom (red CI) was treated as cause. Confirm the fix actually addresses the failing premise before tagging. | §1.5 |
 | AP-UC-52 | ⚠️ | New `Q_INVOKABLE`/signal/slot/`Q_PROPERTY` accessor added to a `Q_OBJECT` class that has a `test/hardware/mock_*.cpp` stub but no corresponding stub for the new symbol. moc generates a metacall reference; the test binary fails to link with `undefined reference to ...`. v1.4.39 case study: Phase 0's `Q_INVOKABLE void Api::probeRestAuth()` (commit `9af426a`) was a local-only build per audit Q2 — never went through CI's Hardware-tests workflow. The M1 push tagged for v1.4.39 surfaced the missing stub, blocked the tag until `fa3c11d` added a no-op `void Api::probeRestAuth() {}` to `mock_core_api.cpp`. Pattern check: any new MOC-instrumented member on a class with a stubbed test counterpart needs a parallel stub. | §6 |
-| AP-UC-53 | ⚠️ | Trusting `qgetenv("UC_*")` to return a non-empty value without a fallback. Only `UC_CONFIG_HOME` and `UC_DATA_HOME` are contractually documented for custom-UI installs; everything else is a de-facto runtime convention the firmware can change between releases. v1.4.41 case study: firmware 2.9.2 ships with `UC_SOUND_EFFECTS_PATH` empty for custom-UI launches, silencing all UI sound effects. Mitigation: provide a fallback to `$UC_CONFIG_HOME` for any env that gates a feature. | §13.7 |
+| AP-UC-53 | ⚠️ | Trusting `qgetenv("UC_*")` to return a non-empty value without a fallback. Only `UC_CONFIG_HOME` and `UC_DATA_HOME` are contractually documented for custom-UI installs; everything else is a de-facto runtime convention the firmware can change between releases. v1.4.41 case study: firmware 2.9.2 ships with `UC_SOUND_EFFECTS_PATH` empty for custom-UI launches, silencing all UI sound effects. Mitigation: provide a fallback inside the app (a Qt resource) for any env that gates a feature. | §13.7 |
 | AP-UC-54 | ❌ | Calling `SoundEffects.play()` on the same JS tick as a heavy QML/GPU operation (Loader async load, large Repeater instantiation, shader compile, large texture upload). The main thread saturates and starves the audio thread, producing audible ALSA buffer underruns. v1.4.40 dock chime case study. Mitigation: defer the heavy operation by ≥ 250 ms via single-shot Timer, OR use AP-UC-56's pattern (audio fires from popup.onOpened after heavy work is done). | §13.8, §13.10 |
 | AP-UC-55 | ❌ | Auto-opening a Popup in response to firmware-pushed initial state during the first 1-2 s of QML load — Popup parent attachment, InputController, and ButtonNavigation aren't fully wired yet, so the popup opens but is undismissible. v1.4.41 boot-while-docked case study. Mitigation: 3 s startup grace flag + 2 s deferred activation during the grace window. | §13.9 |
 | AP-UC-56 | ℹ️ | Reverse pattern of AP-UC-54 — fire audio from `Popup.onOpened` instead of before/during the popup load. Eliminates contention without requiring a grace-timer-tuned-per-chime; trade-off is dock-to-first-audio latency rises from 0 ms to the screensaver's load plus its 300 ms fade-in: about 450 ms in the v1.4.43 measurement (firmware 2.9.2), longer when the Matrix glyph atlas has to be built first (3.7 s from the Matrix item's creation to its first frame in the heaviest of four setups measured on 2026-04-14: Rainbow+, Kana, font size 39, Rain layers on). v1.4.43 reference implementation: `Config.dockChimeAfterScreensaver` toggle; the dock flag is set only while no screensaver item exists yet (v1.6.4 Close on wake change, §13.10). Use when (a) audio is bound to a popup-opening trigger, AND (b) audio's exact timing relative to the physical event isn't critical. | §13.10 |
@@ -599,7 +599,7 @@ MyRenderer::MyRenderer(QQuickItem *parent) : QQuickItem(parent) {
 - Add font loader alongside `loadCJKFont()` (same pattern, ~15 lines).
 - Atlas provides UV lookup per `(glyphIndex, brightnessLevel)`.
 - Atlas rebuild is ~50-150ms on ARM — acceptable for mood transitions, NOT per-frame. (AP-UC-20)
-- Font bundled in `deploy/config/`, subsetted via `pyftsubset`.
+- Font in `resources/screensaver/`, listed in `resources/qrc/fork-assets.qrc` (inside the app, loaded from `:/fonts/`), subsetted via `pyftsubset`.
 
 ### §7.4 Thread safety and the render sync point
 
@@ -786,7 +786,7 @@ src/qml/components/overlays/              Shared overlay components
 src/qml/settings/settings/
   {Feature}.qml                             Settings page entry
   {feature}/                                Settings sub-pages
-deploy/config/                             Bundled assets (fonts)
+resources/sounds/, resources/screensaver/  Sounds and font, inside the app (resources/qrc/fork-assets.qrc)
 src/qml/components/{feature}/art/         Art assets (compiled to qrc)
 ```
 
@@ -1056,17 +1056,16 @@ UCR3 firmware passes a small set of env vars to launched processes — `UC_CONFI
 // Read the env var first (forward-compat: env wins if firmware restores it).
 QByteArray effectsDir = qgetenv("UC_SOUND_EFFECTS_PATH");
 if (effectsDir.isEmpty()) {
-    // Fall back to a path we control — bundled assets in deploy/config/
-    // surface at $UC_CONFIG_HOME at runtime, which is documented (only
-    // UC_CONFIG_HOME and UC_DATA_HOME are contracted by the install spec).
-    effectsDir = qgetenv("UC_CONFIG_HOME");
+    // Fall back to a path we control: the sounds inside the app
+    // (resources/qrc/fork-assets.qrc). Up to v1.6.6 this was $UC_CONFIG_HOME.
+    effectsDir = ":/sounds";
 }
 m_soundEffects = new SoundEffects(... effectsDir ...);
 ```
 
-**Rule:** for every `qgetenv("UC_*")` call where an empty value would silently break a feature, either (a) document the dependency explicitly in CUSTOM_FILES.md and accept the risk, or (b) provide a fallback path the bundle controls. Memos: `project_uc3_rest_auth_mechanism.md` (similar lesson re: Bearer not being declared but accepted), the v1.4.40/v1.4.41 audio-restore work in CHANGELOG.
+**Rule:** for every `qgetenv("UC_*")` call where an empty value would silently break a feature, either (a) document the dependency explicitly in CUSTOM_FILES.md and accept the risk, or (b) provide a fallback inside the app. Memos: `project_uc3_rest_auth_mechanism.md` (similar lesson re: Bearer not being declared but accepted), the v1.4.40/v1.4.41 audio-restore work in CHANGELOG.
 
-**Bundle layout caveat:** `deploy/config/` cannot contain sub-directories — firmware install endpoint rejects with `400 "Could not extract archive"` despite the OpenAPI spec only documenting `./bin`, `./config`, `./data` as allowed top-level dirs (silent on sub-directory rules). Bundle resources flat alongside whatever's already there (font, screensaver json, wav files all coexist in `deploy/config/`).
+**Bundle layout caveat (v1.7.0):** never put a `config/` or `data/` folder into the install bundle. Firmware 2.15.0 and newer replace the installed folder with the bundle's, and `config.ini` in `config/` holds every setting the app keeps itself: an install would reset them all. Files the app needs go inside the app as Qt resources. `tools/check_bundle.py` refuses such a bundle.
 
 ### §13.8 Audio path: don't run heavyweight QML async loads on the same JS tick as `SoundEffects.play()` (AP-UC-54)
 

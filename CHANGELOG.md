@@ -9,30 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # Fork releases (Madalone's Defolded Circle 3)
 
-Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.88.0`.
+Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.89.0`.
 
-## Unreleased
+## Unreleased (v1.7.0)
 
-Built on Unfolded Circle's UI 0.88.0, the UI of firmware 2.14.0 (v1.6.6 and earlier: 0.84.0). Installs on firmware
-2.12.0 or newer, as before. Checked in the tests, in the desktop simulator and on a remote with firmware 2.14.0.
+Built on Unfolded Circle's UI 0.89.0, the UI of firmware 2.15.0 (v1.6.6 and earlier: 0.84.0). Installs on firmware
+2.12.0 or newer, as before. Checked in the tests, in the desktop simulator and on a remote with firmware 2.14.0 and
+2.15.0. Not tried on a remote yet: the new widgets, the touch slider in an activity without a slider setting, the two
+new icon and artwork switches and the HOME button of a web page.
 
 ### Added
 
-Everything Unfolded Circle added to its UI from 0.85.0 to 0.88.0. The full list is in their entries further down
-(`v0.85.0` to `v0.88.0`). In short:
+Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list is in their entries further down
+(`v0.85.0` to `v0.89.0`). In short:
 
 - **Web views**: a web page as a tile, as a widget on an activity page, or on the whole screen, with Settings → Web
   view for its options.
 - **Page backgrounds**: a full-screen background image for an activity or remote page, set in the web configurator.
-- **Number entities**, and **slider and number widgets** on activity pages. A number can be the target of the touch
-  slider, and so can a light's colour temperature.
+- **Number entities**, and **slider, number, toggle and colour wheel widgets** on activity pages (the toggle also on
+  the pages of a remote). A number can be the target of the touch slider, and so can a light's colour temperature.
 - **Holding an on-screen button of a remote repeats its command**, like a held physical button.
-- **"Selection background"** under Settings → Display & Brightness: how strong the background of the selected tile
-  or menu entry is, in five steps. Upstream's default is one step weaker than before, so their lists look a little
+- **Settings → User interface has three new rows**: "Dim icons when off" and "Shrink paused artwork" (both on by
+  default), and "Selection background": how strong the background of the selected tile or menu entry is, in five
+  steps. Upstream's default is one step weaker than before, so their lists look a little
   darker when selected. Our own settings rows use the focus ring and look as they did.
 - **SVG icons** for custom and TV channel icons.
 - **The 0–9, # and \* icons are drawn again.** Our builds since v1.6.0 lacked them.
 - Sensors with a time stamp, a date or a duration show a readable value.
+- In the web configurator: how dark a page's background image is, whether the media widget of an activity shows its row
+  of buttons, and what HOME does on a full-screen web page (also in Settings → Web view; holding HOME always leaves
+  the page).
+- A Slovak translation and keyboard.
 
 ### Changed
 
@@ -44,22 +51,39 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.88.0. The full list 
 - **The touch slider's two new targets leave the slider to the screensaver**, as the other four do: with a number or
   a light's colour temperature as the target, the slider does nothing behind the screensaver, and a slide under way
   ends when the screensaver opens.
-- **"Show offline banners" also covers the slider and number widgets**: switched off, a widget of an unavailable
-  device shows no "… is unavailable" banner, like a tile or a button.
+- **"Show offline banners" also covers the new widgets**: switched off, a widget of an unavailable device shows no
+  "… is unavailable" banner, like a tile or a button.
+- **A finger on a slider or colour wheel widget stops controlling the device when the screensaver opens over it.**
+  Upstream's widgets went on sending commands behind the screensaver until the finger was lifted.
 - A button mapped to an IR command sends a short press when it is released and repeats only while held (upstream
   0.88.0, see their entry).
 
 ### Fixed
 
+- **Installing an update keeps your settings on firmware 2.15.0.** Since that firmware an install replaces the folder
+  with this UI's settings when the download brings a folder of its own, and ours did (the sounds and a font were in
+  it): installing v1.6.6 there puts Screensaver, User interface, Touch Slider, the dock chime and our options under
+  Power Saving back to their defaults. The sounds and the font are inside the app now. Checked on a remote with
+  firmware 2.15.0, with a first install, a restart and an install over it.
+  - Going back to v1.6.6 or older on firmware 2.15.0 still resets the settings.
+- **Hidden messages can be typed again.** From v1.6.0 to v1.6.6 a tap on the text field made the on-screen keyboard
+  open and close about twice a second, and no text could be entered. The field now moves above the keyboard, and BACK
+  or HOME closes the keyboard before it leaves the page.
+- **The touch slider works in an activity for which no slider was set up** (upstream's 0.89.0): it changes, for
+  example, the volume of the activity's media player. It did nothing there.
+- Tiles no longer stay without a name and state when the remote answers slowly after a start (upstream's 0.89.0).
 - Upstream's fix for **a black screen that no button and no touch could leave**, after closing an entity screen
   opened on top of another screen (their 0.86.0).
 - The "Join other" button at the end of the WiFi network list is fully shown again (their 0.85.1).
 
 ### Limits
 
-- **What the new features need from the firmware is Unfolded Circle's matter.** Their docs name two things: SVG icons
-  are supported from firmware 2.13.0, and web views need the firmware's web view library; without it "Web view" is
-  not in the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
+- **What the new features need from the firmware is Unfolded Circle's matter.** Their docs name some: SVG icons are
+  supported from firmware 2.13.0, the toggle widget needs 2.15.0, and the colour wheel widget and the HOME button of a
+  web page a firmware that knows them. Web views need the firmware's web view library; without it "Web view" is not in
+  the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
+- **An update on firmware 2.12.0 to 2.14.0** is expected to keep the settings, as every update did there. This was not
+  tried with the new download, as the maintainer's remote can't go back to an older firmware.
 - **A web view left open under the screensaver** keeps running. A dialog of its page (an alert, a question, a login)
   can then appear over the screensaver and take the buttons until it is answered. And if the on-screen keyboard was
   up when the screensaver opened, OK and the d-pad pressed on the screensaver also reach the page.
@@ -74,7 +98,29 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.88.0. The full list 
 
 ### Developer notes
 
-- **The merge.** `refs/upstream-public/v0.88.0` into v1.6.6, merge base still `781882a` (v0.84.0): 56 upstream
+- **The bundle has no `config/` folder.** `POST /api/system/install/ui` of firmware 2.15.0 (Core API 0.62.0): "`./config`
+  and `./data` of an installed custom UI are kept when the archive has none." With one it replaces the installed
+  folder, where `config.ini` is. The 16 sounds are in `resources/sounds/`, the rain's katakana font and its licence in
+  `resources/screensaver/`, both in the app through `resources/qrc/fork-assets.qrc`. `SoundEffects` gets `:/sounds`
+  when `UC_SOUND_EFFECTS_PATH` is empty; `QSoundEffect` of the static Qt 5.15.19 loads all 16 from `qrc:`.
+  `tools/check_bundle.py` refuses `config/` and `data/`, and looks for every file of the `.qrc` and for the string
+  `:/sounds` in the binary. Tests: `test/hardware/sounds_test/`, `test_the_font_is_inside_the_app` in
+  `test/screensaver_real/`. `deploy/config/charging_screen.json` had no reader and is gone.
+- **The Hidden messages field** (`MessageSection.qml`) used `InputField`'s default `moveInput`, `main.qml`'s
+  full-screen input panel, which fights over the focus with a page that manages it (upstream's `WebViewTest.qml`
+  describes the loop). It has `moveInput: false` and `keyboardFollowsFocus: true` now. Test:
+  `test/webview/test_hidden_messages_keyboard.cpp`, the real page with the real Qt Virtual Keyboard.
+- **The 0.89.0 merge.** Merge base `5340e1a` (v0.88.0), 22 upstream commits, three conflicts. `MediaComponent.qml`:
+  upstream's `hasShuffle` / `hasRepeat` / `hasBrowse` / `hasSources`, each also asking our switch for that button.
+  `Ui.qml`: upstream's three rows after "Coverflow in media browser", then ours. `en_US.ts`: upstream's side, then
+  regenerated with lupdate and compared by message set (27 messages of ours sat inside the conflicts).
+  - The new `ToggleWidget.qml` and `ColorWheelWidget.qml` use `showUnavailableBanner()`. This was the second merge
+    that brought widgets with a plain toast, so `tools/check_unavailable_banner.py` (CI job "Unavailable banner
+    setting") now finds the next one.
+  - `ColorWheelWidget.qml` and `SliderWidget.qml` end a drag when `screensaverActive` becomes true. `enabled: false`
+    does not end the drag of a pressed `MouseArea` in Qt 5.15 (a test showed it).
+  - Tests: `test/ui/test_fork_page_widgets.cpp`, `test/qml/tst_user_interface_page.qml`.
+- **The 0.88.0 merge.** `refs/upstream-public/v0.88.0` into v1.6.6, merge base still `781882a` (v0.84.0): 56 upstream
   commits, 338 files, 32 changed on both sides, 10 textual conflicts. `.gitignore`, `test/CMakeLists.txt` and the
   declarations in `test/ui/test_entity_controller.cpp`: both sides. `en_US.ts`: upstream's hunks, then our strings
   checked by message set. `TouchSliderBrightness.qml`: theirs (the same `Math.round` fix). `mediaPlayer.h`: their
@@ -114,7 +160,8 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.88.0. The full list 
   from a compiler define. A local rebuild with another `UC_BUILD_VERSION` no longer keeps the old version string.
 - **Core messages upstream's UI now sends at every connect:** `set_ui_info` and `get_webview_cfg`. A core that does
   not know them answers 400 and the UI logs one warning each (seen in the desktop simulator, whose core is older).
-- **Results** (local): `logs/catchup-0.88/out/cmake_m2/` (upstream's programs through `ctest`),
+- **Results** (local): 0.89.0 and the two fixes `logs/catchup-0.89/g1_*.console`, the simulator
+  `logs/fw_2.15.0/ui_on_core/`, the remote `logs/catchup-0.89/fix-test/STEPS.md`; 0.88.0 `logs/catchup-0.88/out/cmake_m2/` (upstream's programs through `ctest`),
   `logs/catchup-0.88/m2_qml.console`, `m2_real.console`, `m1_integration.console`, `m1_matrix.console`,
   `m3_hw.console`; the simulator comparison with v1.6.6: `logs/catchup-0.88/sim_compare.md`.
 

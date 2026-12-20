@@ -23,7 +23,7 @@ git fetch upstream refs/tags/vX.Y.Z:refs/upstream-public/vX.Y.Z   # the upstream
 git diff --name-status refs/upstream-public/vX.Y.Z HEAD
 ```
 
-As of the 0.88 catch-up (v1.7.0, unreleased; upstream v0.88.0): 77 upstream files modified, 3 removed (`.github/dependabot.yml`,
+As of the 0.89 catch-up (v1.7.0, unreleased; upstream v0.89.0): 79 upstream files modified, 3 removed (`.github/dependabot.yml`,
 `.github/workflows/openspec-version.yml`, the `CLAUDE.md` symlink), the rest of the tree is upstream's or ours. v1.6.3's
 Messages settings modified four of them for the first time (`src/ui/notification.{h,cpp}`,
 `src/qml/components/Notification.qml`, `src/qml/components/entities/Base.qml`). v1.6.4 modifies none for the first
@@ -42,11 +42,12 @@ added between v0.85.0 and v0.88.0: `src/qml/components/TouchSliderNumber.qml` an
 through `showUnavailableBanner()`), and `test/ui/test_screen_stack.cpp`, `test/webview/test_webview_home.cpp`,
 `test/ui/CMakeLists.txt` and `test/webview/CMakeLists.txt` (the stand-ins for our QML modules, `test/ui/forkMainQmlStubs.h`;
 counted on 2026-12-07 with `git diff --name-status refs/upstream-public/v0.88.0` on the merge's working tree: 77 `M`,
-3 `D`; the 69 files of v1.6.6 are all still on the list).
+3 `D`; the 69 files of v1.6.6 are all still on the list). The 0.89 catch-up (v1.7.0) adds two, which makes 79, both new
+in upstream v0.89.0: `src/qml/components/ToggleWidget.qml` and `ColorWheelWidget.qml` (counted on 2026-12-20).
 
 | Area | Upstream files | What we keep | Conflict risk |
 |---|---|---|---|
-| Build | `remote-ui.pro`, `resources/qrc/main.qrc`, `.gitignore` | Our sources and QML in HEADERS / SOURCES / qrc; `VERSION` in sync with `deploy/release.json`; extra warning flags; ignore entries (incl. `CLAUDE.md`) | High |
+| Build | `remote-ui.pro`, `resources/qrc/main.qrc`, `.gitignore` | Our sources and QML in HEADERS / SOURCES / qrc; `resources/qrc/fork-assets.qrc` in `RESOURCES` (v1.7.0: the sounds and the rain's font; `tools/check_bundle.py` misses them in the binary if the line is lost); `VERSION` in sync with `deploy/release.json`; extra warning flags; ignore entries (incl. `CLAUDE.md`) | High |
 | CI | `.github/workflows/build.yml` | Rebuilt on upstream's v0.84.0 file for v1.6.6, so upstream's pins, read-only token and concurrency merge in from now on. Ours, each marked `# madalone`: the push trigger (every branch but i18n) with five more paths, no path filter on pull requests, the `release_dry_run` input, the `version-sync-check` job, `tests` (calls our `test.yml`) in place of upstream's `unit-tests`, the matrix (UCR3 naming, both images pinned by digest, the x64 build on manual runs too), the install-bundle staging and `tools/check_bundle.py`, no conventional-changelog steps, and two release jobs, `release-dev` (unsigned) and `release` (signed), that publish with `gh` in place of upstream's one with `softprops/action-gh-release`. Two behaviours differ from upstream's on purpose: a manual run publishes nothing (upstream's manual run on `main` published a Development Build), and a release's notes are its CHANGELOG section alone, without GitHub's generated notes. See "Workflows after a merge" below | Medium |
 | Start-up | `src/main.cpp` | MatrixRain / Palettes registration; `ScreensaverConfig` built after `hwController` and before `uiController`; keeper + suppressor wiring; `ScreenOffSync` input; `DevDockToggle` in DEV; the Messages switches pushed into `Notification::setErrorFeedback` and `Notification::setUnavailableBanners` before the UI loads and on every change; Close on wake and the Undock delay pushed into `UndockCheck` at start-up and on every change, and the charger once at start-up (v1.6.5; without them it stays at Never and never runs) | High |
 | Settings store | `src/config/config.{h,cpp}` | Our Q_PROPERTYs: phantom wake, keep awake, dock chime, media buttons (v1.4.8), volume overlay, WiFi chip, Messages (`showErrorPopups`, `showErrorBanner`, `errorBannerSec`, `showUnavailableBanners`, `otherBannerSec`, keys `ui/<name>`) | High |
@@ -54,10 +55,10 @@ counted on 2026-12-07 with `git diff --name-status refs/upstream-public/v0.88.0`
 | Hardware | `src/hardware/hardwareController.{h,cpp}`, `src/system/battery.h`, `src/system/wifi.{h,cpp}` | Keeper / suppressor construction and wiring; `ScreenOffSync` (v1.6.2) and `UndockCheck` (v1.6.5), built after them: `ScreenOffSync` connected to Power and the touch slider, `UndockCheck` to Power, Battery and the core's `disconnected`, and its `closeRequested` to `PhantomWakeSuppressor::onQuickUndock` (v1.6.5: a close by the quick undock check counts as activity for the phantom-wake check), both registered as the QML singletons `ScreenOffSync 1.0` / `UndockCheck 1.0` that the screensaver's QML imports, with `getScreenOffSync()` / `getUndockCheck()`; `Battery::instance()`; WiFi W1 (WoWLAN shown), W2 link fields, W4 reassociate, W6 30 s poll, W13 diagnostics | High: upstream reworks Wi-Fi often |
 | Entities | `src/ui/entity/entityController.{h,cpp}`, `src/ui/entity/mediaPlayer.{h,cpp}` | Mod 5 hook in `connectLazySignals` (only players a screen asked for), `entityCommandIssued` (since v1.7.0 not emitted while `cancelTouchHolds()` runs: `m_cancellingTouchHolds`, set around upstream's loop), `LOW_POWER` in the wake flag; `hide_volume_overlay` (since v1.7.0 read in upstream's `MediaPlayer::applyOptions()`, our own `updateOptions()` is gone); browse-thumbnail preview on the artwork pipeline; the Messages block in `handleCommandFailure` (after the wake-up resend, the `voice_start` hand-off, the repeat drop and the entity-name lookup, just before `switch (code)`: with the pop-ups off, remove the pending command and show the error banner instead); in `refuseUnavailableEntity` (an activity's button mapping to an unavailable entity) `Notification::createUnavailableBanner` instead of `createNotification`, so "Show offline banners" can hide the "%1 is unavailable" toast | **High: conflicted on every merge so far.** Upstream keeps reworking wake/standby and artwork; the failure path is where upstream would land non-blocking command errors (see below) |
 | Notifications | `src/ui/notification.{h,cpp}`, `src/qml/components/Notification.qml` | Messages: static `setErrorFeedback` / `errorPopupsEnabled` / `createErrorBanner` and the `errorBannerCreated` signal, `Q_INVOKABLE bannerInsteadOfPopUp()` for QML; static `setUnavailableBanners` / `createUnavailableBanner` (the "%1 is unavailable" toast through `createNotification`, only while its switch is on) and `Q_INVOKABLE showUnavailableBanner()` for QML; the toast's handler moved into `show(message, warning, durationMs)` with a per-message `displayMs` (was a fixed 4000): `onNotificationCreated` with "Other banner duration", the new `onErrorBannerCreated` with "Error banner duration". No filter in QML: whether a toast is created is decided in C++ | Medium: our hunks replace upstream's whole toast handler |
-| Input, sound, UI | `src/ui/inputController.{h,cpp}`, `src/ui/soundEffects.{h,cpp}`, `src/ui/uiController.{h,cpp}`, `src/logging.{h,cpp}` | `touchDetected` (the idle screensaver's timer, Mod 6 and, since v1.6.2, the screen-off sync); since v1.6.5 `Q_INVOKABLE dropPendingKeys(QObject* owner)` and its block in the KeyPress branch of `eventFilter()`, between `cancelDeferredRelease(key);` and `const bool activated` (the keys a closing screensaver still has down; a block of ours in the middle of an upstream function, a deliberate exception to STYLE_GUIDE §3.5, because it has to run after that cancel and before the keypad state; it relies on upstream's `m_keyOwner[key] = owner;`, `m_keyOwner.take(key)` and `emit keyReleasedFor(owner.data(), mappedKey);`: see "Key navigation (v1.6.5)" below for the departures and the checks); bundled sounds, dock-chime variants, `UC_SOUND_EFFECTS_PATH` fallback; EntityController accessor; the Messages block in `onIntegrationError` (the error banner instead of the "%1 error" pop-up); `lcScreensaver` | Medium |
+| Input, sound, UI | `src/ui/inputController.{h,cpp}`, `src/ui/soundEffects.{h,cpp}`, `src/ui/uiController.{h,cpp}`, `src/logging.{h,cpp}` | `touchDetected` (the idle screensaver's timer, Mod 6 and, since v1.6.2, the screen-off sync); since v1.6.5 `Q_INVOKABLE dropPendingKeys(QObject* owner)` and its block in the KeyPress branch of `eventFilter()`, between `cancelDeferredRelease(key);` and `const bool activated` (the keys a closing screensaver still has down; a block of ours in the middle of an upstream function, a deliberate exception to STYLE_GUIDE §3.5, because it has to run after that cancel and before the keypad state; it relies on upstream's `m_keyOwner[key] = owner;`, `m_keyOwner.take(key)` and `emit keyReleasedFor(owner.data(), mappedKey);`: see "Key navigation (v1.6.5)" below for the departures and the checks); our sounds, dock-chime variants, the fallback for an empty `UC_SOUND_EFFECTS_PATH` (since v1.7.0 `:/sounds` inside the app, and `soundUrl()` in `soundEffects.cpp`; the divergence is under "Sound effects" below); EntityController accessor; the Messages block in `onIntegrationError` (the error banner instead of the "%1 error" pop-up); `lcScreensaver` | Medium |
 | Main window | `src/qml/main.qml`, `src/qml/components/ChargingScreen.qml` | The screensaver Loader block: dock chime (`_nextOpenViaDock`, set only while no screensaver item exists; `dockChimeGraceTimer` / `_chimeGraceForVariant`), boot grace, docked rearm (`dockedRearmTimer`; since v1.6.5 it and `dockChimeGraceTimer` restart instead of opening the screensaver while `UndockCheck.undockPending`), the idle screensaver (`idleScreensaverTimer` and its touch / key / touch-slider resets), Close on wake (where upstream closes the charging screen on every charger loss, ours asks `ScreensaverConfig.closesOnChargerLoss()`; while the screensaver is active a wake to Normal goes to `ScreensaverConfig.screensaverWoke()` first (up to v1.6.5 the handler asked `closesOnWake()` and closed by itself; since v1.6.6 the rule asks for the close through `wakeCloseRequested`, 150 ms later, answered by a `Connections` on ScreensaverConfig, and not at all for a wake by a touch on the screensaver; the Loader's `onActiveChanged` drops a waiting close with `cancelWakeClose()`), and upstream's re-open on a wake on the charger became its `else` branch, which since v1.6.5 reads `else if (!chargingScreenLoader.active && ScreensaverConfig.reopensOnWake(fromPowerMode === PowerModes.Idle, Battery.isCharging, Battery.powerSupply, UndockCheck.undockPending))`: upstream's condition, asked in C++, plus no re-open while `undockPending`; both close through `_closeScreensaverNow()`, which also cancels a screensaver still loading and clears `_nextOpenViaDock`), the quick undock check (v1.6.5: `import UndockCheck 1.0`, a `Binding` of `UndockCheck.screensaverOpen` to the popup's `opened`, without which it never runs, and a `Connections` whose `onCloseRequested` is a third close through `_closeScreensaverNow()`), `displayOff` on Low_power / Suspend, `screensaverActive`, the `hostContainer` binding; the screensaver popup is a full replacement, whose `onClosed` calls `ui.inputController.dropPendingKeys(buttonNavigation.scope)` next to `releaseControl()` (v1.6.5); since v1.7.0, where upstream 0.88's web view and touch holds meet the screensaver: in `openWebView()`, after the onboarding check, a block that keeps the request in `pendingWebViewId` and calls `root._closeScreensaverNow()` while `screensaverActive`, and on the window `onScreensaverActiveChanged`, which calls `EntityController.cancelTouchHolds()` when the screensaver opens and `Qt.callLater(applicationWindow.openPendingWebView)` when it closes | Very high |
 | Settings pages | `settings/Settings.qml`, `settings/settings/{Power,Sound,Ui,Wifi,WifiInfo,WifiNetworkList,WifiJoin}.qml`, `onboarding/Wifi.qml` | Screensaver menu entry; our setting rows and chip pickers; W10 scan gate on display off; Reconnect / Diagnostics buttons; since v1.6.6 `Overlays.WifiStrengthIcon` in place of upstream's two stacked WiFi glyphs in `WifiNetworkList.qml` (a network's row) and `WifiJoin.qml` (the sheet for a network without encryption), with the import of `qrc:/components/overlays` (`tools/check_wifi_icon.py` names a dropped one); in `Ui.qml` the Messages section as the last item (our `settings/settings/userinterface/MessagesSection.qml`), reached with DPAD_DOWN from `mediaSourceButtonSwitch`. The section reveals the focused row with `Qt.callLater` so it runs after `ButtonNavigation`'s own synchronous `onWindowFocusItemChanged` reveal of the control: if upstream defers that reveal, re-check the row reveal (`test/qml/tst_messages_reveal_order.qml`) | High: upstream restyles settings |
-| Components | `Slider.qml`, `Switch.qml`, `StatusBar.qml`, `Page.qml`, `LoadingFirst.qml`, `VolumeOverlay.qml`, `TouchSlider{Volume,Seek,Brightness,Position,Number,ColorTemperature}.qml` (the last two since upstream v0.85.0, guarded in v1.7.0), `NumberWidget.qml`, `SliderWidget.qml`, `entities/Base.qml`, `entities/TitleStatus.qml`, `entities/activity/MediaComponent.qml`, `entities/media_player/MediaBrowser.qml`, `media_player/deviceclass/*.qml` | Tick gate (v1.4.33), DPAD centre toggles a switch, W3 signal bar (since v1.6.6 one `Overlays.WifiStrengthIcon`, pinned by `tools/check_wifi_icon.py`), volume feature guards, DEV skips the splash, volume overlay toggles, screensaver touch-slider guards (press and release; v1.6.4: a handler that ends a slide under way when the screensaver opens, and a no-slide guard on the release; `tools/check_touchslider_guards.py` names a dropped one) plus `Math.round` for upstream's `Math.rodun` in `TouchSliderBrightness.qml`, and the Messages error banner for an unavailable entity (inserted before upstream's untouched "Touch slider is not available." block), Messages in `entities/Base.qml`: its 3 "%1 is unavailable" calls through `ui.notification.showUnavailableBanner()` instead of `ui.createNotification()` (two in `handleActivityOpen()`, one in `commandAllowed()`), the same call in `NumberWidget.qml` and `SliderWidget.qml` (v1.7.0: one each, where upstream calls `ui.createNotification()`), title-row mirrors + WiFi chip, browse plumbing + MUTE/STOP/NEXT/PREV/CHANNEL keys, v1.4.8 media-button toggles | Medium; higher for `entities/Base.qml`: 11 upstream commits after v0.74.5, 3 of them on the "%1 is unavailable" lines our calls replace |
+| Components | `Slider.qml`, `Switch.qml`, `StatusBar.qml`, `Page.qml`, `LoadingFirst.qml`, `VolumeOverlay.qml`, `TouchSlider{Volume,Seek,Brightness,Position,Number,ColorTemperature}.qml` (the last two since upstream v0.85.0, guarded in v1.7.0), `NumberWidget.qml`, `SliderWidget.qml`, `ToggleWidget.qml`, `ColorWheelWidget.qml` (the last two since upstream v0.89.0), `entities/Base.qml`, `entities/TitleStatus.qml`, `entities/activity/MediaComponent.qml`, `entities/media_player/MediaBrowser.qml`, `media_player/deviceclass/*.qml` | Tick gate (v1.4.33), DPAD centre toggles a switch, W3 signal bar (since v1.6.6 one `Overlays.WifiStrengthIcon`, pinned by `tools/check_wifi_icon.py`), volume feature guards, DEV skips the splash, volume overlay toggles, screensaver touch-slider guards (press and release; v1.6.4: a handler that ends a slide under way when the screensaver opens, and a no-slide guard on the release; `tools/check_touchslider_guards.py` names a dropped one) plus `Math.round` for upstream's `Math.rodun` in `TouchSliderBrightness.qml`, and the Messages error banner for an unavailable entity (inserted before upstream's untouched "Touch slider is not available." block), Messages in `entities/Base.qml`: its 3 "%1 is unavailable" calls through `ui.notification.showUnavailableBanner()` instead of `ui.createNotification()` (two in `handleActivityOpen()`, one in `commandAllowed()`), the same call in the four widgets (v1.7.0: one each, where upstream calls `ui.createNotification()`; `tools/check_unavailable_banner.py` names a plain one anywhere), the end of a drag when the screensaver opens in `SliderWidget.qml` and `ColorWheelWidget.qml` (v1.7.0), title-row mirrors + WiFi chip, browse plumbing + MUTE/STOP/NEXT/PREV/CHANNEL keys, v1.4.8 media-button toggles | Medium; higher for `entities/Base.qml`: 11 upstream commits after v0.74.5, 3 of them on the "%1 is unavailable" lines our calls replace |
 | Other | `resources/icons/icon-fallback.json`, `tools/design-check-allow.txt`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `test/**`, `docs/**`, `resources/translations/en_US.ts` | `wave-pulse` fallback; screensaver artwork on the allow-list; fork docs; our test harness and suites; since v1.7.0 upstream's two tests that load the real `main.qml` (`test/ui/test_screen_stack.cpp`, `test/webview/test_webview_home.cpp`, with their `CMakeLists.txt`) call `forkMainQmlStubs::registerTypes()` from our `test/ui/forkMainQmlStubs.h` and carry a few marked stub lines (see the checklist) | Low; medium for those two tests: they break whenever `main.qml` imports a module the stubs lack |
 
 For the authoritative custom-file manifest (purely custom, not modified upstream), see [CUSTOM_FILES.md](CUSTOM_FILES.md).
@@ -276,6 +277,12 @@ Checks after merging `TouchSlider{Volume,Seek,Brightness,Position,Number,ColorTe
 `python3 tools/check_touchslider_guards.py` and `test/qml/tst_touch_slider_screensaver.qml` (see the validation
 checklist).
 
+### Sound effects (v1.4.41, v1.7.0)
+
+Upstream's [`hardware-platform`](../openspec/specs/hardware-platform/spec.md) spec plays no sound without
+`UC_SOUND_EFFECTS_PATH` ("Missing sound directory", "Custom build on the device"). Ours plays the sounds inside the app
+then, on a remote and on the desktop simulator.
+
 ### Design system (v1.6.6)
 
 `components/overlays/WifiStrengthIcon.qml` draws its unlit arcs in `colors.surfaceSelected`. Upstream's 0.88 token
@@ -347,7 +354,9 @@ Still inspect it — upstream may have touched nearby code that subtly breaks ou
 They pass through without a conflict, and most need nothing. Read the list all the same
 (`git diff --name-status --diff-filter=A <old tag> <new tag>`): a new file can do what our mods changed in its
 older siblings. In the v0.88.0 merge four did: two new touch-slider overlays without our screensaver guards, and two
-widgets that showed the "%1 is unavailable" toast without asking "Show offline banners". And upstream's tests that
+widgets that showed the "%1 is unavailable" toast without asking "Show offline banners". In the v0.89.0 merge two more
+widgets did the latter (`tools/check_unavailable_banner.py` finds them now), and one went on sending a drag's commands
+behind the screensaver. And upstream's tests that
 load the real `main.qml` fail to load it until `test/ui/forkMainQmlStubs.h` knows every module our `main.qml`
 imports.
 
@@ -356,7 +365,9 @@ imports.
 Resolve `resources/translations/en_US.ts` by message set, not hunk by hunk: take upstream's side in the conflicts,
 then compare the `<context>` / `<source>` pairs of our previous tree, of upstream's tag and of the result. In the
 v0.88.0 merge a whole context of ours (`ThemeSelector`, six strings) sat inside a conflict hunk and was gone
-afterwards, with a well-formed file and no visible effect in English.
+afterwards, with a well-formed file and no visible effect in English. In the v0.89.0 merge 27 messages of ours sat in
+the conflicts. What worked: upstream's side for the whole file (`git checkout --theirs`), then `lupdate` on the
+merged sources, which puts ours back, then the same comparison.
 
 ### When upstream has rewritten its history
 
@@ -414,7 +425,7 @@ inside a kept hunk (an `env:` of its unit-tests step on our CHANGELOG gate) and 
 file once from top to bottom. In `test.yml`, the job "Upstream unit tests (CMake)" follows upstream's: the
 `qtgraphicaleffects` archive (its new tests load the real `main.qml`) and `ctest --output-on-failure`, which ends a
 program that hangs. `build.yml`'s push paths gained `version.h.in`. Upstream changed no image, qmake argument or
-cache key between v0.84.0 and v0.88.0.
+cache key between v0.84.0 and v0.88.0. The v0.89.0 merge had no conflict in a workflow.
 
 ## Validation checklist
 
@@ -431,11 +442,12 @@ After the merge, before merging the rehearsal branch back into `main`:
       upstream's programs load the real `main.qml` (`testScreenStack`, `testWebViewHome`, since v0.86.0) with
       stand-ins: keep `test/ui/forkMainQmlStubs.h` in step with the modules our `main.qml` and the files it loads
       import, and the marked lines in the two tests' stubs with what our QML calls on `Config` and
-      `EntityController` (a missing module fails the load, a missing property only warns); CI's five quick text
+      `EntityController` (a missing module fails the load, a missing property only warns); CI's six quick text
       checks, `python3 tools/check_setPowerMode_drift.py`, `python3 tools/check_touchslider_guards.py`,
       `python3 tools/check_undock_wiring.py` followed by `python3 tools/check_undock_wiring.py --self-test`,
       `python3 tools/check_dropped_keys_guard.py` followed by `python3 tools/check_dropped_keys_guard.py --self-test`,
-      and `python3 tools/check_wifi_icon.py` followed by `python3 tools/check_wifi_icon.py --self-test`;
+      `python3 tools/check_wifi_icon.py` followed by `python3 tools/check_wifi_icon.py --self-test`,
+      and `python3 tools/check_unavailable_banner.py` followed by `python3 tools/check_unavailable_banner.py --self-test`;
       the release tools' self-tests (`python3 tools/release_notes.py --self-test`,
       `python3 tools/check_bundle.py --self-test`) and `bash scripts/test-verify-release.sh`
 - [ ] **Code guidelines** as CI runs them: `python3 tools/design-check.py --self-test && python3 tools/design-check.py`,
@@ -453,6 +465,8 @@ After the merge, before merging the rehearsal branch back into `main`:
       see layout: look at the status bar and at Settings → Wifi & Bluetooth (the list, and the sheet of a network without a
       password), in the simulator or on a remote
 - [ ] **On the remote** via `scripts/deploy-canary.sh` (auto-revert on failure):
+  - the install keeps the settings (v1.7.0): the lines `Close on wake: …`, `Undock delay: …` and `Error pop-ups …` of the
+    start-up log are the same before and after it
   - screensaver: docking opens it and plays the dock chime once; a double tap and BACK / HOME close it, also when the
     UI starts on the dock (it then opens after 2 s, without a chime); "Close on wake": Never keeps it when you lift
     the remote, Undocked keeps it on a wake on the dock and closes it soon after a lift (since v1.6.5, while it is lit
@@ -551,8 +565,8 @@ Keep the conflict-surface table in sync with [CUSTOM_FILES.md](CUSTOM_FILES.md) 
 
 ## Known upstream base
 
-Current fork base: **upstream `v0.88.0`** (the UI of firmware 2.14.0), merged after v1.6.6 for v1.7.0 (unreleased;
-the merge is not committed yet, so it has no merge commit to name). The releases v1.6.0 to v1.6.6 are on upstream
+Current fork base: **upstream `v0.89.0`** (`ba36089`, the UI of firmware 2.15.0), merge commit `27abf10`, for v1.7.0
+(unreleased). Before it `v0.88.0` (`5340e1a`, the UI of firmware 2.14.0), merge commit `a18a9af`. The releases v1.6.0 to v1.6.6 are on upstream
 `v0.84.0` (`781882a`, the UI of firmware 2.12.0), which was also the merge base of the v0.88.0 merge: upstream's
 history between the two is intact. Upstream tags are fetched into `refs/upstream-public/` (the `upstream` remote
 fetches branches only). Next upstream release bump requires walking through this doc end-to-end.
@@ -560,6 +574,23 @@ fetches branches only). Next upstream release bump requires walking through this
 ## Rehearsal history
 
 Log each rehearsal here so "last known merge state" is always at a glance.
+
+### 2026-12-20: v0.89.0 merge (UI of firmware 2.15.0), for v1.7.0
+
+- **Trigger:** the owner's remote runs firmware 2.15.0; the new toggle and colour wheel widgets stayed blank in our UI.
+- **The merge:** base `5340e1a` (no graft), 22 upstream commits, three conflicts (`MediaComponent.qml`, `Ui.qml`,
+  `en_US.ts`); in a worktree, rollback tag `pre-v0.89.0-merge-2026-12-20`. What it needed on top: CHANGELOG, "The
+  0.89.0 merge".
+- **Validation:** upstream's and our CMake programs, the QML, Matrix, real-objects, hardware and integration suites
+  (`logs/catchup-0.89/`, local), the guards with their self-tests, the design check; the desktop simulator on cores
+  0.83.1, 0.83.2, 0.87.0 and 0.88.2; a review with three lenses.
+- **On the remote** (firmware 2.15.0, test builds `1.7.0-ui089` and `1.7.0-ui089f`, 2026-12-20): the start, the
+  screensaver, the settings and the installs. Not tried there yet: the widgets, the touch slider without a setting,
+  the two new switches, the HOME button of a web page.
+- **Lesson:** the first of those installs reset every setting of the UI. The sentence that says so was new in the Core
+  API spec of firmware 2.15.0, and the check before the install had read past it. When an upstream or firmware update
+  touches the install, ask what happens to `config.ini`, and compare the settings lines of the start-up log before and
+  after an install.
 
 ### 2026-12-07: v0.88.0 merge (UI of firmware 2.14.0), for v1.7.0; device test and commit 2026-12-08
 

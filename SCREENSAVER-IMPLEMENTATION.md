@@ -3637,7 +3637,7 @@ His test (23:07 to 23:10 CET; log in `logs/v1.6.6/autorotate2-test/devlog_202612
 
 **Status:** merged, built for the desktop simulator and run in the test suites and the simulator on 2026-12-07; run on
 the owner's remote as test build `1.6.6-catchup1` from 2026-12-07 and committed after his device OK on 2026-12-08
-(section 7). The whole merge is in CHANGELOG "Unreleased" (developer notes) and
+(section 7). The whole merge is in CHANGELOG "Unreleased (v1.7.0)" (developer notes) and
 `docs/UPSTREAM_MERGE.md` ("Rehearsal history", 2026-12-07); the records are under `logs/catchup-0.88/` (local). This
 entry holds only what concerns the screensaver.
 
@@ -3753,3 +3753,43 @@ Test build `1.6.6-catchup1` (firmware 2.14.0, core 0.87.0), installed 2026-12-07
 - The `TouchSlider.qml` `TypeError` and the `MediaComponent.qml` binding warnings logged when an activity screen
   opens or closes do not come from this merge: the 0.84-based test build logged them on 2026-12-04
   (`TouchSlider.qml:108`, the same `featuresLoaded()` line).
+
+---
+
+## 2026-12-20 Session: UI 0.89.0, the font inside the app, the Hidden messages field (v1.7.0, unreleased)
+
+**Status:** on the owner's remote (firmware 2.15.0) since 2026-12-20 as test build `1.7.0-ui089f`. The merge and the
+install's side of it are in CHANGELOG "Unreleased (v1.7.0)"; this entry holds what concerns the screensaver.
+
+### 1. The font
+
+`GlyphAtlas::loadCJKFont()` loads `:/fonts/NotoSansMonoCJKjp.otf`. The file is in `resources/screensaver/`, because
+upstream's `.gitignore` ignores `resources/fonts/`. The log line `CJK font loaded: ":/fonts/…"` comes when the Matrix
+rain is first built. On the remote: 2026-12-20 12:24:25 UTC, with the owner's katakana rain.
+
+### 2. The Hidden messages field
+
+Reported by the owner on 2026-12-20 and reproduced in the desktop simulator on three builds (`1.6.5-taps1`,
+`1.7.0-lifted1`, `1.7.0-ui089c`): 10 openings and 9 closings of the keyboard in 5 s after one tap, until BACK.
+
+- **The cause.** `InputField`'s default `moveInput: true` makes a tap open `main.qml`'s full-screen input panel
+  (`keyboardInputField`), which takes the focus from the field. The Screensaver page manages its own focus since v1.6.0
+  (`Settings.Page`, `ButtonNavigation.manageFocus`) and pulls it back, so the keyboard closes, the panel hands the
+  input back, the page focuses the field, and the keyboard opens again. Upstream describes the loop in
+  `WebViewTest.qml` and sets `moveInput: false` on every settings page.
+- **The fix** (`MessageSection.qml`): `moveInput: false`; `keyboardFollowsFocus: true`, so that the field's frame and not
+  its text has the focus after the keyboard has closed (the text would open it again); while typing, the field is
+  scrolled to the top of the page, also when its row moves ("Subliminal messages" appears above it with the first
+  letter); BACK and HOME are extended to close the keyboard first.
+- **Found in the review:** another theme chosen with the keyboard up destroys the section while `typing` is true, and no
+  `typingChanged` follows, so BACK and HOME stayed on the section's handlers and did nothing. `Component.onDestruction`
+  restores them. The test for it failed before the fix.
+- **Test:** `test/webview/test_hidden_messages_keyboard.cpp`, 18 cases; with the old `moveInput` 9 of them fail. Its
+  keyboard has Qt's default style, which is lower than ours, so the "above the keyboard" case checks against our 60 %
+  of the screen.
+
+### 3. Drags on the widgets behind the screensaver
+
+A finger on upstream's slider widget (v0.85.0) or colour wheel widget (v0.89.0) went on sending commands when the
+screensaver opened under it; in the simulator two more commands each. Both end the drag in a `Connections` on
+`applicationWindow` now. Test: `test/ui/test_fork_page_widgets.cpp`.
