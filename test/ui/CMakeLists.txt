@@ -864,3 +864,36 @@ target_link_libraries(testForkPageWidgets
     Qt5::WebSockets
     Qt5::Test
     )
+
+# madalone (v1.7.1): the voice assistant and the profile the Voice button starts, inside an activity and outside: the real
+# VoiceOverlay.qml with the real Activity and VoiceAssistant classes
+add_executable (testVoiceProfile
+    "test_voice_profile.cpp"
+    "../../resources/qrc/main.qrc"
+    "../../src/ui/colors.cpp"
+    "../../src/ui/entity/activity.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/voiceAssistant.cpp"
+    "../../src/ui/inputController.cpp"
+    # header only: contains the Q_OBJECT / Q_GADGET classes moc has to process
+    "../../src/ui/entity/sequenceStep.h"
+    "../../src/ui/fonts.h"
+    "../../src/core/enums.h"
+    "../../src/hardware/hardwareModel.h"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testVoiceProfile
+         COMMAND testVoiceProfile)
+
+target_link_libraries(testVoiceProfile
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )

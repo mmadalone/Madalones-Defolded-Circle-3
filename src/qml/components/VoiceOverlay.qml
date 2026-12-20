@@ -1,4 +1,5 @@
 // Copyright (c) 2022-2023 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
+// Copyright (c) 2026 madalone. The profile of the voice settings comes with their assistant.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
@@ -68,9 +69,13 @@ Popup {
         }
 
         let voiceEntityId = entityId;
+        let voiceProfileId = profileId;
 
+        // madalone (v1.7.1): without an assistant (an activity that has none of its own) both the assistant and its
+        // profile come from the voice settings; a profile only counts together with its assistant
         if (voiceEntityId == "") {
             voiceEntityId = Config.voiceAssistantId;
+            voiceProfileId = Config.voiceAssistantProfileId;
         }
 
         if (voiceEntityId == "" || !Config.micEnabled) {
@@ -83,7 +88,7 @@ Popup {
 
         voice.open();
 
-        voice.profileId = profileId;
+        voice.profileId = voiceProfileId;
 
         console.info("Starting voice assistant", voiceEntityId, voice.profileId);
 

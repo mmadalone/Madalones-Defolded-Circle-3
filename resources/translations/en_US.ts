@@ -5821,58 +5821,58 @@ Select the QR code to read them on the screen.</translation>
 <context>
     <name>VoiceOverlay</name>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="113"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="118"/>
         <source>Processing ...</source>
         <translation>Processing ...</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="252"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="257"/>
         <source>There was an error.</source>
         <translation>There was an error.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="262"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="267"/>
         <source>Missing rights to use voice assistant.</source>
         <translation>Missing rights to use voice assistant.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="256"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="261"/>
         <source>Request failed.</source>
         <translation>Request failed.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="259"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="264"/>
         <source>Not authenticated.</source>
         <translation>Not authenticated.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="265"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="270"/>
         <source>Voice assistant not found. Please check configuration.</source>
         <translation>Voice assistant not found. Please check configuration.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="268"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="273"/>
         <source>There were too many requests. Please try again later.</source>
         <translation>Too many requests. Please try again later.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="271"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="276"/>
         <source>Internal server error.</source>
         <translation>Internal server error.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="274"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="279"/>
         <source>Voice assistant is unavailable.</source>
         <translation>Voice assistant is unavailable.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="305"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="310"/>
         <source>It’s taking longer than expected. Please try your request again.</source>
         <translation>It’s taking longer than expected. Please try your request again.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="47"/>
-        <location filename="../../src/qml/components/VoiceOverlay.qml" line="640"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="48"/>
+        <location filename="../../src/qml/components/VoiceOverlay.qml" line="645"/>
         <source>Listening ...</source>
         <extracomment>Waiting for audio/voice input</extracomment>
         <translation>Listening ...</translation>
