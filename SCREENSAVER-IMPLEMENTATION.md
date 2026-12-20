@@ -63,7 +63,7 @@ Replaced the UC Remote 3's factory analog clock charging screen with a fully con
 - Binary (0, 1)
 - Digits (0-9)
 
-**Bundled font:** `deploy/config/NotoSansMonoCJKjp.otf` — 23KB subset (only the ~100 characters we use). Created via `pyftsubset` from the full 16MB Noto Sans Mono CJK JP.
+**Our font:** `resources/screensaver/NotoSansMonoCJKjp.otf` (inside the app since v1.7.0; in `deploy/config/` before) — 23KB subset (only the ~100 characters we use). Created via `pyftsubset` from the full 16MB Noto Sans Mono CJK JP.
 
 ### Auto-Rotate & Float Movement Model (2026-04-03)
 
@@ -118,7 +118,7 @@ Menu entry: "Screensaver" in Settings (after "User interface"), icon `uc:bolt`.
 19. Reverse glow sub-toggle (indented) — Matrix only
 20. Tap effects: Scatter burst / Flash shockwave / Character scramble / Stream spawn (4 toggles) — Matrix only
 21. Double-tap to close toggle (all themes)
-22. Close on wake: three chips, Never / Undocked / Always, with a help line for the chosen one (all themes; an on/off toggle up to v1.6.3, chips since v1.6.4, see "2026-11-11 Session")
+22. Close on wake: four chips, Never / Lifted / Undocked / Always, with a help line for the chosen one (all themes; an on/off toggle up to v1.6.3, chips since v1.6.4, see "2026-11-11 Session"; Lifted since v1.7.1). Below it, since v1.7.1: Buttons pass through, with Power, Back and Home
 23. Idle screensaver toggle (all themes)
 24. Idle timeout slider (15-55s, visible when idle on) — all themes
 25. Run after dismissal while docked slider (5-120 s, default 60, always shown) — all themes
@@ -189,7 +189,7 @@ Shows "Fully charged" at 100% when not actively charging.
 
 - `onOpenedChanged`: sets `isClosing = true` immediately, deactivates theme Loader (kills C++ timer + releases GPU texture)
 - Exit animation: 50ms opacity fade
-- Dock timing: ~2s appear (hardware detection), ~3s disappear (matches factory: the core's battery report, about every 5 s). Since v1.2.2 the undock close follows "Close on wake": today only Undocked and Always close the screensaver when the charger goes; Never keeps it. Since v1.6.5, with Undocked or Always, a lit or dimmed screensaver doesn't wait for that report: the quick undock check reads `GET /api/system/power/battery` every 250 ms and closes it once the reading has said "off the charger" Undock delay ÷ 250 + 1 times in a row, the first and the last at least the delay apart (see "2026-11-15 Session 3" and "2026-11-19/20 Session")
+- Dock timing: ~2s appear (hardware detection), ~3s disappear (matches factory: the core's battery report, about every 5 s). Since v1.2.2 the undock close follows "Close on wake": today Undocked, Always and Lifted (v1.7.1) close the screensaver when the charger goes; Never keeps it. Since v1.6.5, with any of the three, a lit or dimmed screensaver doesn't wait for that report: the quick undock check reads `GET /api/system/power/battery` every 250 ms and closes it once the reading has said "off the charger" Undock delay ÷ 250 + 1 times in a row, the first and the last at least the delay apart (see "2026-11-15 Session 3" and "2026-11-19/20 Session")
 
 ## Files Modified from Upstream
 
@@ -221,8 +221,7 @@ Shows "Fully charged" at 100% when not actively charging.
 | `src/qml/components/overlays/BatteryOverlay.qml` | Color-coded battery indicator |
 | `src/qml/settings/settings/ChargingScreen.qml` | Full settings page |
 | `deploy/release.json` | Deployment archive metadata |
-| `deploy/config/charging_screen.json` | Default config (kept for reference) |
-| `deploy/config/NotoSansMonoCJKjp.otf` | Subsetted CJK font (23KB) |
+| `resources/screensaver/NotoSansMonoCJKjp.otf` | Subsetted CJK font (23KB) |
 | `IMPLEMENTATION.md` | This file |
 
 ## Build & Deploy
@@ -3793,3 +3792,43 @@ Reported by the owner on 2026-12-20 and reproduced in the desktop simulator on t
 A finger on upstream's slider widget (v0.85.0) or colour wheel widget (v0.89.0) went on sending commands when the
 screensaver opened under it; in the simulator two more commands each. Both end the drag in a `Connections` on
 `applicationWindow` now. Test: `test/ui/test_fork_page_widgets.cpp`.
+
+---
+
+## 2026-12-08/20 Session: Buttons pass through and Close on wake "Lifted" (v1.7.1, unreleased)
+
+**Status:** on the owner's remote since 2026-12-09 (test builds `1.7.0-passthrough1`, `1.7.0-lifted1`, `1.7.0-ui089`,
+`1.7.0-ui089f`), his OK on 2026-12-20. What a user sees and the mechanism: CHANGELOG "Unreleased (v1.7.1)". Records:
+`logs/pass-through/`.
+
+### 1. Why
+
+- **Buttons pass through.** Since v1.6.5 the screen behind gets nothing of a button pressed on the screensaver, so that
+  closing it can't move a blind. The owner wants one press to do both. Power, Back and Home have their own switches,
+  his choice; on Matrix the steering buttons keep steering, also his choice.
+- **Lifted.** With Undocked an idle screensaver closed at every pick-up: in his log of 2026-12-09 to 12-12, 76 of 121
+  wakes off the charger that closed it had no button press behind them. Never would have kept it at a lift too.
+
+### 2. What the reviews changed
+
+- **Which screens get a passed key.** The first rule, "whatever has the input behind the screensaver", gave OK to a
+  power-off dialog left open there. The second, "anything inside the main containers", still reached menus and sheets
+  that are plain Items in them; in the page menu OK deletes a page. Now it has to be one of the screens themselves.
+- **A dark press on the charger.** The press reaches the UI a few ms before the wake. When the screensaver had closed
+  by then, the wake opened it again. `wakeAfterPassedKey()` stops that.
+- **A downgrade.** Older builds write two of Lifted's three keys. After picking Undocked there and upgrading again, the
+  leftover third key reads as Lifted; the settings page shows it.
+
+### 3. On the remote
+
+- `1.7.0-passthrough1`, 2026-12-09 to 12-12: 41 presses on a dark screen. 3 were POWER, which the record can't follow.
+  The other 38 reached the integration, 37 as one command and one (VOLUME_DOWN, 2026-12-11 14:37:02) as two requests in
+  the same millisecond (`logs/pass-through/device-use/pass_command_check.txt`, `kodi_1437.txt`). Cause not
+  investigated.
+- `1.7.0-lifted1`, 2026-12-13: 51 wakes off the charger kept the screensaver, one lift closed it after 501 ms
+  (`logs/pass-through/lifted1-test/device-use/`).
+- `1.7.0-ui089f`, 2026-12-20 (firmware 2.15.0): a lift closed it after 501 ms, 2.96 s before the core's report; VOLUME_UP
+  passed to the home screen and to an activity (`logs/catchup-0.89/fix-test/d2_screensaver/`).
+- Not tried there: Matrix with "DPAD interactive" on, Lifted on a pad that stops charging, and a button over a dialog left
+  open under the screensaver (`test_screen_stack.cpp`,
+  `test_input_controller_dropped_keys.cpp` and the simulator cover that one).

@@ -11,6 +11,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.89.0`.
 
+## Unreleased (v1.7.1)
+
+On top of v1.7.0 below. Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 with firmware
+2.14.0 and 2.15.0. Not tried on a remote: a button pressed on the screensaver while a dialog is open under it, Buttons
+pass through on Matrix with "DPAD interactive" on, and Lifted on a Qi pad that stops charging.
+
+### Added
+
+- **Buttons pass through** (Settings → Screensaver, off by default): one press closes the screensaver and also does its
+  job on the screen behind it. Without it the first press only closes the screensaver.
+  - The press goes to the home screen or to the screen of an activity, a device or a web page. Over a dialog, a menu
+    or a settings page it only closes the screensaver.
+  - Power, Back and Home have a switch each, off by default: a press meant only to close the screensaver would
+    otherwise turn the activity off or leave the page.
+  - On Matrix with "DPAD interactive" on, the d-pad, the volume and the channel buttons still steer the rain.
+- **Close on wake has a fourth choice, Lifted**: no wake closes the screensaver, so it stays when you pick the remote
+  up or when the remote wakes by itself. It closes when the remote leaves its dock or charger, after the Undock delay
+  as with Undocked. With Undocked, every wake away from the charger closes it, except one by a tap on the
+  dimmed screensaver.
+
+### Limits
+
+- **A button that passes does what it always does there**: it can also move a blind or a garage door.
+- **A press that also wakes the remote can reach the device twice.** On the maintainer's remote this happened to 1 of 38
+  presses on a dark screen (a Volume down).
+- **Lifted on a Qi pad**: when the pad stops charging (at 80 % or when full), the remote reports the charger gone and
+  the screensaver closes, as with Undocked. An idle screensaver that opens after that stays when you lift the remote,
+  since the remote doesn't see that lift as leaving a charger.
+- **Lifted and a dark screen**: the tap that wakes the remote doesn't reach the screensaver, so closing it takes
+  another one (or two, with "Double-tap to close" on). With "Suppress phantom wake-ups" on, a remote picked up in the
+  dark without a button or a tap goes dark again when its grace window ends.
+- An older version reads Lifted as Undocked (v1.6.3 and older: as the switch on).
+
+### Developer notes
+
+- **Pass-through** is decided in `InputController::eventFilter()` at a press that is no auto-repeat, before any handler
+  sees it. `ChargingScreen.qml` registers its scope, the keys (`keyAction()` = "pass", `screensaverInputPolicy.h`) and
+  the targets with `setPassThroughKeys()`. The scope leaves the stack, upstream's `updateActive()` picks the owner, and
+  the press goes out once if that owner is itself one of the targets; otherwise the scope goes back on top. The targets
+  are `main.qml`'s `passThroughScreens()`: `MainContainer.qml` and the loaders whose source has `/deviceclass/` in it
+  (`EntityScreens::screenUrl()`). An earlier rule, "anything inside a container", let OK reach the page menu, where it
+  can delete a page.
+- A passed key that wakes the remote on the charger doesn't open the screensaver again (`wakeAfterPassedKey()`, 300 ms;
+  the key came 2–56 ms before the wake in 108 recorded wakes).
+- **Lifted** is `CloseOnWake::Lifted = 3`, stored as Undocked plus `charging/closeOnWakeLiftedOnly`.
+- `tools/check_dropped_keys_guard.py` pins the pass-through in five files (59 doctored copies in its self-test). Tests:
+  `test_input_controller_dropped_keys.cpp`, `test_screensaver_{input,close}_policy.cpp`, `test_screensaver_config.cpp`,
+  `tst_screensaver_keys.qml`, `tst_pass_through_rows.qml`, `tst_close_on_wake_row.qml`, and `test_screen_stack.cpp` with
+  the real `main.qml`. Results (local): `logs/catchup-0.89/f1_*.console`, `logs/pass-through/`.
+
 ## Unreleased (v1.7.0)
 
 Built on Unfolded Circle's UI 0.89.0, the UI of firmware 2.15.0 (v1.6.6 and earlier: 0.84.0). Installs on firmware
@@ -62,8 +112,8 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list 
 
 - **Installing an update keeps your settings on firmware 2.15.0.** Since that firmware an install replaces the folder
   with this UI's settings when the download brings a folder of its own, and ours did (the sounds and a font were in
-  it): installing v1.6.6 there puts Screensaver, User interface, Touch Slider, the dock chime and our options under
-  Power Saving back to their defaults. The sounds and the font are inside the app now. Checked on a remote with
+  it): installing v1.6.6 there puts Screensaver, User interface, Touch Slider, the dock chime, our options under Power
+  Saving and "Retry commands after wakeup" back to their defaults. The sounds and the font are inside the app now. Checked on a remote with
   firmware 2.15.0, with a first install, a restart and an install over it.
   - Going back to v1.6.6 or older on firmware 2.15.0 still resets the settings.
 - **Hidden messages can be typed again.** From v1.6.0 to v1.6.6 a tap on the text field made the on-screen keyboard
@@ -82,8 +132,9 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list 
   supported from firmware 2.13.0, the toggle widget needs 2.15.0, and the colour wheel widget and the HOME button of a
   web page a firmware that knows them. Web views need the firmware's web view library; without it "Web view" is not in
   the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
-- **An update on firmware 2.12.0 to 2.14.0** is expected to keep the settings, as every update did there. This was not
-  tried with the new download, as the maintainer's remote can't go back to an older firmware.
+- **Updates not tried with the new download:** one on firmware 2.12.0 to 2.14.0, which is expected to keep the settings as
+  every update did there (the maintainer's remote can't go back to an older firmware), and one from v1.6.6 itself on
+  firmware 2.15.0 (the installs there went from one new download to another).
 - **A web view left open under the screensaver** keeps running. A dialog of its page (an alert, a question, a login)
   can then appear over the screensaver and take the buttons until it is answered. And if the on-screen keyboard was
   up when the screensaver opened, OK and the d-pad pressed on the screensaver also reach the page.
