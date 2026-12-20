@@ -13,8 +13,18 @@ Releases below this point are from the custom-screensaver fork maintained by [@m
 
 ## Unreleased
 
-Checked in the tests and on the maintainer's Remote 3 with a test build (firmware 2.15.0); the settings page also in the
+Checked in the tests and on the maintainer's Remote 3 with test builds (firmware 2.15.0); the settings page also in the
 desktop simulator.
+
+### Fixed
+
+- **The Voice button uses your chosen voice profile inside an activity too.** If an activity had no voice assistant of its
+  own, the button started the assistant chosen in Settings → Voice Control without its profile, and the assistant answered
+  with its preferred one: with Home Assistant, the preferred Assist assistant. Outside an activity the profile was always
+  used. The fault is in Unfolded Circle's UI as well (seen in their 0.89.0).
+  - An activity with its own voice assistant works as before. If it names no profile, that assistant's preferred profile
+    answers, also when it is the assistant you have chosen in Settings.
+  - A profile left over from a voice assistant that was taken out of the activity is no longer sent to the chosen one.
 
 ### Changed
 
@@ -39,6 +49,9 @@ desktop simulator.
 - `screensaverSettingsMigration.h` has a revision 2: DPAD interactive stored as off and Touchbar speed not → stored as off.
 - Tests: `tst_matrix_touchbar_row.qml` (new), `tst_touchbar_speed.qml`, `tst_steering_rows.qml`,
   `test_screensaver_settings_migration.cpp`, `test_screensaver_config.cpp`. Results (local): `logs/v1.7.1/`.
+- `VoiceOverlay.qml`, `start()`: without an assistant both the assistant and the profile come from `Config`. Test:
+  `test/ui/test_voice_profile.cpp`, which also looks up the start lines of `Activity.qml` and `main.qml`.
+  `Activity::updateVoiceAssistantConfig()` still keeps the old profile when the target goes; nothing reads it then.
 
 ## v1.7.0 — 2026-12-20 — an update keeps your settings on firmware 2.15.0; Unfolded Circle's UI 0.89.0 with web views and new widgets; buttons pass through the screensaver; Close on wake "Lifted"; Hidden messages can be typed again
 
