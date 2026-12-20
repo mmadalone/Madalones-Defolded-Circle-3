@@ -3832,3 +3832,23 @@ screensaver opened under it; in the simulator two more commands each. Both end t
 - Not tried there: Matrix with "DPAD interactive" on, Lifted on a pad that stops charging, and a button over a dialog left
   open under the screensaver (`test_screen_stack.cpp`,
   `test_input_controller_dropped_keys.cpp` and the simulator cover that one).
+
+---
+
+## 2026-12-20 Session 2: Touchbar speed without DPAD interactive (v1.7.1, unreleased)
+
+**Status:** on the owner's remote as test build `1.7.0-touchbar1` since 2026-12-20, his OK the same day ("works"). Records:
+`logs/v1.7.1/`.
+
+- **Why.** "Touchbar speed" came in April 2026 as an extra of the d-pad's direction mode (Session 14b) and stayed a
+  sub-row of "DPAD interactive", hidden and off with it. The handler in `ChargingScreen.qml` needs nothing from the d-pad.
+  The owner keeps DPAD interactive off, so that buttons pass through, and had no slider on Matrix.
+- **His choices:** the switch directly below "Animation speed"; off after the update for whoever has DPAD interactive off.
+- **The correction** (`screensaverSettingsMigration.h`, revision 2) runs once. It can't tell a file that went back to v1.7.0
+  after it ran and had DPAD interactive switched off there: after the next update the slider then changes the speed.
+- **Seen on the remote:** the log line `Stored setting corrected: Touchbar speed stored as off …` at the first start
+  (16:21:07 UTC). Slides are not logged; that they work with the switch on is the owner's word.
+- **Not tried:** a real slide in the desktop simulator, whose touch slider is a stand-in.
+- **Left as it is:** a slide is no touch on the screensaver for "Close on wake" (`noteScreensaverTouch()` is called by the
+  screen's touch area only), so a slide that wakes a dimmed screensaver closes it with Always, and with Undocked off the
+  charger.

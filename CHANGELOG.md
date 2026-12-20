@@ -11,6 +11,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.89.0`.
 
+## Unreleased
+
+Checked in the tests and on the maintainer's Remote 3 with a test build (firmware 2.15.0); the settings page also in the
+desktop simulator.
+
+### Changed
+
+- **Touchbar speed no longer needs DPAD interactive.** Sliding along the touch slider changes the speed of the Matrix
+  rain also while DPAD interactive is off, so the slider works when the buttons don't steer the rain. The switch is now
+  directly below Animation speed in Settings → Screensaver, always shown; it was a sub-row of DPAD interactive.
+  - **If you have DPAD interactive off, nothing changes by itself**: the slider did nothing for you, so the first start
+    after the update stores Touchbar speed as off, once. Switch it on to use it.
+  - Switching DPAD interactive off no longer switches the slider off with it.
+
+### Limits
+
+- After that one-time step Touchbar speed is off in older versions too: with v1.7.0 or older installed again, switch it on
+  under DPAD interactive.
+- A slide on a dimmed screensaver wakes the remote and so closes the screensaver with "Close on wake" on Always, and on
+  Undocked away from the charger, as before. The speed can change a little before it closes.
+
+### Developer notes
+
+- `ChargingScreen.qml`'s `touchbarSpeedActive` asks `dpadTouchbarSpeed` alone. The row moved from `GeneralBehavior.qml` to
+  `MatrixAppearance.qml`; the key `charging/matrixDpadTouchbarSpeed` keeps its name for older versions.
+- `screensaverSettingsMigration.h` has a revision 2: DPAD interactive stored as off and Touchbar speed not → stored as off.
+- Tests: `tst_matrix_touchbar_row.qml` (new), `tst_touchbar_speed.qml`, `tst_steering_rows.qml`,
+  `test_screensaver_settings_migration.cpp`, `test_screensaver_config.cpp`. Results (local): `logs/v1.7.1/`.
+
 ## v1.7.0 — 2026-12-20 — an update keeps your settings on firmware 2.15.0; Unfolded Circle's UI 0.89.0 with web views and new widgets; buttons pass through the screensaver; Close on wake "Lifted"; Hidden messages can be typed again
 
 Built on Unfolded Circle's UI 0.89.0, the UI of firmware 2.15.0 (v1.6.0 to v1.6.6: 0.84.0). Needs firmware 2.12.0 or
