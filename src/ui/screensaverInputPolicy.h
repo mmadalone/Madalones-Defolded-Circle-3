@@ -73,7 +73,7 @@ inline QString keyAction(const QString& theme, const QString& key, bool dpadInte
 }
 
 /**
- * Settings → Screensaver → "Buttons pass through" and its three keys (madalone, v1.7.1): whether a key that closes the
+ * Settings → Screensaver → "Buttons pass through" and its three keys (madalone, v1.7.0): whether a key that closes the
  * screensaver also does its job on the screen behind it. POWER, BACK and HOME pass only with their own switch on: a
  * press meant only to close the screensaver would otherwise turn the activity off or leave the screen.
  */

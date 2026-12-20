@@ -253,7 +253,7 @@ void InputController::dropPendingKeys(QObject* owner) {
     }
 }
 
-// madalone (v1.7.1): see the header. Used on the UI thread only, like dropPendingKeys().
+// madalone (v1.7.0): see the header. Used on the UI thread only, like dropPendingKeys().
 void InputController::setPassThroughKeys(QObject* scope, const QStringList& keys, const QVariantList& targets) {
     if (keys.isEmpty() || !scope) {
         // only that scope's registration: a late call of an old screensaver leaves a newer one's
@@ -289,7 +289,7 @@ void InputController::setPassThroughKeys(QObject* scope, const QStringList& keys
     }
 }
 
-// madalone (v1.7.1): one of setPassThroughKeys()'s targets itself, the screens: an item nested in one (a menu that
+// madalone (v1.7.0): one of setPassThroughKeys()'s targets itself, the screens: an item nested in one (a menu that
 // took the input, the help tips) is not
 bool InputController::isPassTarget(QObject* owner) const {
     for (const QPointer<QQuickItem>& target : m_passTargets) {
@@ -300,7 +300,7 @@ bool InputController::isPassTarget(QObject* owner) const {
     return false;
 }
 
-// madalone (v1.7.1): see setPassThroughKeys() in the header. For a press that is not an auto-repeat, before its owner
+// madalone (v1.7.0): see setPassThroughKeys() in the header. For a press that is not an auto-repeat, before its owner
 // is chosen: hands the press past the registered scope when the item behind it is a screen.
 void InputController::passKeyThrough(int key, const QString& mappedKey) {
     QPointer<QObject> scope = m_passScope;
@@ -447,7 +447,7 @@ bool InputController::eventFilter(QObject* obj, QEvent* event) {
                     owner = m_activeItem.isNull() ? m_baseOwner : m_activeItem;
                 }
             } else {
-                // madalone (v1.7.1): "Buttons pass through": a registered key of the screensaver goes to the screen
+                // madalone (v1.7.0): "Buttons pass through": a registered key of the screensaver goes to the screen
                 // behind it, which becomes the active item here (setPassThroughKeys())
                 passKeyThrough(key, mappedKey);
                 owner = m_activeItem.isNull() ? m_baseOwner : m_activeItem;

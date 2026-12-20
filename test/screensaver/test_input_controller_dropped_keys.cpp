@@ -2,7 +2,7 @@
 // uc::ui::InputController::dropPendingKeys(), which the screensaver's onClosed calls
 // (src/qml/components/ChargingScreen.qml). Runs the REAL controller; upstream's own test
 // (test/ui/test_input_controller.cpp) stays as it is.
-// Since v1.7.1 also "Buttons pass through": InputController::setPassThroughKeys(), a registered key of the screensaver
+// Since v1.7.0 also "Buttons pass through": InputController::setPassThroughKeys(), a registered key of the screensaver
 // handed to the screen behind it at its press (the passThrough_* tests).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -121,7 +121,7 @@ class Recorder : public QObject {
 // The controller, a window item tree for the input owners and the page behind. The window is never shown: an item
 // counts as visible to the controller (isActuallyVisible() in inputController.cpp) once it is in a window and nothing
 // above it is hidden or disabled. InputController is a singleton: each test function creates one and destroys it at
-// its end. Since v1.7.1 the page lives in `screens`, as main.qml's screens live in its containers, and it and every
+// its end. Since v1.7.0 the page lives in `screens`, as main.qml's screens live in its containers, and it and every
 // screen() are the targets of setPassThroughKeys() (main.qml's passThroughScreens(): the screens themselves, nothing
 // nested in them); popup() items, dialogs and the screensaver, are outside it, as Qt puts every Popup's item in the
 // window's overlay.
@@ -837,7 +837,7 @@ void testInputControllerDroppedKeys::droppedPower_shortPressBringsNoDialog() {
 }
 
 /**
- * "Buttons pass through" (v1.7.1): the screensaver registers the keys that pass (ChargingScreen.qml, when it opens).
+ * "Buttons pass through" (v1.7.0): the screensaver registers the keys that pass (ChargingScreen.qml, when it opens).
  * A press of one of them while the screensaver is in front goes to the screen behind it: once (keyPressed for the idle
  * timer and the phantom-wake check, keyPressedFor with the screen behind as owner), and that screen also gets the
  * repeats and the release. keyPassedThrough tells the screensaver to close. The Qt event still goes on to the focus

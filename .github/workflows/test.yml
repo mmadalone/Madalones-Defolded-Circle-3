@@ -251,7 +251,7 @@ jobs:
     # dropPendingKeys() (v1.6.5): the page behind acts on neither the repeats nor the release of a key the
     # screensaver still has down when it closes. A merge that drops all of it, or only the block in eventFilter() or
     # the onClosed line, still builds, so this names each part that went missing, in the controller and in
-    # ChargingScreen.qml's onClosed (tools/check_dropped_keys_guard.py). Since v1.7.1 it also names the parts of
+    # ChargingScreen.qml's onClosed (tools/check_dropped_keys_guard.py). Since v1.7.0 it also names the parts of
     # "Buttons pass through" (setPassThroughKeys(), passKeyThrough() in eventFilter(), the screen targets in main.qml,
     # the screensaver's registration and close): a key goes to the screen behind, never to a dialog left under it.
     # The behaviour itself is tested on the real controller by the CMake job

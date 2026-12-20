@@ -513,7 +513,7 @@ SCRN_INT (idleTimeout,   "charging/idleTimeout",       20)
 SCRN_STRING(direction,   "charging/matrixDirection",   "down")
 ```
 
-Each expansion is ~8 lines of equivalent hand-written Qt boilerplate. 130 screensaver properties use this pattern at v1.7.1. Eight settings are written out by hand instead: the five Matrix values `matrixColor`, `matrixSpeed`, `matrixDensity`, `matrixFade` and `matrixTrail` (their setters also notify a derived value), `closeOnWake` (stored in three keys), `starfieldTouchbar` (reads only as one of its three choices) and `undockCloseMs` (v1.6.5: kept to 500–2000 ms in steps of 250 by `ui::undockCloseMs()`).
+Each expansion is ~8 lines of equivalent hand-written Qt boilerplate. 130 screensaver properties use this pattern at v1.7.0. Eight settings are written out by hand instead: the five Matrix values `matrixColor`, `matrixSpeed`, `matrixDensity`, `matrixFade` and `matrixTrail` (their setters also notify a derived value), `closeOnWake` (stored in three keys), `starfieldTouchbar` (reads only as one of its three choices) and `undockCloseMs` (v1.6.5: kept to 500–2000 ms in steps of 250 by `ui::undockCloseMs()`).
 
 **When to use `SCRN_*`:** custom mod-specific config singletons you own outright (e.g. `ScreensaverConfig`). Use the macro for anything with more than ~5 properties — below that threshold, hand-writing is clearer.
 

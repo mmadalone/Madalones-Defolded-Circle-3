@@ -43,7 +43,7 @@ ColumnLayout {
 
     // CLOSE ON WAKE (madalone v1.6.4, GitHub issue #3): whether a wake, or the charger going away, closes the
     // screensaver. The values are uc::ui::CloseOnWake (src/ui/screensaverClosePolicy.h): 0 Never, 1 Undocked, 2 Always,
-    // 3 Lifted (v1.7.1, shown second: the chips go from "closes least" to "closes most").
+    // 3 Lifted (v1.7.0, shown second: the chips go from "closes least" to "closes most").
     Components.SettingRow {
         id: closeOnWakeRow
         objectName: "closeOnWakeRow"
@@ -73,7 +73,7 @@ ColumnLayout {
         Components.ChipPicker {
             id: closeOnWakePicker
             objectName: "closeOnWakePicker"
-            // madalone (v1.7.1): four chips in two rows (four in one row would cut "Undocked" at the caption font)
+            // madalone (v1.7.0): four chips in two rows (four in one row would cut "Undocked" at the caption font)
             columns: 2
             model: [
                 //: Choice of "Close on wake": the screensaver never closes by itself. A chip holds about 15 characters.
@@ -133,7 +133,7 @@ ColumnLayout {
         }
     }
 
-    // BUTTONS PASS THROUGH (madalone v1.7.1): a key that closes the screensaver also does its job on the screen behind it
+    // BUTTONS PASS THROUGH (madalone v1.7.0): a key that closes the screensaver also does its job on the screen behind it
     // (ScreensaverConfig.keyAction() "pass", src/ui/screensaverInputPolicy.h; InputController.setPassThroughKeys()).
     // Power, Back and Home each have their own switch, shown while this one is on. All four off by default.
     Components.SettingRow {

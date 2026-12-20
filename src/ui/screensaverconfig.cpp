@@ -156,7 +156,7 @@ void ScreensaverConfig::setMatrixTrail(int value) {
     emit trailLengthChanged();
 }
 
-// --- "Close on wake" (madalone v1.6.4): one property over three keys (v1.7.1), see screensaverClosePolicy.h ---
+// --- "Close on wake" (madalone v1.6.4): one property over three keys (v1.7.0), see screensaverClosePolicy.h ---
 
 int ScreensaverConfig::closeOnWake() const {
     return static_cast<int>(ui::readCloseOnWake(*m_settings));
@@ -274,7 +274,7 @@ bool ScreensaverConfig::reopensOnWake(bool fromIdle, bool charging, bool onCharg
     return reopens;
 }
 
-// madalone (v1.7.1): see screensaverClosePolicy.h, wakeAfterPassedKey()
+// madalone (v1.7.0): see screensaverClosePolicy.h, wakeAfterPassedKey()
 void ScreensaverConfig::notePassedKey() {
     m_sincePassedKey.start();
 }

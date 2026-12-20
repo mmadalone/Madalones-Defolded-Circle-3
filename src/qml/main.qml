@@ -77,7 +77,7 @@ ApplicationWindow {
         }
     }
 
-    // madalone (v1.7.1): the screens a "Buttons pass through" key may go to (ChargingScreen.qml's passTargets): the
+    // madalone (v1.7.0): the screens a "Buttons pass through" key may go to (ChargingScreen.qml's passTargets): the
     // home screen and an entity's own screen (an activity, a device page, a web page), which upstream always loads
     // from qrc:/components/entities/<type>/deviceclass/<name>.qml (EntityScreens::screenUrl(),
     // src/ui/entity/entityScreens.cpp), in whichever container it is. Not the page menu, a rename or add sheet,
@@ -1030,7 +1030,7 @@ ApplicationWindow {
                     root._nextOpenViaDock = false;
                     // madalone (v1.6.0): the container that may take the input from under the screensaver
                     item.hostContainer = Qt.binding(function() { return containerMain.item; });
-                    // madalone (v1.7.1): the screens a "Buttons pass through" key may go to (passThroughScreens());
+                    // madalone (v1.7.0): the screens a "Buttons pass through" key may go to (passThroughScreens());
                     // a binding, so a screen opened or closed behind the screensaver counts
                     item.passTargets = Qt.binding(function() { return applicationWindow.passThroughScreens(); });
                     // madalone (v1.6.6): a screensaver that gets ready while the display is off starts with

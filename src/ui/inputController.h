@@ -88,7 +88,7 @@ class InputController : public QQuickItem {
     // release of a press it saw; its Qt event still goes to the focused control. Without this call the repeats and
     // the release of a destroyed owner's keys go to the item in front.
     Q_INVOKABLE void dropPendingKeys(QObject* owner);
-    // madalone (v1.7.1): "Buttons pass through". The screensaver registers its scope, the keys that pass
+    // madalone (v1.7.0): "Buttons pass through". The screensaver registers its scope, the keys that pass
     // (src/ui/screensaverInputPolicy.h decides which) and the targets, the screens that may get them (main.qml: the
     // home screen and an entity's own screen), when it opens, and again when the targets change; an empty list clears
     // that scope's registration, and so does the scope going away. A press of such a key (not an auto-repeat) while the
@@ -109,7 +109,7 @@ class InputController : public QQuickItem {
     void keyReleased(QString key);
     void touchDetected();  // madalone: press on the touch screen
     void keyReleasedFor(QObject* owner, QString key);
-    // madalone (v1.7.1): a press of a registered key was handed past scope (setPassThroughKeys()); emitted after the
+    // madalone (v1.7.0): a press of a registered key was handed past scope (setPassThroughKeys()); emitted after the
     // active item changed and before the press goes out
     void keyPassedThrough(QObject* scope, QString key);
     void activeItemChanged();
@@ -151,7 +151,7 @@ class InputController : public QQuickItem {
     QVector<QPointer<QObject>>    m_stack;
     QHash<int, QPointer<QObject>> m_keyOwner;
     QHash<int, QTimer*>           m_deferredRelease;
-    QPointer<QObject>             m_passScope;  // madalone (v1.7.1): setPassThroughKeys()
+    QPointer<QObject>             m_passScope;  // madalone (v1.7.0): setPassThroughKeys()
     QSet<int>                     m_passKeys;
     QVector<QPointer<QQuickItem>> m_passTargets;
     QStringList                   m_passKeysLogged;  // the last key list logged, to log only a change

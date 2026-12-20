@@ -313,7 +313,7 @@ void testScreensaverConfig::reopen_asksTheRuleAndLogsTheDecision() {
     QCOMPARE(log.lines().count(), 2);
 }
 
-// v1.7.1: a wake within kWakePassedKeyBeforeMs of a key that passed through the screensaver (notePassedKey(), from
+// v1.7.0: a wake within kWakePassedKeyBeforeMs of a key that passed through the screensaver (notePassedKey(), from
 // ChargingScreen.qml, so called here from JavaScript) opens nothing, and the log says why; a while later the same
 // wake opens it
 void testScreensaverConfig::reopen_notRightAfterAPassedKey() {
@@ -442,7 +442,7 @@ void testScreensaverConfig::wake_neverAndUndockedOnTheCharger() {
     QCOMPARE(spy.count(), 1);
 }
 
-// v1.7.1, Lifted: no wake closes it, on the charger or off it (a pick-up of the idle screensaver), not even a loading
+// v1.7.0, Lifted: no wake closes it, on the charger or off it (a pick-up of the idle screensaver), not even a loading
 // one; the charger loss does, as with Undocked. Stored in the three keys; the setter clamps to 0..3.
 void testScreensaverConfig::wake_liftedKeepsAtEveryWakeAndClosesWhenTheChargerGoes() {
     QTest::qWait(350);
@@ -565,8 +565,8 @@ void testScreensaverConfig::wake_canBeCalledFromQml() {
     QCOMPARE(spy.count(), 0);  // the touch dropped the close
 }
 
-// v1.7.1, "Buttons pass through": the four switches through the object (the rule's own cases are in
-// test_screensaver_input_policy.cpp). Off, as a config.ini without them leaves them, every key keeps v1.7.0's action.
+// v1.7.0, "Buttons pass through": the four switches through the object (the rule's own cases are in
+// test_screensaver_input_policy.cpp). Off, as a config.ini without them leaves them, every key keeps v1.6.6's action.
 void testScreensaverConfig::passThrough_offByDefault() {
     QCOMPARE(m_cfg->buttonsPassThrough(), false);
     QCOMPARE(m_cfg->passThroughPower(), false);

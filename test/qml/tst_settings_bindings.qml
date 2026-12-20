@@ -111,7 +111,7 @@ TestCase {
         compare(tapCloseSpy.count, 1, "tap to close signal emitted");
     }
 
-    // "Close on wake" (v1.6.4): 0 Never, 1 Undocked, 2 Always, 3 Lifted (v1.7.1). Like every test here this runs on
+    // "Close on wake" (v1.6.4): 0 Never, 1 Undocked, 2 Always, 3 Lifted (v1.7.0). Like every test here this runs on
     // the mock (MockScreensaverConfig.h): the real class's storage in three config.ini keys is tested in
     // test/screensaver.
     function test_close_on_wake_choices() {
@@ -125,9 +125,9 @@ TestCase {
         ScreensaverConfig.closeOnWake = 2;
         compare(closeOnWakeSpy.count, 2, "the same choice again emits nothing");
         ScreensaverConfig.closeOnWake = 0;
-        // the mock clamps like ScreensaverConfig::setCloseOnWake (qBound 0-3 since v1.7.1)
+        // the mock clamps like ScreensaverConfig::setCloseOnWake (qBound 0-3 since v1.7.0)
         ScreensaverConfig.closeOnWake = 3;
-        compare(ScreensaverConfig.closeOnWake, 3, "Lifted chosen (v1.7.1)");
+        compare(ScreensaverConfig.closeOnWake, 3, "Lifted chosen (v1.7.0)");
         ScreensaverConfig.closeOnWake = 1;
         ScreensaverConfig.closeOnWake = 7;
         compare(ScreensaverConfig.closeOnWake, 3, "a value past the end is clamped to the last, Lifted");

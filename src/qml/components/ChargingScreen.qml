@@ -55,7 +55,7 @@ Popup {
     // to the page behind the screensaver. Take the input back whenever the container ends up in front
     // while the screensaver is open: the guard help-overlay/Base.qml uses for the tips. Set by main.qml.
     property Item hostContainer: null
-    // madalone (v1.7.1): the screens a "Buttons pass through" key may go to (main.qml's passThroughScreens(): the home
+    // madalone (v1.7.0): the screens a "Buttons pass through" key may go to (main.qml's passThroughScreens(): the home
     // screen, an entity's own screen), never a dialog, menu or sheet left open under the screensaver
     // (setPassThroughKeys()). Registered again when they change while the screensaver is open.
     property var passTargets: []
@@ -76,7 +76,7 @@ Popup {
             Qt.callLater(chargingScreenRoot.reclaimInput);
         }
 
-        // madalone (v1.7.1): a key of _registerPassThroughKeys() went to the screen behind; close at once, so that
+        // madalone (v1.7.0): a key of _registerPassThroughKeys() went to the screen behind; close at once, so that
         // reclaimInput() (deferred, and only while opened) doesn't take the input back
         function onKeyPassedThrough(scope, key) {
             if (scope === buttonNavigation.scope) {
@@ -409,7 +409,7 @@ Popup {
     // dropPendingKeys(), and the page behind acts on neither their repeats nor their release.
     property var _closeOnRelease: ({})
 
-    // madalone (v1.7.1): "Buttons pass through" (Settings → Screensaver → General behavior). A key whose keyAction() is
+    // madalone (v1.7.0): "Buttons pass through" (Settings → Screensaver → General behavior). A key whose keyAction() is
     // "pass" goes to the screen behind at its press: InputController hands it over before any handler sees it
     // (setPassThroughKeys()), so that screen gets the press, the repeats and the release as if the screensaver were not
     // there, and onKeyPassedThrough above closes the screensaver. Such a key reaches pressKey() only when the item

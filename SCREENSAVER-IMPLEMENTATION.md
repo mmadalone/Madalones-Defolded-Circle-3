@@ -118,7 +118,7 @@ Menu entry: "Screensaver" in Settings (after "User interface"), icon `uc:bolt`.
 19. Reverse glow sub-toggle (indented) — Matrix only
 20. Tap effects: Scatter burst / Flash shockwave / Character scramble / Stream spawn (4 toggles) — Matrix only
 21. Double-tap to close toggle (all themes)
-22. Close on wake: four chips, Never / Lifted / Undocked / Always, with a help line for the chosen one (all themes; an on/off toggle up to v1.6.3, chips since v1.6.4, see "2026-11-11 Session"; Lifted since v1.7.1). Below it, since v1.7.1: Buttons pass through, with Power, Back and Home
+22. Close on wake: four chips, Never / Lifted / Undocked / Always, with a help line for the chosen one (all themes; an on/off toggle up to v1.6.3, chips since v1.6.4, see "2026-11-11 Session"; Lifted since v1.7.0). Below it, since v1.7.0: Buttons pass through, with Power, Back and Home
 23. Idle screensaver toggle (all themes)
 24. Idle timeout slider (15-55s, visible when idle on) — all themes
 25. Run after dismissal while docked slider (5-120 s, default 60, always shown) — all themes
@@ -189,7 +189,7 @@ Shows "Fully charged" at 100% when not actively charging.
 
 - `onOpenedChanged`: sets `isClosing = true` immediately, deactivates theme Loader (kills C++ timer + releases GPU texture)
 - Exit animation: 50ms opacity fade
-- Dock timing: ~2s appear (hardware detection), ~3s disappear (matches factory: the core's battery report, about every 5 s). Since v1.2.2 the undock close follows "Close on wake": today Undocked, Always and Lifted (v1.7.1) close the screensaver when the charger goes; Never keeps it. Since v1.6.5, with any of the three, a lit or dimmed screensaver doesn't wait for that report: the quick undock check reads `GET /api/system/power/battery` every 250 ms and closes it once the reading has said "off the charger" Undock delay ÷ 250 + 1 times in a row, the first and the last at least the delay apart (see "2026-11-15 Session 3" and "2026-11-19/20 Session")
+- Dock timing: ~2s appear (hardware detection), ~3s disappear (matches factory: the core's battery report, about every 5 s). Since v1.2.2 the undock close follows "Close on wake": today Undocked, Always and Lifted (v1.7.0) close the screensaver when the charger goes; Never keeps it. Since v1.6.5, with any of the three, a lit or dimmed screensaver doesn't wait for that report: the quick undock check reads `GET /api/system/power/battery` every 250 ms and closes it once the reading has said "off the charger" Undock delay ÷ 250 + 1 times in a row, the first and the last at least the delay apart (see "2026-11-15 Session 3" and "2026-11-19/20 Session")
 
 ## Files Modified from Upstream
 
@@ -3795,10 +3795,10 @@ screensaver opened under it; in the simulator two more commands each. Both end t
 
 ---
 
-## 2026-12-08/20 Session: Buttons pass through and Close on wake "Lifted" (v1.7.1, unreleased)
+## 2026-12-08/20 Session: Buttons pass through and Close on wake "Lifted" (v1.7.0, unreleased)
 
 **Status:** on the owner's remote since 2026-12-09 (test builds `1.7.0-passthrough1`, `1.7.0-lifted1`, `1.7.0-ui089`,
-`1.7.0-ui089f`), his OK on 2026-12-20. What a user sees and the mechanism: CHANGELOG "Unreleased (v1.7.1)". Records:
+`1.7.0-ui089f`), his OK on 2026-12-20. What a user sees and the mechanism: CHANGELOG "Unreleased (v1.7.0)". Records:
 `logs/pass-through/`.
 
 ### 1. Why

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 madalone. v1.7.1 — the "Buttons pass through" rows of the screensaver's General behavior: the
+// Copyright (c) 2026 madalone. v1.7.0 — the "Buttons pass through" rows of the screensaver's General behavior: the
 // switch over ScreensaverConfig.buttonsPassThrough, the "Power", "Back" and "Home" switches below it (shown only while
 // it is on) over passThroughPower / passThroughBack / passThroughHome, all off by default, and the keypad path
 // Close on wake (or Undock delay) → Buttons pass through → Power → Back → Home → the next row, and back.

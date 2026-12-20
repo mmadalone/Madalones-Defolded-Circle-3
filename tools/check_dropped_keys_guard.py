@@ -38,7 +38,7 @@ named at once. It checks:
     `if (buttonNavigation) ui.inputController.dropPendingKeys(buttonNavigation.scope);`. The order of the two is not
     checked: the keys stay the popup's until it is destroyed, so the drop works before or after it.
 
-Since v1.7.1, "Buttons pass through" (Settings → Screensaver): the screensaver registers the keys that pass, and the
+Since v1.7.0, "Buttons pass through" (Settings → Screensaver): the screensaver registers the keys that pass, and the
 screens a key may go to (main.qml's passThroughScreens(): the home screen and an entity's own screen, whose file
 upstream keeps under .../deviceclass/), with InputController::setPassThroughKeys() when it opens. A fresh press of such
 a key while it is in front is handed to the screen behind before any handler sees it (passKeyThrough(), called in
@@ -128,7 +128,7 @@ UPSTREAM_INTERVAL = "timer->setInterval(150);"
 DROP_CALL = "if (buttonNavigation) ui.inputController.dropPendingKeys(buttonNavigation.scope);"
 GIVE_BACK = "if (buttonNavigation) buttonNavigation.releaseControl();"
 
-# v1.7.1, "Buttons pass through"
+# v1.7.0, "Buttons pass through"
 PASS_DECL = ("Q_INVOKABLE void setPassThroughKeys(QObject* scope, const QStringList& keys, "
              "const QVariantList& targets);")
 PASS_SIGNAL = "void keyPassedThrough(QObject* scope, QString key);"
@@ -218,13 +218,13 @@ def check_pass_declarations(text: str) -> list:
     errors = []
     at = line_pos(text, PASS_DECL)
     if at < 0:
-        errors.append(f"{HEADER}: no `{PASS_DECL}` (v1.7.1): the screensaver can't register the keys of \"Buttons "
+        errors.append(f"{HEADER}: no `{PASS_DECL}` (v1.7.0): the screensaver can't register the keys of \"Buttons "
                       f"pass through\", and they only close it again.")
     elif public_section(text, at) != "public":
         errors.append(f"{HEADER}: `{PASS_DECL}` is not in the public part of the class: QML does not see it, and "
                       f"\"Buttons pass through\" does nothing.")
     if line_pos(text, PASS_SIGNAL) < 0:
-        errors.append(f"{HEADER}: no signal `{PASS_SIGNAL}` (v1.7.1): the screensaver no longer closes when a key "
+        errors.append(f"{HEADER}: no signal `{PASS_SIGNAL}` (v1.7.0): the screensaver no longer closes when a key "
                       f"passes, and stays in front of the screen that got it.")
     return errors
 
@@ -329,7 +329,7 @@ def check_pass_source(text: str, key_press: str) -> list:
         call_at = line_pos(fresh, PASS_CALL) if fresh else -1
         owner_at = line_pos(fresh, FRESH_OWNER) if fresh else -1
         if line_pos(key_press, PASS_CALL) < 0:
-            errors.append(f"{SOURCE}: the KeyPress branch lost `{PASS_CALL}` (v1.7.1): \"Buttons pass through\" "
+            errors.append(f"{SOURCE}: the KeyPress branch lost `{PASS_CALL}` (v1.7.0): \"Buttons pass through\" "
                           f"does nothing, every key only closes the screensaver again.")
         elif call_at < 0:
             errors.append(f"{SOURCE}: `{PASS_CALL}` must stand in the `}} else {{` part of `{REPEAT_IF}`, for a fresh "
@@ -341,7 +341,7 @@ def check_pass_source(text: str, key_press: str) -> list:
 
     method = block_of(text, PASS_METHOD)
     if not method:
-        errors.append(f"{SOURCE}: no `{PASS_METHOD}` (v1.7.1).")
+        errors.append(f"{SOURCE}: no `{PASS_METHOD}` (v1.7.0).")
         return errors
     lock_at = line_pos(method, PASS_LOCK)
     if PASS_IN_FRONT not in live(method[:lock_at if lock_at >= 0 else len(method)]):
@@ -414,26 +414,26 @@ def check_pass_popup(text: str, closed: str) -> list:
             opened = block
             break
     if not opened or line_pos(opened, PASS_OPEN) < 0:
-        errors.append(f"{POPUP}: onOpened lost `{PASS_OPEN}` (v1.7.1): the keys of \"Buttons pass through\" are "
+        errors.append(f"{POPUP}: onOpened lost `{PASS_OPEN}` (v1.7.0): the keys of \"Buttons pass through\" are "
                       f"never registered, and only close it.")
     if line_pos(block_of(text, PASS_REGISTER_FN), PASS_REGISTER) < 0:
-        errors.append(f"{POPUP}: `{PASS_REGISTER_FN}` lost `{PASS_REGISTER}` (v1.7.1): no key passes, or every one "
+        errors.append(f"{POPUP}: `{PASS_REGISTER_FN}` lost `{PASS_REGISTER}` (v1.7.0): no key passes, or every one "
                       f"goes to whatever is behind, dialogs included.")
     handler = block_of(text, PASS_HANDLER)
     own = block_of(handler, PASS_OWN_SCOPE) if handler else ""
     note_at = line_pos(own, PASS_NOTE) if own else -1
     close_at = line_pos(own, PASS_CLOSE) if own else -1
     if close_at < 0:
-        errors.append(f"{POPUP}: no `{PASS_HANDLER}` that runs `{PASS_CLOSE}` under `{PASS_OWN_SCOPE}` (v1.7.1): the "
+        errors.append(f"{POPUP}: no `{PASS_HANDLER}` that runs `{PASS_CLOSE}` under `{PASS_OWN_SCOPE}` (v1.7.0): the "
                       f"screensaver stays in front of the screen that got the key.")
     elif note_at < 0 or note_at > close_at:
-        errors.append(f"{POPUP}: `{PASS_HANDLER}` must run `{PASS_NOTE}` before `{PASS_CLOSE}` (v1.7.1): on the "
+        errors.append(f"{POPUP}: `{PASS_HANDLER}` must run `{PASS_NOTE}` before `{PASS_CLOSE}` (v1.7.0): on the "
                       f"charger a wake right after the key opens the screensaver again.")
     if line_pos(closed, PASS_CLEAR) < 0:
-        errors.append(f"{POPUP}: onClosed lost `{PASS_CLEAR}` (v1.7.1): the keys stay registered for a screensaver "
+        errors.append(f"{POPUP}: onClosed lost `{PASS_CLEAR}` (v1.7.0): the keys stay registered for a screensaver "
                       f"that is gone.")
     if line_pos(text, PASS_AGAIN) < 0:
-        errors.append(f"{POPUP}: no `{PASS_AGAIN}` (v1.7.1): a screen opened or closed behind the open screensaver "
+        errors.append(f"{POPUP}: no `{PASS_AGAIN}` (v1.7.0): a screen opened or closed behind the open screensaver "
                       f"is not registered again, and a key goes by the old list.")
     return errors
 
@@ -441,18 +441,18 @@ def check_pass_popup(text: str, closed: str) -> list:
 def check_main(text: str) -> list:
     errors = []
     if line_pos(text, PASS_TARGETS) < 0:
-        errors.append(f"{MAIN}: the screensaver's Loader no longer sets `{PASS_TARGETS}` (v1.7.1): no screen is a "
+        errors.append(f"{MAIN}: the screensaver's Loader no longer sets `{PASS_TARGETS}` (v1.7.0): no screen is a "
                       f"target, and \"Buttons pass through\" passes nothing.")
     screens = live(block_of(text, PASS_SCREENS_FN))
     if not screens:
-        errors.append(f"{MAIN}: no `{PASS_SCREENS_FN}` (v1.7.1): the screens a passed key may go to.")
+        errors.append(f"{MAIN}: no `{PASS_SCREENS_FN}` (v1.7.0): the screens a passed key may go to.")
     else:
         for part, why in ((PASS_HOME, "the home screen is no longer a screen, or every sheet in the main container "
                                       "is"),
                           (PASS_DEVICECLASS, "an entity's screen is no longer told from the page menu, the rename "
                                              "and add sheets, Profile or Settings in the same container")):
             if part not in screens:
-                errors.append(f"{MAIN}: passThroughScreens() lost `{part}` (v1.7.1): {why}.")
+                errors.append(f"{MAIN}: passThroughScreens() lost `{part}` (v1.7.0): {why}.")
     return errors
 
 
@@ -564,7 +564,7 @@ def self_test(texts: dict) -> int:
         ("onClosed drops nothing", POPUP, line(DROP_CALL, None), "onClosed lost"),
         ("the drop is commented out", POPUP, line(DROP_CALL, "// " + DROP_CALL), "onClosed lost"),
         ("onClosed no longer gives the input back", POPUP, line(GIVE_BACK, None), "check by hand"),
-        # v1.7.1, "Buttons pass through"
+        # v1.7.0, "Buttons pass through"
         ("setPassThroughKeys is gone", HEADER, line(PASS_DECL, None), "no `Q_INVOKABLE void setPassThroughKeys"),
         ("setPassThroughKeys stands under private:", HEADER, lambda t: moved(t, PASS_DECL, after="private:"),
          "not in the public part of the class: QML does not see it, and"),

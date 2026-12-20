@@ -1,5 +1,5 @@
 // Copyright (c) 2026 madalone. v1.6.5 — the "Undock delay" row of the screensaver's General behavior (GitHub issue #3):
-// shown for Close on wake Undocked, Always and (v1.7.1) Lifted, a slider of 500-2000 ms in steps of 250 over
+// shown for Close on wake Undocked, Always and (v1.7.0) Lifted, a slider of 500-2000 ms in steps of 250 over
 // ScreensaverConfig.undockCloseMs (default 500), and the keypad path Close on wake → Undock delay → the next row and back.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -56,7 +56,7 @@ Item {
             return [ { tag: "Never", choice: 0, shown: false },
                      { tag: "Undocked", choice: 1, shown: true },
                      { tag: "Always", choice: 2, shown: true },
-                     { tag: "Lifted (v1.7.1)", choice: 3, shown: true } ];
+                     { tag: "Lifted (v1.7.0)", choice: 3, shown: true } ];
         }
         function test_shownForTheChoicesThatCloseOnChargerLoss(data) {
             ScreensaverConfig.closeOnWake = data.choice;
@@ -109,11 +109,11 @@ Item {
         }
 
         function test_keypad_data() {
-            // v1.7.1: the row after the slider is "Buttons pass through" on every theme
+            // v1.7.0: the row after the slider is "Buttons pass through" on every theme
             return [ { tag: "Matrix, Undocked", theme: "matrix", choice: 1, next: "passThroughSwitch" },
                      { tag: "Matrix, Always", theme: "matrix", choice: 2, next: "passThroughSwitch" },
                      { tag: "Minimal, Undocked", theme: "minimal", choice: 1, next: "passThroughSwitch" },
-                     { tag: "Minimal, Lifted (v1.7.1)", theme: "minimal", choice: 3, next: "passThroughSwitch" } ];
+                     { tag: "Minimal, Lifted (v1.7.0)", theme: "minimal", choice: 3, next: "passThroughSwitch" } ];
         }
         function test_keypad(data) {
             ScreensaverConfig.theme = data.theme;

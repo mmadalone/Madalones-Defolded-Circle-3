@@ -194,7 +194,7 @@ public:
     // === General behavior ===
     SCRN_BOOL(tapToClose,          "charging/tapToClose",             true)
 
-    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always / 3 Lifted (v1.7.1) (uc::ui::CloseOnWake in
+    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always / 3 Lifted (v1.7.0) (uc::ui::CloseOnWake in
     // screensaverClosePolicy.h, which also describes the three keys it is stored in; up to v1.6.3 a bool
     // `motionToClose` over the first of them). Hand-written because it is one property over three keys; the setter
     // emits closeOnWakeChanged itself, like the five hand-written blocks above.
@@ -218,9 +218,9 @@ public:
 signals:
     void undockCloseMsChanged();
 public:
-    // madalone (v1.7.1): "Buttons pass through" and its keys "Power", "Back" and "Home": a key that closes the
+    // madalone (v1.7.0): "Buttons pass through" and its keys "Power", "Back" and "Home": a key that closes the
     // screensaver also does its job on the screen behind it (ui::keyAction() with ui::KeyPassThrough,
-    // screensaverInputPolicy.h). All off by default: the screensaver then takes every key, as up to v1.7.0.
+    // screensaverInputPolicy.h). All off by default: the screensaver then takes every key, as up to v1.6.6.
     SCRN_BOOL(buttonsPassThrough,  "charging/buttonsPassThrough",     false)
     SCRN_BOOL(passThroughPower,    "charging/passThroughPower",       false)
     SCRN_BOOL(passThroughBack,     "charging/passThroughBack",        false)
@@ -375,10 +375,10 @@ public:
     /// madalone (v1.6.5): true if a wake to Normal opens the screensaver while none is open or loading: a wake from
     /// sleep while charging on the charger (upstream's rule), but not while the quick undock check waits for the core
     /// to confirm a lift. fromIdle: the wake came from the dimmed display; charging: Battery.isCharging; onCharger:
-    /// Battery.powerSupply; undockPending: UndockCheck.undockPending. madalone (v1.7.1): nor within
+    /// Battery.powerSupply; undockPending: UndockCheck.undockPending. madalone (v1.7.0): nor within
     /// kWakePassedKeyBeforeMs of a key that passed through the screensaver (notePassedKey()).
     Q_INVOKABLE bool reopensOnWake(bool fromIdle, bool charging, bool onCharger, bool undockPending) const;
-    /// madalone (v1.7.1): a key passed through the screensaver and closes it ("Buttons pass through",
+    /// madalone (v1.7.0): a key passed through the screensaver and closes it ("Buttons pass through",
     /// ChargingScreen.qml): a wake right after it doesn't open it again (reopensOnWake(), screensaverClosePolicy.h)
     Q_INVOKABLE void notePassedKey();
     /// @}
@@ -393,7 +393,7 @@ public:
     /// A lone screen tap (no second tap within the double-tap window): "effects" (Matrix's tap effects), "flash"
     /// (TV Static's channel flash, while its "Flash on tap" is on) or "nothing"
     Q_INVOKABLE QString loneTapAction() const;
-    /// What a key does: "steer", "ok", "close" or "pass" ("Buttons pass through", v1.7.1). Only Matrix steers, while
+    /// What a key does: "steer", "ok", "close" or "pass" ("Buttons pass through", v1.7.0). Only Matrix steers, while
     /// "DPAD interactive" is on.
     Q_INVOKABLE QString keyAction(const QString &key) const;
     /// The direction a steering key turns the Matrix rain to ("" for the other keys)
@@ -427,7 +427,7 @@ private:
     void onChargerChangedDuringWait(bool onCharger);
     QTimer        m_wakeCloseTimer;
     QElapsedTimer m_sinceScreensaverTouch;  // invalid until the first touch
-    QElapsedTimer m_sincePassedKey;  // madalone (v1.7.1): invalid until the first key passed through the screensaver
+    QElapsedTimer m_sincePassedKey;  // madalone (v1.7.0): invalid until the first key passed through the screensaver
 };
 
 // Clean up macros — not needed outside this header

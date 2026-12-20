@@ -1,5 +1,5 @@
 // Copyright (c) 2026 madalone. The "Close on wake" row of the screensaver's General behavior (v1.6.4, GitHub issue #3):
-// four chips Never / Lifted / Undocked / Always (Lifted since v1.7.1, value 3, shown second: two rows of two) over
+// four chips Never / Lifted / Undocked / Always (Lifted since v1.7.0, value 3, shown second: two rows of two) over
 // ScreensaverConfig.closeOnWake, a help line for each choice, and the keypad path through the row on Matrix and on the
 // other themes.
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -177,7 +177,7 @@ Item {
                     "Stays on the dock. Closes soon after you lift the remote, or when it wakes off the dock.");
             ScreensaverConfig.closeOnWake = 2;
             compare(row.help, "Closes whenever the remote wakes or leaves the dock.");
-            // v1.7.1
+            // v1.7.0
             ScreensaverConfig.closeOnWake = 3;
             compare(row.help,
                     "Stays when the remote wakes, on or off the dock. Closes soon after you lift it off the dock.");
@@ -201,7 +201,7 @@ Item {
             tryVerify(function() { return first.activeFocus; }, 2000, "UP back to Double-tap to close");
         }
 
-        // v1.7.1: with Never the next row is "Buttons pass through" on every theme
+        // v1.7.0: with Never the next row is "Buttons pass through" on every theme
         function test_keypad_matrix() {
             ScreensaverConfig.theme = "matrix";
             keypad("passThroughSwitch");

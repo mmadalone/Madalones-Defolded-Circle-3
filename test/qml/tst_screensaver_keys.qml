@@ -12,7 +12,7 @@
 // (src/ui/inputController.cpp is compiled into the QML test binary): ui.inputController.pressKey() / releaseKey() send
 // the key events the keypad makes (test/qml/tst_qml_main.cpp, TestInputController). The decisions are
 // ScreensaverConfig.keyAction() / keyDirection() / directionToRestore() (src/ui/screensaverInputPolicy.h).
-// v1.7.1, "Buttons pass through" (the test_passThrough_* cases): with it on, a key that would close the screensaver goes
+// v1.7.0, "Buttons pass through" (the test_passThrough_* cases): with it on, a key that would close the screensaver goes
 // to the page behind at its press, Power, Back and Home only with their own switch; the screensaver closes. Only to a
 // screen itself (the page, as main.qml hands its screens over in passTargets: passThroughScreens()): a dialog or a menu
 // nested in the page gets nothing, and the key only closes the screensaver.
@@ -82,7 +82,7 @@ Item {
             }
         }
 
-        // v1.7.1: a menu nested in the page that takes the input, like an activity's "fix states" menu
+        // v1.7.0: a menu nested in the page that takes the input, like an activity's "fix states" menu
         // (entities/DropDownMenu.qml) or the page menu (PageSelector.qml: OK on a revealed delete deletes the page).
         // No screen: a passed key must not reach it.
         Item {
@@ -103,7 +103,7 @@ Item {
             }
         }
 
-        // v1.7.1: a page handler with a long press, like an activity's button mapping with a long_press entry: a tap
+        // v1.7.0: a page handler with a long press, like an activity's button mapping with a long_press entry: a tap
         // runs its `pressed` at the release, a hold of 800 ms its `long_press`
         Components.ButtonNavigation {
             id: longNav
@@ -140,7 +140,7 @@ Item {
         }
     }
 
-    // v1.7.1: a handler that acts only while the page is the active item, like the home screen's activity tile
+    // v1.7.0: a handler that acts only while the page is the active item, like the home screen's activity tile
     // (Page.qml: overrideActive gated on ui.inputController.activeItem): it misses a key that reaches the page while
     // the screensaver is still the active item
     Components.ButtonNavigation {
@@ -157,7 +157,7 @@ Item {
         }
     }
 
-    // v1.7.1: a dialog with an action on OK, left open under the screensaver: the power-off dialog ("Power off"
+    // v1.7.0: a dialog with an action on OK, left open under the screensaver: the power-off dialog ("Power off"
     // preselected, OK powers the remote off: components/Poweroff.qml), "… is not responding — Try again", a
     // confirmation. A Popup like those, so Qt puts it in the window's overlay, outside the page.
     Popup {
@@ -610,7 +610,7 @@ Item {
                     "the press, the repeats and the release all reached the page");
         }
 
-        // ---- v1.7.1, "Buttons pass through" ----
+        // ---- v1.7.0, "Buttons pass through" ----
 
         // the keys are registered when the screensaver opens, so the switch goes on first
         function openPassingScreensaver(theme) {

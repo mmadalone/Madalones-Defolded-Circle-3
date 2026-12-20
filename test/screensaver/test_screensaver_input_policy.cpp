@@ -1,6 +1,6 @@
 // Copyright (c) 2026 madalone. Tests for what a tap and the remote's keys do on the screensaver
 // (src/ui/screensaverInputPolicy.h): the theme that loads for a stored name, a lone tap's action per theme, each key's
-// action and direction, and the direction the screensaver opens with. Since v1.7.1 also "Buttons pass through" and its
+// action and direction, and the direction the screensaver opens with. Since v1.7.0 also "Buttons pass through" and its
 // Power, Back and Home switches (ui::KeyPassThrough).
 // SPDX-License-Identifier: GPL-3.0-or-later
 

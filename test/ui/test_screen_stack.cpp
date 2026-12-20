@@ -440,7 +440,7 @@ class testScreenStack : public QObject {
     void        closeScreen(QQuickItem *screen, bool withCloseButton);
     void        verifyMainScreenShownAndInFront();
     bool        shownWarning() const { return warnings.contains(kShownWarning); }
-    // madalone (v1.7.1): main.qml's passThroughScreens(), and a list of them as text (class and address)
+    // madalone (v1.7.0): main.qml's passThroughScreens(), and a list of them as text (class and address)
     QString     passScreens() const;
     static QString screenNames(const QVariant &list);
 
@@ -826,7 +826,7 @@ void testScreenStack::theChargingScreenReturnsToAShownMainScreen() {
     verifyMainScreenShownAndInFront();
 }
 
-// madalone (v1.7.1): "Buttons pass through". The screens main.qml names for a key that passes through the screensaver
+// madalone (v1.7.0): "Buttons pass through". The screens main.qml names for a key that passes through the screensaver
 // (passThroughScreens(), handed to it as passTargets): the main screen and an entity's own screen, whose file upstream
 // keeps under qrc:/components/entities/<type>/deviceclass/. The screensaver's list follows a screen that opens behind
 // it.

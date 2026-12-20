@@ -1,5 +1,5 @@
 // Copyright (c) 2026 madalone. v1.6.6 — a tap that wakes the remote must not close the screensaver through "Close on
-// wake" (and v1.7.1: with Lifted, no wake closes it), with the real objects: the app's ChargingScreen.qml (its touch
+// wake" (and v1.7.0: with Lifted, no wake closes it), with the real objects: the app's ChargingScreen.qml (its touch
 // area tells the settings object about each press) and the REAL uc::ScreensaverConfig (the wait before a wake's close,
 // and the touch that cancels it).
 // The Connections below is main.qml's: 'Close on wake' asks for the close through wakeCloseRequested.
@@ -121,7 +121,7 @@ Item {
             verify(host.shown);
         }
 
-        // v1.7.1, Lifted: a wake off the charger with no touch (a pick-up of the idle screensaver) keeps it, where
+        // v1.7.0, Lifted: a wake off the charger with no touch (a pick-up of the idle screensaver) keeps it, where
         // Undocked closes it (test_tapThenWake's "Undocked, off the charger", without the tap). Each wake is waited out
         // on its own: a second wake would stop the first one's pending close. The charger loss closes it.
         function test_lifted_aPickUpKeepsIt() {

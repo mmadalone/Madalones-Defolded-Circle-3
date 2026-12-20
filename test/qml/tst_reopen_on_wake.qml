@@ -4,7 +4,7 @@
 // No test loads main.qml (it needs the whole app; tools/check_undock_wiring.py pins the text of that call). What is
 // pinned here is that the QML tests' ScreensaverConfig (MockScreensaverConfig.h) can be asked the same question from
 // QML and answers by the rule (src/ui/screensaverClosePolicy.h), not with a fixed yes. The real class is called from
-// JavaScript in test/screensaver/test_screensaver_config.cpp. v1.7.1: nor a wake just after a key passed through the
+// JavaScript in test/screensaver/test_screensaver_config.cpp. v1.7.0: nor a wake just after a key passed through the
 // screensaver ("Buttons pass through", ScreensaverConfig.notePassedKey()).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -41,7 +41,7 @@ TestCase {
                 data.reopens);
     }
 
-    // v1.7.1: the wake that would open it, right after a key passed through it, opens nothing; a while later it does
+    // v1.7.0: the wake that would open it, right after a key passed through it, opens nothing; a while later it does
     function test_notRightAfterAPassedKey() {
         ScreensaverConfig.notePassedKey();
         compare(ScreensaverConfig.reopensOnWake(false, true, true, false), false, "just after the passed key");

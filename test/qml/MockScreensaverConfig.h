@@ -109,11 +109,11 @@ class MockScreensaverConfig : public QObject {
     Q_PROPERTY(bool tapRandomize READ tapRandomize WRITE setTapRandomize NOTIFY tapRandomizeChanged)
     Q_PROPERTY(int tapRandomizeChance READ tapRandomizeChance WRITE setTapRandomizeChance NOTIFY tapRandomizeChanceChanged)
     Q_PROPERTY(bool tapToClose READ tapToClose WRITE setTapToClose NOTIFY tapToCloseChanged)
-    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always / 3 Lifted (v1.7.1) (uc::ui::CloseOnWake)
+    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always / 3 Lifted (v1.7.0) (uc::ui::CloseOnWake)
     Q_PROPERTY(int closeOnWake READ closeOnWake WRITE setCloseOnWake NOTIFY closeOnWakeChanged)
     // v1.6.5: "Undock delay", through the same rule as the real class (ui::undockCloseMs, screensaverClosePolicy.h)
     Q_PROPERTY(int undockCloseMs READ undockCloseMs WRITE setUndockCloseMs NOTIFY undockCloseMsChanged)
-    // madalone (v1.7.1): "Buttons pass through" and its keys "Power", "Back" and "Home"
+    // madalone (v1.7.0): "Buttons pass through" and its keys "Power", "Back" and "Home"
     Q_PROPERTY(bool buttonsPassThrough READ buttonsPassThrough WRITE setButtonsPassThrough NOTIFY buttonsPassThroughChanged)
     Q_PROPERTY(bool passThroughPower READ passThroughPower WRITE setPassThroughPower NOTIFY passThroughPowerChanged)
     Q_PROPERTY(bool passThroughBack READ passThroughBack WRITE setPassThroughBack NOTIFY passThroughBackChanged)
@@ -383,7 +383,7 @@ class MockScreensaverConfig : public QObject {
     Q_INVOKABLE void cancelWakeClose() {}
     bool wakeByTouch{false};
     int  screensaverTouches{0};
-    // v1.7.1: ChargingScreen.qml reports each key that passed through it; reopensOnWake() above reads the time, as the
+    // v1.7.0: ChargingScreen.qml reports each key that passed through it; reopensOnWake() above reads the time, as the
     // real class does, and the tests read the count
     Q_INVOKABLE void notePassedKey() {
         ++passedKeys;
@@ -521,7 +521,7 @@ class MockScreensaverConfig : public QObject {
     bool showBattery() const { return m_showBattery; }
 
     Q_INVOKABLE void resetDefaults() {
-        passedKeys = 0;              // v1.7.1: a passed key of an earlier test doesn't hold back a wake
+        passedKeys = 0;              // v1.7.0: a passed key of an earlier test doesn't hold back a wake
         m_sincePassedKey.invalidate();
         setTheme("matrix");
         setShowClock(false);
