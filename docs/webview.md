@@ -41,6 +41,7 @@ records why the web engine comes from a firmware library loaded at runtime. Both
   | `uc_webview_set_magnification()`, `uc_webview_get_magnification()` | 0.6.0 | no pinch zoom |
   | `uc_webview_request_reply()`, `uc_webview_request_auth()` | 0.7.0 | no dialogs and logins of the page |
   | `uc_webview_set_origin_headers()`, `uc_webview_set_user_agent()`, `uc_webview_global_set_cookies()`, `uc_webview_global_allow_certificate()`, `uc_webview_global_set_tls_errors_policy()`, `uc_webview_global_set_color_scheme()`, `uc_webview_global_clear_data()` | 0.8.0 | the site settings of web view entities, each function on its own: what is missing is ignored, the load logs it once by name (see "Web view entity") |
+  | `uc_webview_library_version()` | 0.11.0 | the log line "Web view available" names no library version |
 
 - The item creates its view with `uc_webview_new_sized(..., sizeof(uc_webview_callbacks), ...)` when the library has
   it, else with `uc_webview_new()`; both read the nine callbacks of API version 1. The two callbacks library 0.6.0
@@ -527,14 +528,14 @@ role that says what the row does, like the help text of a setting with a switch 
 - **Buttons** (`settings/settings/WebViewButtons.qml`): one row per button of the remote model
   (`WebViewController.buttonIds`: the Remote Two with RED, GREEN, YELLOW and BLUE, the Remote 3 with STOP, RECORD and
   MENU, the desktop simulator like the Remote Two), its name as the title and its action as the second line: "Close",
-  "Zoom in", "Sends ArrowUp", "Normal function", ... HOME, POWER and VOICE are not listed: their function is fixed. OK
-  or a tap opens the list of the actions on the current one (`PopupList`): Normal function (`pass`), the 19 functions
-  and, last, Send key to page, which opens the list of the 36 keys, named as the page receives them in
+  "Zoom in", "Sends ArrowUp", "Normal function", ... HOME follows BACK; POWER and VOICE are not listed: their function
+  is fixed. OK or a tap opens the list of the actions on the current one (`PopupList`): Normal function (`pass`, not for
+  HOME), the 20 functions and, last, Send key to page, which opens the list of the 37 keys, named as the page receives them in
   `KeyboardEvent.key` (`ArrowUp`, `ChannelUp`, `ColorF0Red`, ...). Each list marks the button's default action or key
   with "Default". A choice is `WebViewController.setButtonAction()`: `set_webview_cfg` with that one button, which the
   core merges into its buttons; the row shows the core's answer, and a change made in the web configurator shows at
-  once. A text above the rows says that a web view can bring its own buttons, which go before these. The d-pad walks the
-  rows (QML focus chain).
+  once. A text above the rows says that a web view can bring its own buttons, which go before these; a text below them
+  that a long press of HOME always goes home. The d-pad walks the rows (QML focus chain).
 - **The test page and the buttons page** open over the whole screen, above this page and its title bar (one `Loader`,
   `z` 500). A settings page draws no background of its own (the settings overlay does), so they bring one: an opaque
   rectangle in `colors.bg` below their controls (`webViewTestBackground`, `webViewButtonsBackground`), with a
@@ -770,13 +771,20 @@ button.
 | DPAD_UP, DOWN, LEFT, RIGHT | key `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight` |
 | DPAD_MIDDLE (OK) | key `Enter` |
 | BACK | function `close` |
+| HOME | function `home` (`pass` is no action of HOME: the core refuses it, the UI leaves it out like an invalid entry) |
 | VOLUME_UP, VOLUME_DOWN | function `zoom_in`, `zoom_out` |
 | CHANNEL_UP, CHANNEL_DOWN | function `page_up`, `page_down` |
 | MENU (Remote 3) | key `ContextMenu` |
 | MUTE, PREV, PLAY, NEXT, STOP, RECORD (Remote 3), RED, GREEN, YELLOW, BLUE (Remote Two) | `pass` |
 
-Fixed: HOME closes the web view and, opened on top of another screen, that screen too; POWER, VOICE and every button
-the mapping does not name (the other model's) keep the mapping of the screen below, as before. Opened from a profile
+**HOME** goes home by default: the `home` function closes the web view and, opened on top of another screen, that
+screen too (`goHome()`, `closeToHome`, `main.qml`). With another action, for a page that handles HOME itself, the
+long press of HOME (800 ms, `ButtonNavigation`) still goes home, so that no page can lock the user in. Its entry then
+has a `long_press`, with which `ButtonNavigation` runs the press at the release only: a short HOME acts at the release,
+a key is pressed and released at once, and a held HOME does not repeat. With `home` there is no long press, and HOME
+acts at its press as before.
+
+Fixed: POWER, VOICE and every button the mapping does not name (the other model's) keep the mapping of the screen below, as before. Opened from a profile
 page, POWER does what it does on the main screen: the page header's activity opens the "Turn off" menu (`Page.qml`),
 in the web view's own menu (`turnOffMenu`), since the main screen's menu is hidden behind the web view; VOICE starts
 the voice assistant (`main.qml`).
@@ -805,6 +813,7 @@ the voice assistant (`main.qml`).
 | `back_or_close` | `goBack()`, or the web view closes on its first page |
 | `reload`, `stop` | `reload()` (the bar of the load indicator), `stop()` |
 | `close` | the screen closes |
+| `home` | the screen closes, and the screen below it with it (`goHome()`) |
 | `toggle_navigation` | the navigation bar shows or hides for the visit (`navigationByButton`); the entity's `show_navigation` stays, another web view starts from its own |
 | `focus_next`, `focus_previous` | `focusNext()`/`focusPrevious()`: Tab pressed and released, for the previous element with the Shift modifier (no Shift key event, and not `ISO_Left_Tab`, which WebKit reports as `Unidentified`) |
 | `none` | nothing; the button does not pass on either |
@@ -822,10 +831,11 @@ way. Exactly one of the two paths acts on a press (ADR 0007).
 **Dialogs of the page** take the input when they are open, so the buttons are theirs. While one fades in, the
 screen still has the input: its keys and functions do nothing then (`requestShown()`), `pass` still passes.
 
-**While the entity is unavailable** BaseDetail drops the screen's key configuration: BACK and HOME close, the other
-buttons do nothing. BACK is the screen's default without the long press of BaseDetail's default
-(`extendDefaultConfig()`), so that a mapped BACK acts at its press and a held one repeats instead of closing after
-800 ms.
+**While the entity is unavailable** BaseDetail drops the screen's key configuration: BACK and HOME close the web view
+(HOME without the screen below), the other buttons do nothing. BACK and HOME are the screen's defaults without the long
+press of BaseDetail's default (`extendDefaultConfig()`), so that a mapped BACK or HOME acts at its press and a held one
+repeats instead of closing after 800 ms: `ButtonNavigation` takes a `long_press` of the default configuration for one
+the screen's own entry lacks.
 
 **Keys of the page.** `sendKey()` passes the keysym WebKit takes `KeyboardEvent.key` and `keyCode` from and the XKB
 keycode (evdev + 8) it takes `KeyboardEvent.code` from, without modifiers. `code` is the UI Events code where one
@@ -1434,7 +1444,8 @@ and decisions are the OpenSpec change `webview-entity` (`openspec/changes/webvie
 - **Buttons of the fullscreen web view.** Every button of the model has the action of the button mapping (see "Buttons
   of the fullscreen web view"): by default BACK closes, the d-pad and OK send the arrow keys and Enter, CHANNEL
   scrolls a screen, VOLUME zooms, MENU sends ContextMenu, and the other buttons pass: on top of an activity its
-  button mapping (MUTE, the colour keys, PREV, NEXT, ...). HOME closes it and the screen below; POWER and VOICE keep
+  button mapping (MUTE, the colour keys, PREV, NEXT, ...). HOME closes it and the screen below, and a long press does
+  so whatever the action of HOME; POWER and VOICE keep
   the `overrideConfig` of the screen below, on a profile page the main screen's function.
 - **Widget keys.** A touch gives the WebView the focus; the widget sets `keysToPage: false`, so the item's `Keys`
   accept every key before the page: the activity's `ButtonNavigation` has it already.

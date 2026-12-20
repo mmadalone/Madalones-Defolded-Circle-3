@@ -9,6 +9,7 @@ import Entity.Activity 1.0
 import Entity.MediaPlayer 1.0
 import Entity.Controller 1.0
 import Config 1.0
+import ColorWheel 1.0
 import Power 1.0
 import Power.Modes 1.0
 
@@ -139,6 +140,7 @@ EntityComponents.BaseDetail {
                                            "holdCmdId": holdEntity ? String(item.command.cmd_id) : "",
                                            "holdParams": holdEntity && item.command.params ? item.command.params : {},
                                            "holdSendPress": false,
+                                           "markEntityId": item.command && item.command.entity_id ? item.command.entity_id : "",
                                            "x": gridSizeW * item.location.x,
                                            "y": gridSizeH * item.location.y,
                                            "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
@@ -161,6 +163,8 @@ EntityComponents.BaseDetail {
                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
                                                 "entityId": item.media_player_id,
+                                                // shown unless the widget's settings turn them off
+                                                "showControls": !(item.media_player && item.media_player.show_controls === false),
                                                 "gridWidth": gridWidth,
                                                 "gridHeight": gridHeight,
                                                 "aspectFit": !Config.fillMediaArtwork
@@ -232,6 +236,46 @@ EntityComponents.BaseDetail {
                                                  "displayMode": item.number.display_mode ? item.number.display_mode : "auto",
                                                  "step": item.number.step > 0 ? item.number.step : 0
                                              });
+                break;
+            case "toggle":
+                if (!item.toggle || !item.toggle.entity_id) {
+                    console.warn("Ignoring a toggle item without toggle.entity_id");
+                    break;
+                }
+                let toggleComponent = Qt.createComponent("qrc:/components/ToggleWidget.qml");
+                toggleComponent.createObject(container, {
+                                                 "x": gridSizeW * item.location.x,
+                                                 "y": gridSizeH * item.location.y,
+                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                 // one cell wide: no room for the label next to the switch
+                                                 "narrow": (item.size && item.size.width ? item.size.width : 1) <= 1,
+                                                 "entityId": item.toggle.entity_id,
+                                                 "feature": item.toggle.feature ? item.toggle.feature : "",
+                                                 "customText": item.text ? item.text : "",
+                                                 "icon": item.icon ? item.icon : "",
+                                                 "showName": item.toggle.show_name === true,
+                                                 "labelPosition": item.toggle.label_position === "top" ? "top" : "left"
+                                             });
+                break;
+            case "color_wheel":
+                if (!item.color_wheel || !item.color_wheel.entity_id) {
+                    console.warn("Ignoring a color wheel item without color_wheel.entity_id");
+                    break;
+                }
+                const colorWheelConfig = ColorWheel.config(item.color_wheel);
+                let colorWheelComponent = Qt.createComponent("qrc:/components/ColorWheelWidget.qml");
+                colorWheelComponent.createObject(container, {
+                                                     "x": gridSizeW * item.location.x,
+                                                     "y": gridSizeH * item.location.y,
+                                                     "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                     "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                     "entityId": colorWheelConfig.entityId,
+                                                     "customText": item.text ? item.text : "",
+                                                     "showName": colorWheelConfig.showName,
+                                                     "labelPosition": colorWheelConfig.labelPosition,
+                                                     "updateMode": colorWheelConfig.updateMode
+                                                 });
                 break;
             case "webview":
                 // at most one per activity, which the core checks: a second one would load a second page

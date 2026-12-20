@@ -36,6 +36,24 @@ class MockConfig : public QObject {
     Q_PROPERTY(bool touchSliderEnabled READ getTouchSliderEnabled WRITE setTouchSliderEnabled NOTIFY
                    touchSliderEnabledChanged)
 
+    // the other rows of Settings → User interface (tst_user_interface_page.qml loads the real Ui.qml); one NOTIFY
+    // signal for all of them, where production has one each
+    Q_PROPERTY(bool entityButtonFuncInverted MEMBER m_entityButtonFuncInverted NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showBatteryEveryWhere MEMBER m_showBatteryEveryWhere NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showWifiEveryWhere MEMBER m_showWifiEveryWhere NOTIFY uiRowChanged)
+    Q_PROPERTY(bool enableActivityBar MEMBER m_enableActivityBar NOTIFY uiRowChanged)
+    Q_PROPERTY(bool openActivityOnApiStart MEMBER m_openActivityOnApiStart NOTIFY uiRowChanged)
+    Q_PROPERTY(bool fillMediaArtwork MEMBER m_fillMediaArtwork NOTIFY uiRowChanged)
+    Q_PROPERTY(bool mediaCoverflowDefault MEMBER m_mediaCoverflowDefault NOTIFY uiRowChanged)
+    Q_PROPERTY(bool shrinkPausedArtwork MEMBER m_shrinkPausedArtwork NOTIFY uiRowChanged)
+    Q_PROPERTY(bool dimOffIcons MEMBER m_dimOffIcons NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showVolumeOverlay MEMBER m_showVolumeOverlay NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showShuffleButton MEMBER m_showShuffleButton NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showRepeatButton MEMBER m_showRepeatButton NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showMediaBrowserButton MEMBER m_showMediaBrowserButton NOTIFY uiRowChanged)
+    Q_PROPERTY(bool showMediaSourceButton MEMBER m_showMediaSourceButton NOTIFY uiRowChanged)
+    Q_PROPERTY(int selectionFillLevel MEMBER m_selectionFillLevel NOTIFY uiRowChanged)
+
  public:
     explicit MockConfig(QObject *parent = nullptr) : QObject(parent) {}
 
@@ -108,6 +126,22 @@ class MockConfig : public QObject {
         setShowUnavailableBanners(true);
         setOtherBannerSec(4);
         setTouchSliderEnabled(true);
+        m_entityButtonFuncInverted = false;
+        m_showBatteryEveryWhere = false;
+        m_showWifiEveryWhere = true;
+        m_enableActivityBar = true;
+        m_openActivityOnApiStart = false;
+        m_fillMediaArtwork = false;
+        m_mediaCoverflowDefault = false;
+        m_shrinkPausedArtwork = true;
+        m_dimOffIcons = true;
+        m_showVolumeOverlay = true;
+        m_showShuffleButton = true;
+        m_showRepeatButton = true;
+        m_showMediaBrowserButton = true;
+        m_showMediaSourceButton = true;
+        m_selectionFillLevel = 3;
+        emit uiRowChanged();
     }
 
  signals:
@@ -118,6 +152,7 @@ class MockConfig : public QObject {
     void showUnavailableBannersChanged(bool value);
     void otherBannerSecChanged(int seconds);
     void touchSliderEnabledChanged();
+    void uiRowChanged();
 
  private:
     bool m_showBatteryPercentage{false};
@@ -127,4 +162,19 @@ class MockConfig : public QObject {
     bool m_showUnavailableBanners{true};
     int  m_otherBannerSec{4};
     bool m_touchSliderEnabled{true};
+    bool m_entityButtonFuncInverted{false};
+    bool m_showBatteryEveryWhere{false};
+    bool m_showWifiEveryWhere{true};
+    bool m_enableActivityBar{true};
+    bool m_openActivityOnApiStart{false};
+    bool m_fillMediaArtwork{false};
+    bool m_mediaCoverflowDefault{false};
+    bool m_shrinkPausedArtwork{true};
+    bool m_dimOffIcons{true};
+    bool m_showVolumeOverlay{true};
+    bool m_showShuffleButton{true};
+    bool m_showRepeatButton{true};
+    bool m_showMediaBrowserButton{true};
+    bool m_showMediaSourceButton{true};
+    int  m_selectionFillLevel{3};
 };

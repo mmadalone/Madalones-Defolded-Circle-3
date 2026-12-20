@@ -11,10 +11,10 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 
-import Config 1.0
 import Entity.Controller 1.0
 import Entity.MediaPlayer 1.0
 import Haptic 1.0
+import Config 1.0
 
 import "qrc:/components" as Components
 import "qrc:/components/entities/media_player" as MediaPlayerComponents
@@ -49,10 +49,20 @@ Rectangle {
     property string entityId
     property QtObject entityObj
 
-    readonly property int controlsContainerHeight:
-        (Config.showShuffleButton || Config.showRepeatButton
-         || Config.showMediaBrowserButton || Config.showMediaSourceButton)
-        && mediaComponent.height >= 320 ? 80 : 0
+    // the widget's media_player.show_controls: the row of shuffle, repeat, browse and sources buttons
+    property bool showControls: true
+    // madalone (v1.4.9): each button also needs its switch in Settings > User interface
+    readonly property bool hasShuffle: Config.showShuffleButton && !!entityObj && entityObj.hasFeature(MediaPlayerFeatures.Shuffle)
+    readonly property bool hasRepeat: Config.showRepeatButton && !!entityObj && entityObj.hasFeature(MediaPlayerFeatures.Repeat)
+    readonly property bool hasBrowse: Config.showMediaBrowserButton && !!entityObj
+                                      && (entityObj.hasFeature(MediaPlayerFeatures.Browse_media)
+                                          || entityObj.hasFeature(MediaPlayerFeatures.Search_media))
+    readonly property bool hasSources: Config.showMediaSourceButton && !!entityObj
+                                       && entityObj.hasFeature(MediaPlayerFeatures.Select_source)
+                                       && entityObj.sourceList.length !== 0
+    // a row without a button gives its height to the artwork
+    readonly property int controlsContainerHeight: mediaComponent.height >= 320 && showControls
+                                                   && (hasShuffle || hasRepeat || hasBrowse || hasSources) ? 80 : 0
     property double mediaInfoHeight: mediaTitle.implicitHeight + mediaArtist.implicitHeight + progressContainer.implicitHeight + controlsContainerHeight + 60
 
     property bool isComponentHorizontal: mediaComponent.height < 260
@@ -91,19 +101,22 @@ Rectangle {
         function onStateChanged() {
             if (entityObj.state === MediaPlayerStates.Playing) {
                 mediaImageScaleChanger.stop();
-                mediaImage.scale = 1;
+                mediaComponent.notPlaying = false;
             } else {
                 mediaImageScaleChanger.start();
             }
         }
     }
 
+    // set 1 s after the player stopped playing; the artwork shrinks then if "Shrink paused artwork" is on
+    property bool notPlaying: false
+
     Timer {
         id:  mediaImageScaleChanger
         running: false
         repeat: false
         interval: 1000
-        onTriggered: mediaImage.scale = 0.8
+        onTriggered: mediaComponent.notPlaying = true
     }
 
     MediaPlayerComponents.ImageLoader {
@@ -114,7 +127,7 @@ Rectangle {
         alignCentered: true
         url: entityObj.mediaImage
         anchors { top: parent.top; horizontalCenter: mediaComponent.isComponentHorizontal ? undefined : parent.horizontalCenter; left: mediaComponent.isComponentHorizontal ? parent.left : undefined }
-        scale: 1
+        scale: mediaComponent.notPlaying && Config.shrinkPausedArtwork ? 0.8 : 1
 
         Behavior on scale {
             NumberAnimation { easing.type: Easing.OutExpo; duration: 300 }
@@ -386,7 +399,7 @@ Rectangle {
             size: 60
             color: entityObj.shuffleIsOn ? colors.offwhite : colors.light
             icon: "uc:shuffle"
-            visible: Config.showShuffleButton
+            visible: mediaComponent.hasShuffle
 
             Components.HapticMouseArea {
                 anchors.fill: parent
@@ -400,7 +413,7 @@ Rectangle {
             size: 60
             color: entityObj.repeatMode === MediaPlayerRepeatMode.OFF ? colors.light : colors.offwhite
             icon: "uc:repeat"
-            visible: Config.showRepeatButton
+            visible: mediaComponent.hasRepeat
 
             Rectangle {
                 width: repeatText.implicitWidth + 20
@@ -444,7 +457,7 @@ Rectangle {
             size: 60
             color: colors.offwhite
             icon: "uc:album-collection"
-            visible: Config.showMediaBrowserButton && (entityObj.hasFeature(MediaPlayerFeatures.Browse_media) || entityObj.hasFeature(MediaPlayerFeatures.Search_media))
+            visible: mediaComponent.hasBrowse
 
             Components.HapticMouseArea {
                 anchors.fill: parent
@@ -458,7 +471,7 @@ Rectangle {
             size: 60
             color: colors.offwhite
             icon: "uc:grid-2"
-            visible: Config.showMediaSourceButton && entityObj.hasFeature(MediaPlayerFeatures.Select_source) && entityObj.sourceList.length !== 0
+            visible: mediaComponent.hasSources
 
             Components.HapticMouseArea {
                 anchors.fill: parent
@@ -479,6 +492,10 @@ Rectangle {
                 }
             }
         }
+    }
+
+    Components.UnavailableMark {
+        entityId: mediaComponent.entityId
     }
 
     MediaPlayerComponents.MediaBrowser {

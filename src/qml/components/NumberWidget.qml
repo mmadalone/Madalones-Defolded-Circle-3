@@ -62,7 +62,7 @@ Item {
     }
 
     // like a tile, an unavailable entity refuses the press with a notification
-    function step(up) {
+    function stepBy(up) {
         if (!numberWidget.isNumber) {
             return;
         }
@@ -183,7 +183,7 @@ Item {
                             id: stepMouseArea
                             anchors.fill: parent
                             enabled: numberWidget.isNumber && !parent.parent.atLimit
-                            onClicked: numberWidget.step(modelData === "up")
+                            onClicked: numberWidget.stepBy(modelData === "up")
                         }
                     }
                 }

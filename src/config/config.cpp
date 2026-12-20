@@ -719,6 +719,24 @@ void Config::setMediaCoverflowDefault(bool value) {
     emit mediaCoverflowDefaultChanged();
 }
 
+bool Config::getShrinkPausedArtwork() {
+    return m_settings->value("ui/shrinkPausedArtwork", true).toBool();
+}
+
+void Config::setShrinkPausedArtwork(bool value) {
+    m_settings->setValue("ui/shrinkPausedArtwork", value);
+    emit shrinkPausedArtworkChanged();
+}
+
+bool Config::getDimOffIcons() {
+    return m_settings->value("ui/dimOffIcons", true).toBool();
+}
+
+void Config::setDimOffIcons(bool value) {
+    m_settings->setValue("ui/dimOffIcons", value);
+    emit dimOffIconsChanged();
+}
+
 int Config::getSelectionFillLevel() {
     return m_settings->value("ui/selectionFillLevel", ui::Colors::SELECTION_FILL_DEFAULT_LEVEL).toInt();
 }

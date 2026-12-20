@@ -108,9 +108,14 @@ class MockColors : public QObject {
     Q_PROPERTY(QColor focusRing MEMBER focusRing CONSTANT)
     Q_PROPERTY(QColor buttonPrimary MEMBER buttonPrimary CONSTANT)
     Q_PROPERTY(QColor redPressed MEMBER redPressed CONSTANT)
+    // "Selection background" (src/ui/colors.h): the number of levels, and the fill of one
+    Q_PROPERTY(int selectionFillMaxLevel READ selectionFillMaxLevel CONSTANT)
 
  public:
     explicit MockColors(QObject *parent = nullptr) : QObject(parent) {}
+
+    int                selectionFillMaxLevel() const { return 4; }
+    Q_INVOKABLE QColor selectionFillAt(int level) const { return QColor(level * 20, level * 20, level * 20); }
 
     QColor white{QColor("#FFFFFF")};
     QColor offwhite{QColor("#d0d0d0")};

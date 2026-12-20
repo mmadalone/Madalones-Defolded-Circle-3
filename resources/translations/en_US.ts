@@ -90,102 +90,102 @@
 <context>
     <name>Activity</name>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="583"/>
         <source>Tap to close</source>
         <extracomment>Tap to close menu, tap to see more or, after a failed run, tap to fix the state</extracomment>
         <translation>Tap to close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="583"/>
         <source>Tap for more</source>
         <translation>Tap for more</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="583"/>
         <source>Tap to fix</source>
         <translation>Tap to fix</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="653"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="697"/>
         <source>Fix states</source>
         <extracomment>Title referring to fixing device states that might out of sync</extracomment>
         <translation>Fix states</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="674"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="718"/>
         <source>Quickly access entities included in this activity:</source>
         <translation>Quickly access entities included in this activity:</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="721"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="765"/>
         <source>Back</source>
         <extracomment>Caption to go back</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="747"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="791"/>
         <source>None of the entities in this activity has an On/Off state that could be fixed</source>
         <extracomment>Shown in the &quot;Fix states&quot; list if none of the activity&apos;s entities has an on/off state</extracomment>
         <translation>None of the entities in this activity has an On/Off state that could be fixed</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="775"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="819"/>
         <source>Empty page</source>
         <translation>Empty page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="787"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="831"/>
         <source>You can add UI elements via the Web Configurator</source>
         <translation>You can add UI elements via the Web Configurator</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="873"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="917"/>
         <source>%1 is unavailable, its state cannot be changed</source>
         <translation>%1 is unavailable, its state cannot be changed</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="878"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="922"/>
         <source>%1 is running, its state cannot be changed</source>
         <translation>%1 is running, its state cannot be changed</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="922"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="966"/>
         <source>State: %1</source>
         <extracomment>Device state</extracomment>
         <translation>State: %1</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="958"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="1002"/>
         <source>Set the state of %1. No command is sent to the devices.</source>
         <extracomment>Popup title when fixing the state of an activity. %1 is the activity name</extracomment>
         <translation>Set the state of %1. No command is sent to the devices.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="960"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="1004"/>
         <source>Set the state of %1. No command is sent to the device.</source>
         <extracomment>Popup title when fixing the state of an entity. %1 is the entity name</extracomment>
         <translation>Set the state of %1. No command is sent to the device.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="966"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="1010"/>
         <source>Activity is on</source>
         <extracomment>Button. Mark the activity as running without sending any command</extracomment>
         <translation>Activity is on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="968"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="1012"/>
         <source>Device is on</source>
         <extracomment>Button. Mark the device as switched on without sending a command</extracomment>
         <translation>Device is on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="975"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="1019"/>
         <source>Activity is off</source>
         <extracomment>Button. Mark the activity as stopped without sending any command</extracomment>
         <translation>Activity is off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="977"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="1021"/>
         <source>Device is off</source>
         <extracomment>Button. Mark the device as switched off without sending a command</extracomment>
         <translation>Device is off</translation>
@@ -290,61 +290,61 @@
 <context>
     <name>Base</name>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="120"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="122"/>
         <source>Set the state of %1. No command is sent to the devices.</source>
         <extracomment>Popup title when fixing the state of an activity. %1 is the activity name</extracomment>
         <translation>Set the state of %1. No command is sent to the devices.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="124"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="126"/>
         <source>Activity is on</source>
         <extracomment>Button. Mark the activity as running without sending any command</extracomment>
         <translation>Activity is on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="134"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="136"/>
         <source>Activity is off</source>
         <extracomment>Button. Mark the activity as stopped without sending any command</extracomment>
         <translation>Activity is off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="140"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="142"/>
         <source>Fix device states…</source>
         <extracomment>Button. Opens the list of the activity&apos;s devices whose on/off state can be corrected</extracomment>
         <translation>Fix device states…</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="146"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="148"/>
         <source>Back</source>
         <extracomment>Footer of a popup menu that sits one level below another one: return to it</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="154"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="156"/>
         <source>%1 failed. What do you want to do?</source>
         <extracomment>Popup title when an activity&apos;s start or stop sequence failed. %1 is the activity name</extracomment>
         <translation>%1 failed. What do you want to do?</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="158"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="160"/>
         <source>Turn activity on</source>
         <extracomment>Button. Imperative: start the activity.</extracomment>
         <translation>Turn activity on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="168"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="170"/>
         <source>Turn activity off</source>
         <extracomment>Button. Imperative: stop the activity.</extracomment>
         <translation>Turn activity off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="178"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="180"/>
         <source>Fix state without sending commands</source>
         <extracomment>Button. Opens the menu to correct the recorded state of the activity or its devices</extracomment>
         <translation>Fix state without sending commands</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="184"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="186"/>
         <source>Open activity</source>
         <extracomment>Button. Imperative: open the activity screen.</extracomment>
         <translation>Open activity</translation>
@@ -356,15 +356,15 @@
         <location filename="../../src/qml/components/TouchSliderPosition.qml" line="85"/>
         <location filename="../../src/qml/components/TouchSliderSeek.qml" line="100"/>
         <location filename="../../src/qml/components/TouchSliderVolume.qml" line="86"/>
-        <location filename="../../src/qml/components/entities/Base.qml" line="212"/>
-        <location filename="../../src/qml/components/entities/Base.qml" line="229"/>
-        <location filename="../../src/qml/components/entities/Base.qml" line="257"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="214"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="231"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="259"/>
         <source>%1 is unavailable</source>
         <extracomment>Notification when a command was not sent because the device is unavailable. %1 is the entity name</extracomment>
         <translation>%1 is unavailable</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="466"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="494"/>
         <location filename="../../src/qml/components/group/Base.qml" line="186"/>
         <source>Profile is restricted</source>
         <translation>Profile is restricted</translation>
@@ -1071,6 +1071,15 @@ Climate fan</extracomment>
     </message>
 </context>
 <context>
+    <name>ColorWheelWidget</name>
+    <message>
+        <location filename="../../src/qml/components/ColorWheelWidget.qml" line="137"/>
+        <source>%1 is unavailable</source>
+        <extracomment>Notification when a color wheel was touched but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
+        <translation>%1 is unavailable</translation>
+    </message>
+</context>
+<context>
     <name>CommonToggles</name>
     <message>
         <location filename="../../src/qml/settings/settings/chargingscreen/CommonToggles.qml" line="33"/>
@@ -1497,30 +1506,6 @@ Climate fan</extracomment>
         <location filename="../../src/qml/settings/settings/Display.qml" line="110"/>
         <source>Button backlight brightness</source>
         <translation>Button backlight brightness</translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/settings/settings/Display.qml" line="140"/>
-        <source>Selection background</source>
-        <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
-        <translation>Selection background</translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/settings/settings/Display.qml" line="142"/>
-        <source>Background of the selected tile or menu entry when using the buttons.</source>
-        <extracomment>Help text of the &quot;Selection background&quot; setting</extracomment>
-        <translation>Background of the selected tile or menu entry when using the buttons.</translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/settings/settings/Display.qml" line="162"/>
-        <source>Off</source>
-        <extracomment>No background for the selected tile or menu row</extracomment>
-        <translation>Off</translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/settings/settings/Display.qml" line="186"/>
-        <source>Selected entry</source>
-        <extracomment>Example text in the preview of the selection background</extracomment>
-        <translation>Selected entry</translation>
     </message>
 </context>
 <context>
@@ -3171,19 +3156,19 @@ Climate fan</extracomment>
 <context>
     <name>MediaComponent</name>
     <message>
-        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="422"/>
+        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="435"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="425"/>
+        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="438"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="467"/>
+        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="480"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
@@ -3490,23 +3475,23 @@ Climate fan</extracomment>
 <context>
     <name>Page</name>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="601"/>
+        <location filename="../../src/qml/components/Page.qml" line="603"/>
         <source>Turn off</source>
         <translation>Turn off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="628"/>
+        <location filename="../../src/qml/components/Page.qml" line="630"/>
         <source>Turn off all</source>
         <translation>Turn off all</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="663"/>
+        <location filename="../../src/qml/components/Page.qml" line="665"/>
         <source>%1 is %2</source>
         <extracomment>Used to show the entity state: %1 is the entity name, %2 is the state</extracomment>
         <translation>%1 is %2</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="745"/>
+        <location filename="../../src/qml/components/Page.qml" line="747"/>
         <source>Press and hold the Home button or use the Web Configurator to configure the page</source>
         <extracomment>Web configurator is the name of the application, does not need translation</extracomment>
         <translation>Press and hold the Home button or use the Web Configurator to configure the page</translation>
@@ -4201,25 +4186,25 @@ Title of the screen listing the steps of an activity that is not ready.</extraco
 <context>
     <name>Receiver</name>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="457"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="458"/>
         <source>Live</source>
         <extracomment>Source type: live TV.</extracomment>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="587"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="588"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="590"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="591"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="638"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="639"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
@@ -4228,12 +4213,12 @@ Title of the screen listing the steps of an activity that is not ready.</extraco
 <context>
     <name>Remote</name>
     <message>
-        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="224"/>
+        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="242"/>
         <source>Empty page</source>
         <translation>Empty page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="236"/>
+        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="254"/>
         <source>You can add UI elements via the Web Configurator</source>
         <translation>You can add UI elements via the Web Configurator</translation>
     </message>
@@ -4410,25 +4395,25 @@ no return</translation>
 <context>
     <name>Set_top_box</name>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="438"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="439"/>
         <source>Live</source>
         <extracomment>Source type: live TV.</extracomment>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="568"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="569"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="571"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="572"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="619"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="620"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
@@ -4565,7 +4550,7 @@ the Web Configurator</translation>
 <context>
     <name>SliderWidget</name>
     <message>
-        <location filename="../../src/qml/components/SliderWidget.qml" line="161"/>
+        <location filename="../../src/qml/components/SliderWidget.qml" line="162"/>
         <source>%1 is unavailable</source>
         <extracomment>Notification when a slider was moved but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
         <translation>%1 is unavailable</translation>
@@ -4786,25 +4771,25 @@ the Web Configurator</translation>
 <context>
     <name>Speaker</name>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="457"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="458"/>
         <source>Live</source>
         <extracomment>Source type: live TV.</extracomment>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="587"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="588"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="590"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="591"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="638"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="639"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
@@ -4900,25 +4885,25 @@ the Web Configurator</translation>
 <context>
     <name>Streaming_box</name>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="438"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="439"/>
         <source>Live</source>
         <extracomment>Source type: live TV.</extracomment>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="568"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="569"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="571"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="572"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="619"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="620"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
@@ -5204,6 +5189,15 @@ Select the QR code to read them on the screen.</translation>
     </message>
 </context>
 <context>
+    <name>ToggleWidget</name>
+    <message>
+        <location filename="../../src/qml/components/ToggleWidget.qml" line="130"/>
+        <source>%1 is unavailable</source>
+        <extracomment>Notification when a toggle was tapped but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
+        <translation>%1 is unavailable</translation>
+    </message>
+</context>
+<context>
     <name>TouchSlider</name>
     <message>
         <location filename="../../src/qml/settings/settings/TouchSlider.qml" line="24"/>
@@ -5359,35 +5353,35 @@ Select the QR code to read them on the screen.</translation>
 <context>
     <name>Tv</name>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="387"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="388"/>
         <source>Nothing is playing</source>
         <translation>Nothing is playing</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="397"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="398"/>
         <source>Open an app or use the directional keys to navigate.</source>
         <translation>Open an app or use the directional keys to navigate.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="484"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="485"/>
         <source>Live</source>
         <extracomment>Source type: live TV.</extracomment>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="616"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="617"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="619"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="620"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="666"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="667"/>
         <source>Apps</source>
         <translation>Apps</translation>
     </message>
@@ -5555,52 +5549,98 @@ Select the QR code to read them on the screen.</translation>
         <translation>Use coverflow as the default view when opening the media browser.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="206"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="207"/>
+        <source>Selection background</source>
+        <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
+        <translation>Selection background</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="209"/>
+        <source>Background of the selected tile or menu entry when using the buttons.</source>
+        <extracomment>Help text of the &quot;Selection background&quot; setting</extracomment>
+        <translation>Background of the selected tile or menu entry when using the buttons.</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="228"/>
+        <source>Off</source>
+        <extracomment>No background for the selected tile or menu row</extracomment>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="253"/>
+        <source>Selected entry</source>
+        <extracomment>Example text in the preview of the selection background</extracomment>
+        <translation>Selected entry</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="263"/>
+        <source>Shrink paused artwork</source>
+        <extracomment>Switch in the user interface settings: show the media artwork smaller while the player is not playing.</extracomment>
+        <translation>Shrink paused artwork</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="264"/>
+        <source>Show media artwork smaller while the media player is not playing.</source>
+        <translation>Show media artwork smaller while the media player is not playing.</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="284"/>
+        <source>Dim icons when off</source>
+        <extracomment>Switch in the user interface settings: show the icons on the main screen dimmed while they are off.</extracomment>
+        <translation>Dim icons when off</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="285"/>
+        <source>Show the icons on the main screen dimmed while they are off.</source>
+        <translation>Show the icons on the main screen dimmed while they are off.</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="304"/>
         <source>Show volume overlay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="207"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="305"/>
         <source>Display volume indicator overlay when volume keys are pressed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="226"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="324"/>
         <source>Show shuffle button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="227"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="325"/>
         <source>Show the shuffle toggle on the media player controls row.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="246"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="344"/>
         <source>Show repeat button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="247"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="345"/>
         <source>Show the repeat-mode toggle on the media player controls row.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="266"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="364"/>
         <source>Show media browser button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="267"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="365"/>
         <source>Show the media browser shortcut on the media player controls row. Does not affect the press-and-hold gesture on album art.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="286"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="384"/>
         <source>Show source picker button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Ui.qml" line="287"/>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="385"/>
         <source>Show the source picker button on the media player controls row.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6042,285 +6082,298 @@ Web view settings: button that deletes the cookies, cache and stored data of all
 <context>
     <name>WebViewButtons</name>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="53"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="54"/>
         <source>Back</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the BACK button of the remote</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="55"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="56"/>
+        <source>Home</source>
+        <comment>remote button</comment>
+        <extracomment>Web view settings, Buttons: the HOME button of the remote</extracomment>
+        <translation type="unfinished">Home</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="58"/>
         <source>Up</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the up button of the remote&apos;s d-pad</extracomment>
         <translation>Up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="57"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="60"/>
         <source>Down</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the down button of the remote&apos;s d-pad</extracomment>
         <translation>Down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="59"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="62"/>
         <source>Left</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the left button of the remote&apos;s d-pad</extracomment>
         <translation>Left</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="61"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="64"/>
         <source>Right</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the right button of the remote&apos;s d-pad</extracomment>
         <translation>Right</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="63"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="66"/>
         <source>OK</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the middle button of the remote&apos;s d-pad</extracomment>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="65"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="68"/>
         <source>Volume up</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the VOLUME + button of the remote</extracomment>
         <translation>Volume up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="67"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="70"/>
         <source>Volume down</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the VOLUME - button of the remote</extracomment>
         <translation>Volume down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="69"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="72"/>
         <source>Channel up</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the CHANNEL + button of the remote</extracomment>
         <translation>Channel up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="71"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="74"/>
         <source>Channel down</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the CHANNEL - button of the remote</extracomment>
         <translation>Channel down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="73"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="76"/>
         <source>Mute</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the MUTE button of the remote</extracomment>
         <translation>Mute</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="75"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="78"/>
         <source>Previous</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the PREV (previous track) button of the remote</extracomment>
         <translation>Previous</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="77"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="80"/>
         <source>Play</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the PLAY / pause button of the remote</extracomment>
         <translation>Play</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="79"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="82"/>
         <source>Next</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the NEXT (next track) button of the remote</extracomment>
         <translation>Next</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="81"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="84"/>
         <source>Stop</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the STOP button of the Remote 3</extracomment>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="83"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="86"/>
         <source>Record</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the RECORD button of the Remote 3</extracomment>
         <translation>Record</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="85"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="88"/>
         <source>Menu</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the MENU button of the Remote 3</extracomment>
         <translation>Menu</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="87"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="90"/>
         <source>Red</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the red colour button of the Remote Two</extracomment>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="89"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="92"/>
         <source>Green</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the green colour button of the Remote Two</extracomment>
         <translation>Green</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="91"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="94"/>
         <source>Yellow</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the yellow colour button of the Remote Two</extracomment>
         <translation>Yellow</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="93"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="96"/>
         <source>Blue</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the blue colour button of the Remote Two</extracomment>
         <translation>Blue</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="102"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="105"/>
         <source>Zoom in</source>
         <extracomment>Web view settings, Buttons: the button zooms the web page in one step</extracomment>
         <translation>Zoom in</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="104"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="107"/>
         <source>Zoom out</source>
         <extracomment>Web view settings, Buttons: the button zooms the web page out one step</extracomment>
         <translation>Zoom out</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="106"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="109"/>
         <source>Reset zoom</source>
         <extracomment>Web view settings, Buttons: the button sets the zoom of the web page back to the web view&apos;s zoom</extracomment>
         <translation>Reset zoom</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="108"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="111"/>
         <source>Scroll up</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page up a little</extracomment>
         <translation>Scroll up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="110"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="113"/>
         <source>Scroll down</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page down a little</extracomment>
         <translation>Scroll down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="112"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="115"/>
         <source>Page up</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page up by one screen</extracomment>
         <translation>Page up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="114"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="117"/>
         <source>Page down</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page down by one screen</extracomment>
         <translation>Page down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="116"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="119"/>
         <source>Top of the page</source>
         <extracomment>Web view settings, Buttons: the button scrolls to the top of the web page</extracomment>
         <translation>Top of the page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="118"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="121"/>
         <source>Bottom of the page</source>
         <extracomment>Web view settings, Buttons: the button scrolls to the bottom of the web page</extracomment>
         <translation>Bottom of the page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="120"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="123"/>
         <source>Back</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button goes back to the previous web page</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="122"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="125"/>
         <source>Forward</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button goes forward to the next web page in the history</extracomment>
         <translation>Forward</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="124"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="127"/>
         <source>Back or close</source>
         <extracomment>Web view settings, Buttons: the button goes back to the previous web page, or closes the web view on the first page</extracomment>
         <translation>Back or close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="126"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="129"/>
         <source>Reload</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button loads the web page again</extracomment>
         <translation>Reload</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="128"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="131"/>
         <source>Stop loading</source>
         <extracomment>Web view settings, Buttons: the button stops loading the web page</extracomment>
         <translation>Stop loading</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="130"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="133"/>
         <source>Close</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button closes the web view</extracomment>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="132"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="135"/>
+        <source>Go to the home screen</source>
+        <extracomment>Web view settings, Buttons: the button closes the web view, and the activity or other screen below it, and shows the home screen</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="137"/>
         <source>Show or hide navigation</source>
         <extracomment>Web view settings, Buttons: the button shows or hides the bar with Back, Forward, Reload and Close</extracomment>
         <translation>Show or hide navigation</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="134"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="139"/>
         <source>Next element</source>
         <extracomment>Web view settings, Buttons: the button moves the focus to the next element of the web page, like the Tab key</extracomment>
         <translation>Next element</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="136"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="141"/>
         <source>Previous element</source>
         <extracomment>Web view settings, Buttons: the button moves the focus to the previous element of the web page, like Shift+Tab</extracomment>
         <translation>Previous element</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="138"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="143"/>
         <source>Nothing</source>
         <extracomment>Web view settings, Buttons: the button does nothing in a full-screen web page</extracomment>
         <translation>Nothing</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="153"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="158"/>
         <source>Sends %1</source>
         <extracomment>Web view settings, Buttons: the button sends this key to the web page; %1 is the name of the key a web page receives (for example ArrowUp or ChannelUp), not translated</extracomment>
         <translation>Sends %1</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="156"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="161"/>
         <source>Normal function</source>
         <extracomment>Web view settings, Buttons: the button keeps its function without the web page, e.g. the button mapping of the activity</extracomment>
         <translation>Normal function</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="172"/>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="214"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="177"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="222"/>
         <source>Default</source>
         <extracomment>Web view settings, Buttons: second line of the default action in the list of actions of a button
 ----------
@@ -6328,22 +6381,28 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Default</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="184"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="192"/>
         <source>Send key to page</source>
         <extracomment>Web view settings, Buttons: the last entry of the list of actions of a button: opens the list of the keys the button can send to the web page</extracomment>
         <translation>Send key to page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="221"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="229"/>
         <source>Key for %1</source>
         <extracomment>Web view settings, Buttons: title of the list of keys a button can send to the web page; %1 is the name of the button</extracomment>
         <translation>Key for %1</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="298"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="306"/>
         <source>What the buttons do in a full-screen web page, for all web views. A web view can change single buttons.</source>
         <extracomment>Web view settings, Buttons: the text above the list of the remote&apos;s buttons</extracomment>
         <translation>What the buttons do in a full-screen web page, for all web views. A web view can change single buttons.</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="347"/>
+        <source>Press and hold Home to always close the web page and go to the home screen, also when Home is sent to the page.</source>
+        <extracomment>Web view settings, Buttons: the text below the list of the remote&apos;s buttons</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6629,19 +6688,19 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>Webview</name>
     <message>
-        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="409"/>
+        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="420"/>
         <source>The web page closed itself</source>
         <extracomment>Notification when the web page shown in the user interface closed itself (window.close())</extracomment>
         <translation>The web page closed itself</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="433"/>
+        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="444"/>
         <source>This remote cannot show web pages</source>
         <extracomment>Fullscreen web view of a web view entity, on a remote whose firmware cannot show web pages</extracomment>
         <translation>This remote cannot show web pages</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="435"/>
+        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="446"/>
         <source>The web page has no valid address</source>
         <extracomment>Fullscreen web view of a web view entity whose web address is missing or invalid</extracomment>
         <translation>The web page has no valid address</translation>
@@ -7223,92 +7282,92 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Error setting button backlight: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="800"/>
+        <location filename="../../src/config/config.cpp" line="818"/>
         <source>Error setting wakeup sensitivity: %1</source>
         <extracomment>Notification: the wakeup sensitivity could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting wakeup sensitivity: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="820"/>
+        <location filename="../../src/config/config.cpp" line="838"/>
         <source>Error setting sleep timeout: %1</source>
         <extracomment>Notification: the sleep timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="840"/>
+        <location filename="../../src/config/config.cpp" line="858"/>
         <source>Error setting display sleep timeout: %1</source>
         <extracomment>Notification: the display timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting display sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="860"/>
-        <location filename="../../src/config/config.cpp" line="880"/>
+        <location filename="../../src/config/config.cpp" line="878"/>
+        <location filename="../../src/config/config.cpp" line="898"/>
         <source>Error setting update config: %1</source>
         <extracomment>Notification: a software update setting could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting update config: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="900"/>
+        <location filename="../../src/config/config.cpp" line="918"/>
         <source>Error setting Bluetooth: %1</source>
         <extracomment>Notification: Bluetooth could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting Bluetooth: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="920"/>
+        <location filename="../../src/config/config.cpp" line="938"/>
         <source>Error setting WiFi: %1</source>
         <extracomment>Notification: WiFi could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="940"/>
+        <location filename="../../src/config/config.cpp" line="958"/>
         <source>Error setting WiFi in standby: %1</source>
         <extracomment>Notification: &quot;Keep WiFi connected in standby&quot; could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi in standby: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="959"/>
+        <location filename="../../src/config/config.cpp" line="977"/>
         <source>Error setting WiFi band: %1</source>
         <extracomment>Notification: the WiFi band could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi band: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="978"/>
+        <location filename="../../src/config/config.cpp" line="996"/>
         <source>Error setting WiFi scan interval: %1</source>
         <extracomment>Notification: the WiFi scan interval could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi scan interval: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1015"/>
+        <location filename="../../src/config/config.cpp" line="1033"/>
         <source>Error getting country list: %1</source>
         <extracomment>Notification: the list of countries could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting country list: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1032"/>
+        <location filename="../../src/config/config.cpp" line="1050"/>
         <source>Error getting timezones: %1</source>
         <extracomment>Notification: the list of time zones could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting timezones: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1075"/>
+        <location filename="../../src/config/config.cpp" line="1093"/>
         <source>Could not set the admin PIN: %1</source>
         <extracomment>Notification: the administrator PIN could not be set. %1 is the core&apos;s error message</extracomment>
         <translation>Could not set the admin PIN: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1095"/>
+        <location filename="../../src/config/config.cpp" line="1113"/>
         <source>Error enabling the web configurator</source>
         <extracomment>Notification: the state of the web configurator could not be read</extracomment>
         <translation>Error enabling the web configurator</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1143"/>
+        <location filename="../../src/config/config.cpp" line="1161"/>
         <source>Error enabling the web configurator: %1</source>
         <extracomment>Notification: the web configurator could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error enabling the web configurator: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1221"/>
+        <location filename="../../src/config/config.cpp" line="1239"/>
         <source>Error while loading configuration. Trying again.</source>
         <translation>Error while loading configuration. Trying again.</translation>
     </message>
@@ -7666,70 +7725,70 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::Controller</name>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="344"/>
+        <location filename="../../src/ui/uiController.cpp" line="352"/>
         <source>Error adding profile: %1</source>
         <extracomment>Notification: a profile could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="363"/>
+        <location filename="../../src/ui/uiController.cpp" line="371"/>
         <source>Error</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="364"/>
+        <location filename="../../src/ui/uiController.cpp" line="372"/>
         <source>Deleting a current profile is not permitted. Please switch to another profile and try again.</source>
         <translation>Deleting a current profile is not permitted. Please switch to another profile and try again.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="381"/>
+        <location filename="../../src/ui/uiController.cpp" line="389"/>
         <source>Error deleting profile: %1</source>
         <extracomment>Notification: a profile could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="401"/>
+        <location filename="../../src/ui/uiController.cpp" line="409"/>
         <source>Error adding page: %1</source>
         <extracomment>Notification: a page could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="424"/>
+        <location filename="../../src/ui/uiController.cpp" line="432"/>
         <source>Error renaming page: %1</source>
         <extracomment>Notification: a page could not be renamed. %1 is the core&apos;s error message</extracomment>
         <translation>Error renaming page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="443"/>
+        <location filename="../../src/ui/uiController.cpp" line="451"/>
         <source>Error deleting page: %1</source>
         <extracomment>Notification: a page could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="542"/>
+        <location filename="../../src/ui/uiController.cpp" line="550"/>
         <source>Error during factory reset: %1</source>
         <extracomment>Notification: the factory reset failed. %1 is the core&apos;s error message</extracomment>
         <translation>Error during factory reset: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="687"/>
+        <location filename="../../src/ui/uiController.cpp" line="695"/>
         <source>Profile update error</source>
         <translation>Profile update error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="748"/>
+        <location filename="../../src/ui/uiController.cpp" line="757"/>
         <source>Error updating page: %1</source>
         <extracomment>Notification: a change to a page could not be saved. %1 is the core&apos;s error message</extracomment>
         <translation>Error updating page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="829"/>
+        <location filename="../../src/ui/uiController.cpp" line="838"/>
         <source>%1 error</source>
         <translation>%1 error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="824"/>
-        <location filename="../../src/ui/uiController.cpp" line="829"/>
+        <location filename="../../src/ui/uiController.cpp" line="833"/>
+        <location filename="../../src/ui/uiController.cpp" line="838"/>
         <source>Error while connecting to %1, with id %2</source>
         <translation>Error while connecting to %1, with id %2</translation>
     </message>
@@ -7795,40 +7854,40 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Could not delete the entities: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1007"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1020"/>
         <source>%1 is unavailable</source>
         <extracomment>Notification when a command was not sent because the device is unavailable. %1 is the entity name</extracomment>
         <translation>%1 is unavailable</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1220"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1235"/>
         <source>The device</source>
         <translation>The device</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1236"/>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1255"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1251"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1270"/>
         <source>%1 is not responding</source>
         <translation>%1 is not responding</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1256"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1271"/>
         <source>The command did not reach the device. Would you like to try again?</source>
         <translation>The command did not reach the device. Would you like to try again?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1287"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1302"/>
         <source>Try again</source>
         <translation>Try again</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1237"/>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1293"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1252"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1308"/>
         <source>%1 is not responding. Error code: %2</source>
         <translation>%1 is not responding. Error code: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/entityController.cpp" line="1293"/>
+        <location filename="../../src/ui/entity/entityController.cpp" line="1308"/>
         <source>Error sending the command</source>
         <translation>Error sending the command</translation>
     </message>
@@ -7844,7 +7903,7 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::Page</name>
     <message>
-        <location filename="../../src/ui/page/page.cpp" line="197"/>
+        <location filename="../../src/ui/page/page.cpp" line="210"/>
         <source>%1 already exists on the page.</source>
         <translation>%1 already exists on the page.</translation>
     </message>

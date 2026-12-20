@@ -290,6 +290,28 @@ jobs:
       - name: Self-test of the check
         run: python3 tools/check_wifi_icon.py --self-test
 
+  unavailable-banner:
+    name: "Unavailable banner setting"
+    runs-on: ubuntu-latest
+    # Fast standalone job (no Qt install needed), v1.7.0. "Show offline banners" only works where the "%1 is
+    # unavailable" banner is raised through our own function. Upstream's new widgets raise it with the plain call, and
+    # such a file merges without a conflict (NumberWidget.qml and SliderWidget.qml in the v0.88.0 merge,
+    # ToggleWidget.qml and ColorWheelWidget.qml in the v0.89.0 merge). The first step names the plain calls
+    # (tools/check_unavailable_banner.py says what it can't see); the second is its self-test. The four widgets
+    # themselves are run by the CMake job (test/ui/test_fork_page_widgets.cpp).
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the check
+        run: python3 tools/check_unavailable_banner.py
+
+      - name: Self-test of the check
+        run: python3 tools/check_unavailable_banner.py --self-test
+
   workflow-checks:
     name: "Workflow and release-tool checks"
     runs-on: ubuntu-latest

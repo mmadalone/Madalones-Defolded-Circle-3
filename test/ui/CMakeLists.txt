@@ -580,6 +580,34 @@ target_link_libraries(testScreenStack
     Qt5::Test
     )
 
+# The real NumberWidget.qml in stepper mode with a real entity::Number (offscreen platform)
+add_executable (testNumberWidget
+    "test_number_widget.cpp"
+    "../../resources/qrc/main.qrc"
+    "../../src/ui/colors.cpp"
+    "../../src/ui/entity/number.cpp"
+    "../../src/ui/entity/valueFormat.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/entity/entity.cpp"
+    # header only: contains the Q_OBJECT class moc has to process
+    "../../src/ui/fonts.h"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testNumberWidget
+         COMMAND testNumberWidget)
+
+target_link_libraries(testNumberWidget
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::Test
+    )
+
 # The colour tokens of the design system: values, the old names as aliases and the contrast pairs.
 add_executable (testDesignTokens
     "test_design_tokens.cpp"
@@ -726,6 +754,108 @@ add_test(NAME testWebviewController
          COMMAND testWebviewController)
 
 target_link_libraries(testWebviewController
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )
+
+add_executable (testToggleFeature
+    "test_toggle_feature.cpp"
+    "../../src/ui/entity/toggleFeature.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/climate.cpp"
+    "../../src/ui/entity/cover.cpp"
+    "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/remote.cpp"
+    "../../src/ui/entity/switch.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testToggleFeature
+         COMMAND testToggleFeature)
+
+target_link_libraries(testToggleFeature
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )
+
+add_executable (testColorWheel
+    "test_color_wheel.cpp"
+    "../../src/ui/entity/colorWheel.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/switch.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testColorWheel
+         COMMAND testColorWheel)
+
+target_link_libraries(testColorWheel
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )
+
+# madalone (v1.7.0): our settings in upstream's page widgets ("Show offline banners", the media button switches), the
+# real QML files with real entities (offscreen platform)
+add_executable (testForkPageWidgets
+    "test_fork_page_widgets.cpp"
+    "../../resources/qrc/main.qrc"
+    "../../src/ui/colors.cpp"
+    "../../src/ui/entity/colorWheel.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/entity/climate.cpp"
+    "../../src/ui/entity/cover.cpp"
+    "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/number.cpp"
+    "../../src/ui/entity/remote.cpp"
+    "../../src/ui/entity/sliderStyle.cpp"
+    "../../src/ui/entity/switch.cpp"
+    "../../src/ui/entity/toggleFeature.cpp"
+    "../../src/ui/entity/valueFormat.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/ui/inputController.cpp"
+    # header only: contains the Q_OBJECT / Q_GADGET classes moc has to process
+    "../../src/ui/fonts.h"
+    "../../src/core/enums.h"
+    "../../src/hardware/hardwareModel.h"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testForkPageWidgets
+         COMMAND testForkPageWidgets)
+
+target_link_libraries(testForkPageWidgets
     PUBLIC
     Qt5::Core
     Qt5::Gui

@@ -1040,6 +1040,64 @@ _Changes in the next release_
 
 ---
 
+## v0.89.0 - 2026-12-16
+### Added
+- Slovak user interface translation and on-screen keyboard layout.
+- Settings > User interface has a "Dim icons when off" switch. When turned off, the icons on the main screen are no
+  longer dimmed while they are off, only while they are unavailable. It is on by default and stored on the remote
+  ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
+- Settings > User interface has a "Shrink paused artwork" switch. When turned off, the media artwork stays at full size
+  while the media player is paused, in the media widget of an activity and on the media player screen. It is on by
+  default and stored on the remote ([feature-and-bug-tracker#857](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/857)).
+- The media widget of an activity can hide its row of shuffle, repeat, browse and source buttons, e.g. for a video
+  player. The web configurator sets it per widget (`media_player.show_controls`); the activity bar on the pages follows
+  the setting of the activity's media widget. Existing widgets keep the row
+  ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
+- Toggle widget for activity pages and the pages of a remote entity: a switch that shows and changes a two-state
+  entity feature with one tap, the power of a switch, light, media player, climate device or remote, and mute and
+  shuffle of a media player. On a remote page it switches the remote itself. Requires a core with the `toggle` user
+  interface item (firmware 2.15.0) ([feature-and-bug-tracker#462](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/462)).
+- Color wheel widget for activity pages: the hue and saturation wheel of the light detail screen for one light. A
+  touch or drag picks the colour, which is sent on release or, in live mode, also while dragging; the brightness is
+  kept and a light that is off is switched on. The knob follows the light's colour. Requires a core with the
+  `color_wheel` user interface item.
+- The background image of a profile page can be dimmed per page in the web configurator (`image_dim`, 0 - 80 %). A page
+  without the setting keeps the dim of 70 %; the fade to black at the bottom of the page header is unchanged
+  ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
+- The HOME button can be given to a full-screen web page, for web apps that handle HOME themselves: it can send a key,
+  such as the new `BrowserHome`, or run a web view function, in Settings > Web view > Buttons and in the web
+  configurator. Press and hold HOME to always close the web page and go to the home screen. By default HOME goes home
+  as before. The new web view function "Go to the home screen" can be given to any button. Requires a core with the
+  HOME button in the web view button mapping.
+
+### Changed
+- The red unavailable mark of a sensor and a slider widget is in the top right corner, as in the web configurator's
+  page preview, instead of before the label.
+- The text and icon buttons, the media widget and the web view widget of an activity page show the red link-slash mark
+  in their top right corner while their entity is unavailable, as the page preview of the web configurator does.
+- The icon of an activity tile is lit while the activity is running, failed or completed; it is only dimmed while the
+  activity is off or unavailable ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
+- Climate and media player tile icons are dimmed while the entity is unavailable, like the icons of the other entities
+  ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
+- The "Selection background" setting moved from Display & Brightness to the end of User interface.
+- The log names the version of the firmware's web view library (from libucwebview 0.11.0) when the web view is
+  available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
+
+### Fixed
+- The language list in the settings and in the setup is sorted alphabetically by language name. The order looked random.
+- Entities are loaded completely when the core answers slowly, e.g. right after it was started: a page of the entity
+  list that timed out is requested again, up to 3 times, instead of leaving all further entities without name and
+  state.
+- The media widget of an activity shows the shuffle and repeat buttons only if the media player supports them, as the
+  media player screen does. The buttons were always shown, and a tap on a player without the feature failed with an
+  error. A row without a button gives its space to the artwork
+  ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
+- Tapping `+` or `-` on a number widget in stepper mode changes the value again. The buttons did nothing and the
+  integration driver received no command ([#98](https://github.com/unfoldedcircle/remote-ui/issues/98)).
+- An activity without a touch slider configuration has the Remote 3 touch slider enabled with the default slider
+  feature, for example the volume of the activity's media player, as the web configurator shows it. The slider did
+  nothing on such an activity ([#103](https://github.com/unfoldedcircle/remote-ui/pull/103)).
+
 ## v0.88.0 - 2026-11-26
 ### Added
 - An activity or remote can have one background image for all of its pages, set in the web configurator. Every page

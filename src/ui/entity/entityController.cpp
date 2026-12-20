@@ -493,7 +493,9 @@ void EntityController::onCoreConnected() {
 }
 
 void EntityController::loadAllEntities(int page, quint64 generation,
-                                       const QSharedPointer<QSet<QString>>& loadedEntityIds) {
+                                       const QSharedPointer<QSet<QString>>& loadedEntityIds, int retries) {
+    // a failed page is requested again after this delay, see mayRetryEntityPage()
+    static constexpr int retryDelayMs = 2000;
     static constexpr int pageSize = 100;
     int                  id = m_core->getEntities(pageSize, page);
 
@@ -529,6 +531,17 @@ void EntityController::loadAllEntities(int page, quint64 generation,
         [=](int code, QString message) {
             if (generation != m_entityLoadGeneration) {
                 qCDebug(lcEntityController()) << "Ignoring stale bulk entity load failure:" << code << message;
+                return;
+            }
+
+            if (mayRetryEntityPage(code, retries)) {
+                qCWarning(lcEntityController())
+                    << "Failed to bulk load entities, page" << page << "is requested again:" << code << message;
+                QTimer::singleShot(retryDelayMs, this, [=]() {
+                    if (generation == m_entityLoadGeneration) {
+                        loadAllEntities(page, generation, loadedEntityIds, retries + 1);
+                    }
+                });
                 return;
             }
 
@@ -1152,6 +1165,7 @@ void EntityController::retrySendAttempt(const QString& commandId) {
             removePendingCommand(commandId);
             if (entity::Base* e = m_entities.value(executed.entityId)) {
                 e->commandFinished(executed.command, executed.params, true);
+                emit e->commandResult(executed.command, true);
             }
         },
         // failure
@@ -1200,6 +1214,7 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
     // the command failed for good: the entity stops showing what it expected the command to do
     if (entity::Base* failed = m_entities.value(live.entityId)) {
         failed->commandFinished(live.command, live.params, false);
+        emit failed->commandResult(live.command, false);
     }
 
     // we ignore voice commands as they have their own error handling
