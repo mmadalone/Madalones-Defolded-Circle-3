@@ -4,6 +4,7 @@
 // asynchronously like main.qml's chargingScreenLoader, with the real seek overlay (TouchSliderSeek.qml) on a fake Kodi
 // player behind it, and drives the slider through MockTouchSlider (press, move, release). Every raw unit of travel
 // counts, one step per 3, however the remote groups the movement; up to v1.6.3 a slow slide changed nothing.
+// v1.7.1: on Matrix only "Touchbar speed" decides; up to v1.7.0 the slider also needed "DPAD interactive".
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick 2.15
@@ -257,13 +258,41 @@ Item {
 
         // the switches still decide
         function test_switches_turn_it_off_data() {
-            return [ { tag: "DPAD interactive off", obj: ScreensaverConfig, key: "dpadEnabled", value: false },
-                     { tag: "Touchbar speed off", obj: ScreensaverConfig, key: "dpadTouchbarSpeed", value: false },
+            return [ { tag: "Touchbar speed off", obj: ScreensaverConfig, key: "dpadTouchbarSpeed", value: false },
                      { tag: "Touch slider off (Settings > Touch Slider)", obj: Config, key: "touchSliderEnabled",
                        value: false } ];
         }
         function test_switches_turn_it_off(data) {
             data.obj[data.key] = data.value;
+            openScreensaver();
+            var r = slide(200, path(200, [10], 6));
+            compare(r.touchbarSpeedActive, false);
+            compare(r.speedAfter, 50);
+            compare(r.labelShown, false);
+        }
+
+        // v1.7.1: the slider works whatever the two ways to steer are set to (up to v1.7.0 it did nothing with DPAD
+        // interactive off)
+        function test_works_without_dpad_interactive_data() {
+            return [ { tag: "Touch directions off", touch: false }, { tag: "Touch directions on", touch: true } ];
+        }
+        function test_works_without_dpad_interactive(data) {
+            ScreensaverConfig.dpadEnabled = false;
+            ScreensaverConfig.tapDirection = data.touch;
+            openScreensaver();
+            var r = slide(200, path(200, [1], 60));
+            compare(r.touchbarSpeedActive, true);
+            compare(r.speedAfter, 30);
+            compare(r.labelShown, true);
+            compare(r.labelText, "Speed: 30");
+            compare(kodi.sent, 0, "nothing sent to the player behind the screensaver");
+            compare(ScreensaverConfig.dpadEnabled, false, "DPAD interactive still off");
+        }
+
+        // and its own switch turns it off there too
+        function test_touchbar_speed_off_without_dpad_interactive() {
+            ScreensaverConfig.dpadEnabled = false;
+            ScreensaverConfig.dpadTouchbarSpeed = false;
             openScreensaver();
             var r = slide(200, path(200, [10], 6));
             compare(r.touchbarSpeedActive, false);

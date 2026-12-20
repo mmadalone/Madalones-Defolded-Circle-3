@@ -248,7 +248,6 @@ ColumnLayout {
         // Auto-rotate is off. The switch stays usable: it still decides whether a direction is stored.
         //: Help under "Remember direction" while the Matrix setting "Auto-rotate" is on
         help: ScreensaverConfig.gravityMode ? qsTr("Not used while Auto-rotate is on: the screensaver then opens rotating.") : ""
-        showDivider: false
 
         Components.Switch {
             id: dpadPersistSwitch
@@ -262,23 +261,6 @@ ColumnLayout {
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "Remember direction"
             KeyNavigation.up: dpadEnabledSwitch
-            KeyNavigation.down: touchbarSpeedSwitch
-        }
-    }
-
-    Components.SettingRow {
-        visible: root.matrix && ScreensaverConfig.dpadEnabled
-        title: qsTr("Touchbar speed")
-
-        Components.Switch {
-            id: touchbarSpeedSwitch
-            objectName: "touchbarSpeedSwitch"
-            icon: "uc:check"
-            checked: ScreensaverConfig.dpadTouchbarSpeed
-            trigger: function() { ScreensaverConfig.dpadTouchbarSpeed = !ScreensaverConfig.dpadTouchbarSpeed; }
-            highlight: activeFocus && ui.keyNavigationActive
-            Accessible.name: "Touchbar speed control"
-            KeyNavigation.up: dpadPersistSwitch
             KeyNavigation.down: tapDirectionSwitch
         }
     }
@@ -301,7 +283,7 @@ ColumnLayout {
             trigger: function() { ScreensaverConfig.tapDirection = !ScreensaverConfig.tapDirection; }
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "Touch directions"
-            KeyNavigation.up: ScreensaverConfig.dpadEnabled ? touchbarSpeedSwitch : dpadEnabledSwitch
+            KeyNavigation.up: ScreensaverConfig.dpadEnabled ? dpadPersistSwitch : dpadEnabledSwitch
             KeyNavigation.down: ScreensaverConfig.tapDirection
                                 ? (ScreensaverConfig.dpadEnabled ? swipeSpeedSwitch : tapDirPersistSwitch)
                                 : idleEnabledSwitch

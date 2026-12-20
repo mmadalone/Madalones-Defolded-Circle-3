@@ -62,8 +62,8 @@ ColumnLayout {
     // TOUCHBAR (madalone v1.6.4): what a slide along the remote's touch slider changes while the Starfield screensaver
     // shows (ScreensaverConfig.starfieldTouchbar, read by components/ChargingScreen.qml): the Animation speed, the Star
     // density (the default, and what a slide always changed up to v1.6.3) or nothing. The property only ever reads as
-    // "speed", "density" or "off" (src/ui/screensaverTouchbar.h), so the row binds it as it is. Matrix keeps its own
-    // "Touchbar speed" switch under General behavior.
+    // "speed", "density" or "off" (src/ui/screensaverTouchbar.h), so the row binds it as it is. Matrix has its own
+    // "Touchbar speed" switch (MatrixAppearance.qml).
     Components.SettingRow {
         id: starfieldTouchbarRow
         objectName: "starfieldTouchbarRow"

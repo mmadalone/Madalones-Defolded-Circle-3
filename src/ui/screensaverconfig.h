@@ -232,6 +232,7 @@ public:
     SCRN_INT(reopenWhileDockedSec, "charging/reopenWhileDockedSec",   60)
     SCRN_BOOL(dpadEnabled,         "charging/matrixDpadEnabled",      true)
     SCRN_BOOL(dpadPersist,         "charging/matrixDpadPersist",      true)
+    // "Touchbar speed". No longer tied to DPAD interactive (madalone v1.7.1); the key keeps its name for older versions
     SCRN_BOOL(dpadTouchbarSpeed,   "charging/matrixDpadTouchbarSpeed", true)
     SCRN_BOOL(tapDirection,        "charging/matrixTapDirection",     false)
     SCRN_BOOL(tapSwipeSpeed,       "charging/matrixTapSwipeSpeed",    true)

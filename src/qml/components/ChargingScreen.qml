@@ -761,8 +761,8 @@ Popup {
     // could turn both on anyway, and then Touchbar speed did nothing and "Remember direction" showed twice.
 
     // --- Touchbar speed control ---
-    // Matrix (madalone v1.6.5: any theme name that loads Matrix, matrixLoaded): active while DPAD interactive and
-    // Touchbar speed are on (since v1.6.5 also with Touch directions on). Starfield: what its
+    // Matrix (madalone v1.6.5: any theme name that loads Matrix, matrixLoaded): active while its "Touchbar speed" is on
+    // (madalone v1.7.1; up to v1.7.0 only with "DPAD interactive" on as well). Starfield: what its
     // "Touchbar" setting picks (madalone v1.6.4, ScreensaverConfig.starfieldTouchbar, which only ever reads as one of
     // these three, see src/ui/screensaverTouchbar.h): "speed" the Animation speed, "density" the Star density (the
     // default, and what a slide always changed up to v1.6.3), "off" nothing.
@@ -778,7 +778,7 @@ Popup {
     property real touchbarPrevX: -1
     property int touchbarRemainder: 0
     readonly property bool touchbarSpeedActive: !chargingScreenRoot.isClosing && Config.touchSliderEnabled
-                                                && (  (ScreensaverConfig.matrixLoaded && ScreensaverConfig.dpadTouchbarSpeed && ScreensaverConfig.dpadEnabled)
+                                                && (  (ScreensaverConfig.matrixLoaded && ScreensaverConfig.dpadTouchbarSpeed)
                                                    || (ScreensaverConfig.theme === "starfield"
                                                        && ScreensaverConfig.starfieldTouchbar !== "off")  )
     Connections {

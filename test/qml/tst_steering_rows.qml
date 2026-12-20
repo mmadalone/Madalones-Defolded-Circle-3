@@ -2,6 +2,7 @@
 // interactive" and "Touch directions" may both be on, the page then shows "Remember direction" once (the row under DPAD
 // interactive; both rows set the same switch), and the keypad walks every shown row down and back up.
 // v1.6.6: while Auto-rotate is on, the "Remember direction" row says that it is not used.
+// v1.7.1: "Touchbar speed" is no longer one of these rows (tst_matrix_touchbar_row.qml).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick 2.15
@@ -66,7 +67,6 @@ Item {
             tryVerify(function() { return shown("dpadPersistSwitch") === data.dpadRow; }, 2000,
                       "the row under DPAD interactive");
             compare(shown("tapDirPersistSwitch"), data.touchRow, "the row under Touch directions");
-            compare(shown("touchbarSpeedSwitch"), data.dpad, "Touchbar speed follows DPAD interactive");
             compare(shown("swipeSpeedSwitch"), data.touch, "Swipe speed follows Touch directions");
         }
 
@@ -103,6 +103,15 @@ Item {
             compare(row.help, "", "Auto-rotate off again: the note is gone");
         }
 
+        // v1.7.1: Touchbar speed left this group, so "Remember direction" ends it and has the line below it
+        function test_rememberDirectionEndsTheDpadGroup() {
+            compare(findByObjectName(generalBehavior, "touchbarSpeedSwitch"), null, "no Touchbar speed here");
+            compare(rowOf(item("dpadEnabledSwitch")).showDivider, false, "no line inside the group");
+            compare(rowOf(item("dpadPersistSwitch")).showDivider, true, "the line after its last row");
+            ScreensaverConfig.dpadEnabled = false;
+            compare(rowOf(item("dpadEnabledSwitch")).showDivider, true, "off: the line under DPAD interactive itself");
+        }
+
         // both switches may stay on: turning one on leaves the other alone
         function test_bothSwitchesStayOn() {
             item("tapDirectionSwitch").trigger();
@@ -133,8 +142,8 @@ Item {
 
         function test_keypad_both() {
             ScreensaverConfig.tapDirection = true;
-            walk(["dpadEnabledSwitch", "dpadPersistSwitch", "touchbarSpeedSwitch", "tapDirectionSwitch",
-                  "swipeSpeedSwitch", "idleEnabledSwitch"]);
+            walk(["dpadEnabledSwitch", "dpadPersistSwitch", "tapDirectionSwitch", "swipeSpeedSwitch",
+                  "idleEnabledSwitch"]);
         }
 
         function test_keypad_touchOnly() {
@@ -144,9 +153,13 @@ Item {
                   "idleEnabledSwitch"]);
         }
 
+        function test_keypad_neither() {
+            ScreensaverConfig.dpadEnabled = false;
+            walk(["dpadEnabledSwitch", "tapDirectionSwitch", "idleEnabledSwitch"]);
+        }
+
         function test_keypad_dpadOnly() {
-            walk(["dpadEnabledSwitch", "dpadPersistSwitch", "touchbarSpeedSwitch", "tapDirectionSwitch",
-                  "idleEnabledSwitch"]);
+            walk(["dpadEnabledSwitch", "dpadPersistSwitch", "tapDirectionSwitch", "idleEnabledSwitch"]);
         }
     }
 }

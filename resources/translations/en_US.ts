@@ -1932,40 +1932,35 @@ Climate fan</extracomment>
     </message>
     <message>
         <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="246"/>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="315"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="297"/>
         <source>Remember direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="250"/>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="318"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="300"/>
         <source>Not used while Auto-rotate is on: the screensaver then opens rotating.</source>
         <extracomment>Help under &quot;Remember direction&quot; while the Matrix setting &quot;Auto-rotate&quot; is on</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="271"/>
-        <source>Touchbar speed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="290"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="272"/>
         <source>Touch directions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="293"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="275"/>
         <source>Tap screen zones to change direction. Tap the center four times in a row to close.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="403"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="385"/>
         <source>On the dock, the screensaver comes back this many seconds after it closes, even while you use the remote (not while you reorder a page).</source>
         <extracomment>Help of the &quot;Run after dismissal while docked&quot; slider. &quot;Reorder&quot; is the main screen&apos;s mode for moving entities on a page.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="339"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="321"/>
         <source>Swipe speed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1976,27 +1971,27 @@ Climate fan</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="356"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="338"/>
         <source>Idle screensaver</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="375"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="357"/>
         <source>Idle timeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="396"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="378"/>
         <source>Run after dismissal while docked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="429"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="411"/>
         <source>Atlas profiling overlay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="430"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="412"/>
         <source>Shows atlas build phase timings at the top of the Matrix screensaver. Profiling tool — leave off during normal use.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2800,80 +2795,92 @@ Climate fan</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="122"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="127"/>
+        <source>Touchbar speed</source>
+        <extracomment>Screensaver setting (Matrix): whether sliding along the remote&apos;s touch slider changes the Animation speed</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="129"/>
+        <source>Sliding along the touch slider changes the Animation speed.</source>
+        <extracomment>Help of &quot;Touchbar speed&quot;. &quot;Animation speed&quot; is the name of the Matrix setting above it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="145"/>
         <source>Column density</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="141"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="164"/>
         <source>Trail length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="160"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="183"/>
         <source>Trail fade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="180"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="203"/>
         <source>Auto-rotate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="198"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="221"/>
         <source>Rotation speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="220"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="243"/>
         <source>Trail bend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="242"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="265"/>
         <source>Direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="257"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="280"/>
         <source>Down</source>
         <translation type="unfinished">Down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="258"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="281"/>
         <source>Up</source>
         <translation type="unfinished">Up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="259"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="282"/>
         <source>Left</source>
         <translation type="unfinished">Left</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="260"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="283"/>
         <source>Right</source>
         <translation type="unfinished">Right</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="277"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="300"/>
         <source>D-R</source>
         <extracomment>Direction down and to the right, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="279"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="302"/>
         <source>D-L</source>
         <extracomment>Direction down and to the left, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="281"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="304"/>
         <source>U-R</source>
         <extracomment>Direction up and to the right, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="283"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MatrixAppearance.qml" line="306"/>
         <source>U-L</source>
         <extracomment>Direction up and to the left, abbreviated to fit a small button</extracomment>
         <translation type="unfinished"></translation>

@@ -29,7 +29,7 @@ ScreensaverConfig::ScreensaverConfig(QObject *parent)
     m_settings = new QSettings(configPath + "/config.ini", QSettings::IniFormat, this);
 
     // madalone (v1.6.6): one-time corrections of stored values, before anything reads them
-    // (screensaverSettingsMigration.h: Matrix "Rotation speed" and "Trail bend")
+    // (screensaverSettingsMigration.h: Matrix "Rotation speed" and "Trail bend"; "Touchbar speed", v1.7.1)
     const QStringList corrected = ui::migrateScreensaverSettings(*m_settings);
     for (const QString &line : corrected) {
         qCInfo(lcScreensaver).noquote() << "Stored setting corrected:" << line;

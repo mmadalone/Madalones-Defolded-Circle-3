@@ -17,7 +17,7 @@ namespace ui {
  * The revision the file is at is stored outside the "charging/" group: ScreensaverConfig::resetDefaults() removes that
  * whole group, and a reset must not make a correction run again (the values a user picks after a reset are his).
  */
-constexpr int kScreensaverSettingsRevision = 1;
+constexpr int kScreensaverSettingsRevision = 2;
 
 inline QString screensaverSettingsRevisionKey() {
     return QStringLiteral("screensaverMeta/settingsRevision");
@@ -36,6 +36,11 @@ inline QString screensaverSettingsRevisionKey() {
  *   - without Rain layers, a stored bend of 50 becomes 13;
  *   - with Rain layers, a bend that is not stored is written as 50 (what the layers showed with the old default).
  * Values that are not stored need nothing else: they follow the new defaults.
+ *
+ * Revision 2 (v1.7.1): Matrix "Touchbar speed".
+ * Up to v1.7.0 the touch slider changed the Matrix speed only with "DPAD interactive" on as well, and the switch was
+ * hidden while that was off. v1.7.1 asks "Touchbar speed" alone. So that a slide does not begin to change (and store)
+ * the speed for a user who has DPAD interactive off, Touchbar speed is stored as off; they can switch it on.
  */
 inline QStringList migrateScreensaverSettings(QSettings& settings) {
     QStringList corrected;
@@ -62,6 +67,17 @@ inline QStringList migrateScreensaverSettings(QSettings& settings) {
         } else if (settings.contains(bendKey) && settings.value(bendKey).toInt() == 50) {
             settings.setValue(bendKey, 13);
             corrected << QStringLiteral("Trail bend 50 -> 13 (the rate the trails bent at)");
+        }
+    }
+
+    if (revision < 2) {
+        // both switches are on when nothing is stored (ScreensaverConfig's defaults)
+        const QString touchbarKey = QStringLiteral("charging/matrixDpadTouchbarSpeed");
+        const bool    dpad = settings.value(QStringLiteral("charging/matrixDpadEnabled"), true).toBool();
+
+        if (!dpad && settings.value(touchbarKey, true).toBool()) {
+            settings.setValue(touchbarKey, false);
+            corrected << QStringLiteral("Touchbar speed stored as off (it did nothing with DPAD interactive off)");
         }
     }
 

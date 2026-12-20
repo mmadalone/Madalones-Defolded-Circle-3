@@ -114,6 +114,29 @@ ColumnLayout {
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "Animation speed " + value
             KeyNavigation.up: fontSizeSlider
+            KeyNavigation.down: touchbarSpeedSwitch
+        }
+    }
+
+    // TOUCHBAR SPEED (madalone v1.7.1): whether a slide along the remote's touch slider changes the Animation speed
+    // while the Matrix screensaver shows (components/ChargingScreen.qml). Up to v1.7.0 this was a sub-row of "DPAD
+    // interactive" under General behavior, and off with it.
+    Components.SettingRow {
+        objectName: "touchbarSpeedRow"
+        //: Screensaver setting (Matrix): whether sliding along the remote's touch slider changes the Animation speed
+        title: qsTr("Touchbar speed")
+        //: Help of "Touchbar speed". "Animation speed" is the name of the Matrix setting above it.
+        help: qsTr("Sliding along the touch slider changes the Animation speed.")
+
+        Components.Switch {
+            id: touchbarSpeedSwitch
+            objectName: "touchbarSpeedSwitch"
+            icon: "uc:check"
+            checked: ScreensaverConfig.dpadTouchbarSpeed
+            trigger: function() { ScreensaverConfig.dpadTouchbarSpeed = !ScreensaverConfig.dpadTouchbarSpeed; }
+            highlight: activeFocus && ui.keyNavigationActive
+            Accessible.name: "Touchbar speed control"
+            KeyNavigation.up: speedSlider
             KeyNavigation.down: densitySlider
         }
     }
@@ -132,7 +155,7 @@ ColumnLayout {
             onUserInteractionEnded: ScreensaverConfig.matrixDensity = value
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "Column density " + value
-            KeyNavigation.up: speedSlider
+            KeyNavigation.up: touchbarSpeedSwitch
             KeyNavigation.down: trailSlider
         }
     }

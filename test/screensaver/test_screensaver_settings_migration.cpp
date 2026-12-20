@@ -1,5 +1,5 @@
 // Copyright (c) 2026 madalone. The one-time correction of stored screensaver settings
-// (src/ui/screensaverSettingsMigration.h, v1.6.6: Matrix "Rotation speed" and "Trail bend").
+// (src/ui/screensaverSettingsMigration.h, v1.6.6: Matrix "Rotation speed" and "Trail bend"; v1.7.1: "Touchbar speed").
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QFile>
@@ -18,6 +18,8 @@ namespace {
 const QString kSpeed = QStringLiteral("charging/matrixAutoRotateSpeed");
 const QString kBend = QStringLiteral("charging/matrixAutoRotateBend");
 const QString kLayers = QStringLiteral("charging/matrixLayersEnabled");
+const QString kDpad = QStringLiteral("charging/matrixDpadEnabled");
+const QString kTouchbar = QStringLiteral("charging/matrixDpadTouchbarSpeed");
 
 // "not stored" for a setting in the tables below
 const int kAbsent = -1;
@@ -62,6 +64,10 @@ class testScreensaverSettingsMigration : public QObject {
     void trailBend_data();
     void trailBend();
     void everyStoredCombination_looksAsBefore();
+    void touchbarSpeed_data();
+    void touchbarSpeed();
+    void touchbarSpeed_runsOnce();
+    void touchbarSpeed_afterResetToDefaults();
     void otherSettings_areLeftAlone();
     void secondRun_changesNothing();
     void valuesPickedAfterwards_stay();
@@ -103,7 +109,7 @@ void testScreensaverSettingsMigration::freshInstall_onlyTheRevisionIsWritten() {
     QCOMPARE(migrateScreensaverSettings(s), QStringList());
     QCOMPARE(s.allKeys(), QStringList{screensaverSettingsRevisionKey()});
     QCOMPARE(s.value(screensaverSettingsRevisionKey()).toInt(), kScreensaverSettingsRevision);
-    QCOMPARE(kScreensaverSettingsRevision, 1);
+    QCOMPARE(kScreensaverSettingsRevision, 2);
 }
 
 void testScreensaverSettingsMigration::rotationSpeed_data() {
@@ -203,6 +209,88 @@ void testScreensaverSettingsMigration::everyStoredCombination_looksAsBefore() {
     QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QStringLiteral(" | "))));
 }
 
+// Revision 2 (v1.7.1): up to v1.7.0 the touch slider changed the Matrix speed only with DPAD interactive on as well.
+// Every stored combination of the two switches, from a file of v1.6.5 or older (revision 0) and of v1.6.6 to v1.7.0 (1):
+// the slider does what it did with these two switches in v1.6.5 to v1.7.0 (v1.6.4 and older also stopped it while Touch
+// directions was on). kAbsent: not stored, the default, which is on for both.
+void testScreensaverSettingsMigration::touchbarSpeed_data() {
+    QTest::addColumn<int>("revision");
+    QTest::addColumn<int>("dpad");
+    QTest::addColumn<int>("touchbar");
+    const auto name = [](int v) { return v == kAbsent ? "not stored" : (v == 1 ? "on" : "off"); };
+    for (int revision : {0, 1}) {
+        for (int dpad : {kAbsent, 0, 1}) {
+            for (int touchbar : {kAbsent, 0, 1}) {
+                QTest::addRow("revision %d, DPAD interactive %s, Touchbar speed %s", revision, name(dpad),
+                              name(touchbar))
+                    << revision << dpad << touchbar;
+            }
+        }
+    }
+}
+
+void testScreensaverSettingsMigration::touchbarSpeed() {
+    QFETCH(int, revision);
+    QFETCH(int, dpad);
+    QFETCH(int, touchbar);
+    QSettings s(newIni(), QSettings::IniFormat);
+    if (revision > 0) {
+        s.setValue(screensaverSettingsRevisionKey(), revision);
+    }
+    if (dpad != kAbsent) {
+        s.setValue(kDpad, dpad == 1);
+    }
+    if (touchbar != kAbsent) {
+        s.setValue(kTouchbar, touchbar == 1);
+    }
+    const bool dpadOn = dpad != 0;
+    const bool workedBefore = dpadOn && touchbar != 0;  // ChargingScreen.qml up to v1.7.0
+    const bool corrected = !dpadOn && touchbar != 0;
+
+    const QStringList lines = migrateScreensaverSettings(s);
+
+    QCOMPARE(s.value(kTouchbar, true).toBool(), workedBefore);  // ChargingScreen.qml since v1.7.1 asks only this
+    QCOMPARE(s.value(kDpad, true).toBool(), dpadOn);
+    QCOMPARE(s.contains(kTouchbar), touchbar != kAbsent || corrected);
+    QCOMPARE(s.contains(kDpad), dpad != kAbsent);
+    QCOMPARE(lines.size(), corrected ? 1 : 0);
+    if (corrected) {
+        QVERIFY2(lines.at(0).startsWith(QStringLiteral("Touchbar speed stored as off")), qPrintable(lines.at(0)));
+    }
+    QCOMPARE(s.value(screensaverSettingsRevisionKey()).toInt(), 2);
+}
+
+// the user switches Touchbar speed on after the update, with DPAD interactive still off: it stays on
+void testScreensaverSettingsMigration::touchbarSpeed_runsOnce() {
+    const QString ini = newIni();
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        s.setValue(screensaverSettingsRevisionKey(), 1);
+        s.setValue(kDpad, false);
+        QCOMPARE(migrateScreensaverSettings(s).size(), 1);
+        QCOMPARE(s.value(kTouchbar).toBool(), false);
+        s.setValue(kTouchbar, true);
+    }
+    QSettings s(ini, QSettings::IniFormat);
+    QCOMPARE(migrateScreensaverSettings(s), QStringList());
+    QCOMPARE(s.value(kTouchbar).toBool(), true);
+}
+
+// "Reset to defaults", then DPAD interactive off: Touchbar speed keeps its default, on
+void testScreensaverSettingsMigration::touchbarSpeed_afterResetToDefaults() {
+    const QString ini = newIni();
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        s.setValue(kDpad, false);
+        migrateScreensaverSettings(s);
+        s.remove(QStringLiteral("charging"));
+        s.setValue(kDpad, false);
+    }
+    QSettings s(ini, QSettings::IniFormat);
+    QCOMPARE(migrateScreensaverSettings(s), QStringList());
+    QVERIFY2(!s.contains(kTouchbar), "Touchbar speed was written after Reset to defaults");
+}
+
 void testScreensaverSettingsMigration::otherSettings_areLeftAlone() {
     const QString ini = newIni();
     QSettings     s(ini, QSettings::IniFormat);
@@ -241,7 +329,7 @@ void testScreensaverSettingsMigration::secondRun_changesNothing() {
         QCOMPARE(migrateScreensaverSettings(s).size(), 2);
     }
     const QByteArray afterFirst = bytes(ini);
-    QVERIFY(afterFirst.contains("settingsRevision=1"));
+    QVERIFY(afterFirst.contains("settingsRevision=2"));
     {
         QSettings s(ini, QSettings::IniFormat);
         QCOMPARE(migrateScreensaverSettings(s), QStringList());

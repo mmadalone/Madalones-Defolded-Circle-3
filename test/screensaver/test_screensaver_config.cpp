@@ -91,6 +91,7 @@ class testScreensaverConfig : public QObject {
     QStringList            m_startupLines;
     QTemporaryDir          m_dir;
     QVariantMap            m_iniBefore;
+    QVariantMap            m_iniAfter;  // what building the class left in the file
     uc::core::Api*         m_api = nullptr;
     uc::hw::Battery*       m_battery = nullptr;
     uc::ScreensaverConfig* m_cfg = nullptr;
@@ -100,10 +101,11 @@ void testScreensaverConfig::initTestCase() {
     QVERIFY(m_dir.isValid());
     const QString ini = m_dir.filePath(QStringLiteral("config.ini"));
     {
-        // a config.ini as v1.6.5 can leave it: both steering switches on, a remembered direction, and Rotation speed
-        // and Trail bend stored at 50 (the old default, which the rain never applied), Rain layers never switched on
+        // a config.ini as v1.6.5 can leave it: DPAD interactive off and Touchbar speed never touched, Touch directions
+        // on, a remembered direction, and Rotation speed and Trail bend stored at 50 (the old default, which the rain
+        // never applied), Rain layers never switched on
         QSettings s(ini, QSettings::IniFormat);
-        s.setValue(QStringLiteral("charging/matrixDpadEnabled"), true);
+        s.setValue(QStringLiteral("charging/matrixDpadEnabled"), false);
         s.setValue(QStringLiteral("charging/matrixTapDirection"), true);
         s.setValue(QStringLiteral("charging/matrixLastDirection"), QStringLiteral("up"));
         s.setValue(QStringLiteral("charging/matrixAutoRotateSpeed"), 50);
@@ -121,36 +123,46 @@ void testScreensaverConfig::initTestCase() {
     ScreensaverLog log;
     m_cfg = new uc::ScreensaverConfig;
     m_startupLines = log.lines();
+    QCoreApplication::processEvents();  // QSettings writes the file from the event loop
+    QSettings onDisk(ini, QSettings::IniFormat);
+    for (const QString& key : onDisk.allKeys()) {
+        m_iniAfter.insert(key, onDisk.value(key));
+    }
+    // construction_writesOnlyTheCorrections looks at the above; the other tests need DPAD interactive on
+    m_cfg->setdpadEnabled(true);
 }
 
 // Building the class reads config.ini and, since v1.6.6, corrects stored values once before it reads them
 // (screensaverSettingsMigration.h; the rule's own cases are in test_screensaver_settings_migration.cpp). On this file
-// that is Rotation speed 50 -> 30, Trail bend 50 -> 13 and the revision mark, each said in the log. Nothing else in the
+// that is Rotation speed 50 -> 30, Trail bend 50 -> 13, Touchbar speed off (v1.7.1: it did nothing while DPAD
+// interactive was off) and the revision mark, each correction said in the log. Nothing else in the
 // file changes. (Up to v1.6.5 this test was construction_writesNothing: building the class wrote nothing at all.)
 void testScreensaverConfig::construction_writesOnlyTheCorrections() {
-    QCoreApplication::processEvents();  // QSettings writes the file from the event loop
     QVariantMap expected = m_iniBefore;
     expected.insert(QStringLiteral("charging/matrixAutoRotateSpeed"), 30);
     expected.insert(QStringLiteral("charging/matrixAutoRotateBend"), 13);
-    expected.insert(QStringLiteral("screensaverMeta/settingsRevision"), 1);
-    QSettings   onDisk(m_dir.filePath(QStringLiteral("config.ini")), QSettings::IniFormat);
-    QStringList keys = onDisk.allKeys();
-    keys.sort();
+    expected.insert(QStringLiteral("charging/matrixDpadTouchbarSpeed"), false);
+    expected.insert(QStringLiteral("screensaverMeta/settingsRevision"), 2);
+    const QStringList keys = m_iniAfter.keys();
     QCOMPARE(keys, QStringList(expected.keys()));
     for (const QString& key : keys) {
-        QVERIFY2(onDisk.value(key).toString() == expected.value(key).toString(),
-                 qPrintable(key + QStringLiteral(" = ") + onDisk.value(key).toString()));
+        QVERIFY2(m_iniAfter.value(key).toString() == expected.value(key).toString(),
+                 qPrintable(key + QStringLiteral(" = ") + m_iniAfter.value(key).toString()));
     }
     // the class reads the corrected values
     QCOMPARE(m_cfg->autoRotateSpeed(), 30);
     QCOMPARE(m_cfg->autoRotateBend(), 13);
+    QCOMPARE(m_cfg->dpadTouchbarSpeed(), false);
     // and a device log shows what was corrected
     const QByteArray atStartup = m_startupLines.join(QLatin1Char('|')).toUtf8();
     QVERIFY2(m_startupLines.filter(QStringLiteral("Stored setting corrected: Rotation speed 50 -> 30")).size() == 1,
              atStartup.constData());
     QVERIFY2(m_startupLines.filter(QStringLiteral("Stored setting corrected: Trail bend 50 -> 13")).size() == 1,
              atStartup.constData());
-    QCOMPARE(m_startupLines.filter(QStringLiteral("Stored setting corrected")).size(), 2);
+    QVERIFY2(
+        m_startupLines.filter(QStringLiteral("Stored setting corrected: Touchbar speed stored as off")).size() == 1,
+        atStartup.constData());
+    QCOMPARE(m_startupLines.filter(QStringLiteral("Stored setting corrected")).size(), 3);
 }
 
 void testScreensaverConfig::loneTap_followsTvStaticsOwnSwitch() {
@@ -657,9 +669,12 @@ void testScreensaverConfig::rotationDefaults_afterResetToDefaults() {
     m_cfg->resetDefaults();
     QCOMPARE(m_cfg->autoRotateSpeed(), 30);
     QCOMPARE(m_cfg->autoRotateBend(), 13);
+    // the correction of Touchbar speed takes "not stored" for on: the defaults here must be the same
+    QCOMPARE(m_cfg->dpadEnabled(), true);
+    QCOMPARE(m_cfg->dpadTouchbarSpeed(), true);
     QCoreApplication::processEvents();
     QSettings onDisk(m_dir.filePath(QStringLiteral("config.ini")), QSettings::IniFormat);
-    QCOMPARE(onDisk.value(QStringLiteral("screensaverMeta/settingsRevision")).toInt(), 1);
+    QCOMPARE(onDisk.value(QStringLiteral("screensaverMeta/settingsRevision")).toInt(), 2);
     QVERIFY(!onDisk.contains(QStringLiteral("charging/matrixAutoRotateSpeed")));
     QCOMPARE(onDisk.value(QStringLiteral("ui/errorBannerSec")).toInt(), 7);
 }
