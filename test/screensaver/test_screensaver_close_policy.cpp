@@ -24,6 +24,7 @@ using uc::ui::UndockRun;
 using uc::ui::closeOnWakeFromKeys;
 using uc::ui::closesOnChargerLoss;
 using uc::ui::closesOnWake;
+using uc::ui::liftedOnlyValue;
 using uc::ui::motionToCloseValue;
 using uc::ui::readCloseOnWake;
 using uc::ui::reopensOnWake;
@@ -53,6 +54,8 @@ class testScreensaverClosePolicy : public QObject {
     void chargerLoss();
     void keys_data();
     void keys();
+    void keys_lifted_data();
+    void keys_lifted();
     void keysRoundTrip();
     void choiceValuesMatchThePicker();
     void lift_undockedKeepsAtTheWakeAndClosesAtTheChargerLoss();
@@ -119,6 +122,12 @@ void testScreensaverClosePolicy::wake_data() {
         << CloseOnWake::Always << true << false << false;
     QTest::newRow("Always, off the charger, loading: as v1.6.3, left loading")
         << CloseOnWake::Always << false << false << false;
+
+    // v1.7.1: Lifted keeps it at every wake (a pick-up of the idle screensaver off the charger)
+    QTest::newRow("Lifted, on the charger") << CloseOnWake::Lifted << true << true << false;
+    QTest::newRow("Lifted, off the charger (a pick-up)") << CloseOnWake::Lifted << false << true << false;
+    QTest::newRow("Lifted, on the charger, loading") << CloseOnWake::Lifted << true << false << false;
+    QTest::newRow("Lifted, off the charger, loading") << CloseOnWake::Lifted << false << false << false;
 }
 
 void testScreensaverClosePolicy::wake() {
@@ -164,6 +173,9 @@ void testScreensaverClosePolicy::chargerLoss_data() {
     QTest::newRow("Undocked, loading: the load stops") << CloseOnWake::Undocked << false << true;
     QTest::newRow("Always") << CloseOnWake::Always << true << true;
     QTest::newRow("Always, loading: as v1.6.3, left loading") << CloseOnWake::Always << false << false;
+    // v1.7.1: Lifted closes as Undocked does
+    QTest::newRow("Lifted") << CloseOnWake::Lifted << true << true;
+    QTest::newRow("Lifted, loading: the load stops") << CloseOnWake::Lifted << false << true;
 }
 
 void testScreensaverClosePolicy::chargerLoss() {
@@ -192,26 +204,64 @@ void testScreensaverClosePolicy::keys() {
     QFETCH(CloseOnWake, choice);
 
     QCOMPARE(closeOnWakeFromKeys(motionToClose, undockedOnly), choice);
+    // v1.7.1: without the third key (a file of v1.7.0 or older) the three-key rule reads the same
+    QCOMPARE(closeOnWakeFromKeys(motionToClose, undockedOnly, false), choice);
 }
 
-// Writing a choice and reading it back gives the same choice; v1.6.3 reads Undocked as "on"
+// v1.7.1: the third key, charging/closeOnWakeLiftedOnly, counts only on top of Undocked's two keys
+void testScreensaverClosePolicy::keys_lifted_data() {
+    QTest::addColumn<bool>("motionToClose");
+    QTest::addColumn<bool>("undockedOnly");
+    QTest::addColumn<bool>("liftedOnly");
+    QTest::addColumn<CloseOnWake>("choice");
+
+    QTest::newRow("Lifted") << true << true << true << CloseOnWake::Lifted;
+    QTest::newRow("a leftover third key with Always's keys: Always") << true << false << true << CloseOnWake::Always;
+    QTest::newRow("a leftover third key with the switch off: Never") << false << false << true << CloseOnWake::Never;
+    QTest::newRow("a leftover third key with Never's keys and a leftover second: Never")
+        << false << true << true << CloseOnWake::Never;
+}
+
+void testScreensaverClosePolicy::keys_lifted() {
+    QFETCH(bool, motionToClose);
+    QFETCH(bool, undockedOnly);
+    QFETCH(bool, liftedOnly);
+    QFETCH(CloseOnWake, choice);
+
+    QCOMPARE(closeOnWakeFromKeys(motionToClose, undockedOnly, liftedOnly), choice);
+}
+
+// Writing a choice and reading it back gives the same choice; v1.6.3 reads Undocked as "on"; a build up to v1.7.0
+// (the two-key rule) reads Lifted as Undocked, the nearest choice it knows
 void testScreensaverClosePolicy::keysRoundTrip() {
-    for (auto choice : {CloseOnWake::Never, CloseOnWake::Undocked, CloseOnWake::Always}) {
-        QCOMPARE(closeOnWakeFromKeys(motionToCloseValue(choice), undockedOnlyValue(choice)), choice);
+    for (auto choice : {CloseOnWake::Never, CloseOnWake::Undocked, CloseOnWake::Always, CloseOnWake::Lifted}) {
+        QCOMPARE(closeOnWakeFromKeys(motionToCloseValue(choice), undockedOnlyValue(choice), liftedOnlyValue(choice)),
+                 choice);
     }
     QCOMPARE(motionToCloseValue(CloseOnWake::Never), false);
     QCOMPARE(motionToCloseValue(CloseOnWake::Undocked), true);
     QCOMPARE(motionToCloseValue(CloseOnWake::Always), true);
+    QCOMPARE(motionToCloseValue(CloseOnWake::Lifted), true);
     QCOMPARE(undockedOnlyValue(CloseOnWake::Undocked), true);
     QCOMPARE(undockedOnlyValue(CloseOnWake::Always), false);
     QCOMPARE(undockedOnlyValue(CloseOnWake::Never), false);
+    QCOMPARE(undockedOnlyValue(CloseOnWake::Lifted), true);
+    QCOMPARE(liftedOnlyValue(CloseOnWake::Lifted), true);
+    QCOMPARE(liftedOnlyValue(CloseOnWake::Undocked), false);
+    QCOMPARE(liftedOnlyValue(CloseOnWake::Always), false);
+    QCOMPARE(liftedOnlyValue(CloseOnWake::Never), false);
+    QCOMPARE(closeOnWakeFromKeys(motionToCloseValue(CloseOnWake::Lifted), undockedOnlyValue(CloseOnWake::Lifted)),
+             CloseOnWake::Undocked);
 }
 
-// The settings picker (GeneralBehavior.qml) and ScreensaverConfig.closeOnWake use these numbers
+// The settings picker (GeneralBehavior.qml) and ScreensaverConfig.closeOnWake use these numbers; the setters clamp to
+// 0..kCloseOnWakeMax
 void testScreensaverClosePolicy::choiceValuesMatchThePicker() {
     QCOMPARE(static_cast<int>(CloseOnWake::Never), 0);
     QCOMPARE(static_cast<int>(CloseOnWake::Undocked), 1);
     QCOMPARE(static_cast<int>(CloseOnWake::Always), 2);
+    QCOMPARE(static_cast<int>(CloseOnWake::Lifted), 3);
+    QCOMPARE(uc::ui::kCloseOnWakeMax, 3);
 }
 
 // A lift as the UI sees it: the wake arrives while the charger still reads true, the charger loss 2-5 s later
@@ -226,6 +276,13 @@ void testScreensaverClosePolicy::lift_undockedKeepsAtTheWakeAndClosesAtTheCharge
     QVERIFY(closesOnWake(CloseOnWake::Always, true, true, false));
     QVERIFY(!closesOnWake(CloseOnWake::Never, true, true, false));
     QVERIFY(!closesOnChargerLoss(CloseOnWake::Never, true));
+
+    // v1.7.1: Lifted as Undocked at a lift; a pick-up off the charger (a wake with no charger) keeps it, where
+    // Undocked closes it
+    QVERIFY(!closesOnWake(CloseOnWake::Lifted, true, true, false));
+    QVERIFY(closesOnChargerLoss(CloseOnWake::Lifted, true));
+    QVERIFY(!closesOnWake(CloseOnWake::Lifted, false, true, false));
+    QVERIFY(closesOnWake(CloseOnWake::Undocked, false, true, false));
 }
 
 // The key of the switch up to v1.6.3: renaming it would turn every "on" into Never on upgrade
@@ -233,6 +290,8 @@ void testScreensaverClosePolicy::configIni_keyOfV163IsUnchanged() {
     QCOMPARE(QString::fromLatin1(uc::ui::kMotionToCloseKey), QStringLiteral("charging/motionToClose"));
     QCOMPARE(QString::fromLatin1(uc::ui::kCloseOnWakeUndockedOnlyKey),
              QStringLiteral("charging/closeOnWakeUndockedOnly"));
+    // v1.7.1: renaming it would turn Lifted into Undocked on upgrade
+    QCOMPARE(QString::fromLatin1(uc::ui::kCloseOnWakeLiftedOnlyKey), QStringLiteral("charging/closeOnWakeLiftedOnly"));
 }
 
 // A config.ini as v1.6.3 writes it: the switch's key only, or nothing at all
@@ -260,9 +319,11 @@ void testScreensaverClosePolicy::configIni_readsAFileOfV163() {
 }
 
 // Each choice written to config.ini reads back the same, also from a fresh QSettings on the same file, and leaves
-// the switch's key as v1.6.3 reads it (Undocked and Always as "on")
+// the switch's key as v1.6.3 reads it (Undocked, Always and Lifted as "on"). v1.7.1: a file that held Lifted and then
+// gets another choice loses the third key's "on"
 void testScreensaverClosePolicy::configIni_writeAndReadBack() {
-    for (auto choice : {CloseOnWake::Undocked, CloseOnWake::Always, CloseOnWake::Never, CloseOnWake::Undocked}) {
+    for (auto choice : {CloseOnWake::Undocked, CloseOnWake::Always, CloseOnWake::Never, CloseOnWake::Undocked,
+                        CloseOnWake::Lifted}) {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QString path = writeConfigIni(dir, QByteArray("[charging]\nmotionToClose=true\n"));
@@ -276,6 +337,46 @@ void testScreensaverClosePolicy::configIni_writeAndReadBack() {
         QCOMPARE(readCloseOnWake(reopened), choice);
         QCOMPARE(reopened.value(QStringLiteral("charging/motionToClose")).toBool(), choice != CloseOnWake::Never);
     }
+
+    // Lifted, then each other choice: the third key no longer says "on"
+    for (auto next : {CloseOnWake::Never, CloseOnWake::Undocked, CloseOnWake::Always}) {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = writeConfigIni(dir, QByteArray());
+        QVERIFY(!path.isEmpty());
+        {
+            QSettings settings(path, QSettings::IniFormat);
+            writeCloseOnWake(settings, CloseOnWake::Lifted);
+            writeCloseOnWake(settings, next);
+        }
+        QSettings reopened(path, QSettings::IniFormat);
+        QCOMPARE(readCloseOnWake(reopened), next);
+        QCOMPARE(reopened.value(QStringLiteral("charging/closeOnWakeLiftedOnly")).toBool(), false);
+    }
+
+    // the known edge (screensaverClosePolicy.h): a build of v1.6.4 to v1.7.0 writes the two keys only. Over a Lifted
+    // file, its Never reads back as Never (the third key counts only with Undocked's keys), and its Undocked reads back
+    // as Lifted, the leftover third key's choice
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = writeConfigIni(dir, QByteArray());
+        QVERIFY(!path.isEmpty());
+        {
+            QSettings settings(path, QSettings::IniFormat);
+            writeCloseOnWake(settings, CloseOnWake::Lifted);
+            settings.setValue(QStringLiteral("charging/motionToClose"), false);  // an older build's Never
+            settings.setValue(QStringLiteral("charging/closeOnWakeUndockedOnly"), false);
+        }
+        {
+            QSettings reopened(path, QSettings::IniFormat);
+            QCOMPARE(readCloseOnWake(reopened), CloseOnWake::Never);
+            reopened.setValue(QStringLiteral("charging/motionToClose"), true);  // then its Undocked
+            reopened.setValue(QStringLiteral("charging/closeOnWakeUndockedOnly"), true);
+        }
+        QSettings upgraded(path, QSettings::IniFormat);
+        QCOMPARE(readCloseOnWake(upgraded), CloseOnWake::Lifted);
+    }
 }
 
 // the names the log lines use, as the picker shows them
@@ -283,6 +384,7 @@ void testScreensaverClosePolicy::names() {
     QCOMPARE(QString::fromLatin1(closeOnWakeName(CloseOnWake::Never)), QStringLiteral("Never"));
     QCOMPARE(QString::fromLatin1(closeOnWakeName(CloseOnWake::Undocked)), QStringLiteral("Undocked"));
     QCOMPARE(QString::fromLatin1(closeOnWakeName(CloseOnWake::Always)), QStringLiteral("Always"));
+    QCOMPARE(QString::fromLatin1(closeOnWakeName(CloseOnWake::Lifted)), QStringLiteral("Lifted"));
 }
 
 // a stored or written Undock delay: 500-2000 ms in steps of 250 (whole readings), and the readings it needs: the
@@ -414,6 +516,7 @@ void testScreensaverClosePolicy::watch_data() {
     QTest::addColumn<bool>("watches");
     QTest::newRow("all, Undocked") << true << true << true << CloseOnWake::Undocked << true;
     QTest::newRow("all, Always") << true << true << true << CloseOnWake::Always << true;
+    QTest::newRow("all, Lifted") << true << true << true << CloseOnWake::Lifted << true;
     QTest::newRow("Never") << true << true << true << CloseOnWake::Never << false;
     QTest::newRow("closed") << false << true << true << CloseOnWake::Undocked << false;
     QTest::newRow("dark") << true << false << true << CloseOnWake::Undocked << false;

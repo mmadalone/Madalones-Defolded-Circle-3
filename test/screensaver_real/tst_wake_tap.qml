@@ -1,6 +1,7 @@
 // Copyright (c) 2026 madalone. v1.6.6 — a tap that wakes the remote must not close the screensaver through "Close on
-// wake", with the real objects: the app's ChargingScreen.qml (its touch area tells the settings object about each
-// press) and the REAL uc::ScreensaverConfig (the wait before a wake's close, and the touch that cancels it).
+// wake" (and v1.7.1: with Lifted, no wake closes it), with the real objects: the app's ChargingScreen.qml (its touch
+// area tells the settings object about each press) and the REAL uc::ScreensaverConfig (the wait before a wake's close,
+// and the touch that cancels it).
 // The Connections below is main.qml's: 'Close on wake' asks for the close through wakeCloseRequested.
 // main.qml's own lines (the wake handler calls screensaverWoke, the Connections closes) are run by no test:
 // tools/check_undock_wiring.py pins them as text.
@@ -118,6 +119,22 @@ Item {
             wait(500);
             compare(root.closeRequests, 0);
             verify(host.shown);
+        }
+
+        // v1.7.1, Lifted: a wake off the charger with no touch (a pick-up of the idle screensaver) keeps it, where
+        // Undocked closes it (test_tapThenWake's "Undocked, off the charger", without the tap). Each wake is waited out
+        // on its own: a second wake would stop the first one's pending close. The charger loss closes it.
+        function test_lifted_aPickUpKeepsIt() {
+            ScreensaverConfig.closeOnWake = 3;
+            ScreensaverConfig.screensaverWoke(false, true);
+            wait(500);
+            compare(root.closeRequests, 0, "a wake off the charger closes nothing");
+            verify(host.shown, "the screensaver stays");
+            ScreensaverConfig.screensaverWoke(true, true);
+            wait(500);
+            compare(root.closeRequests, 0, "nor does a wake on the charger");
+            verify(host.shown, "the screensaver stays");
+            verify(ScreensaverConfig.closesOnChargerLoss(true), "the charger loss closes it");
         }
     }
 }

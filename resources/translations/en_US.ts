@@ -1830,161 +1830,173 @@ Climate fan</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="51"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="52"/>
         <source>Close on wake</source>
-        <extracomment>Screensaver setting: whether the screensaver closes by itself when the remote wakes up or is lifted off its dock. Its three choices are Never, Undocked and Always.</extracomment>
+        <extracomment>Screensaver setting: whether the screensaver closes by itself when the remote wakes up or is lifted off its dock. Its four choices are Never, Lifted, Undocked and Always.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="60"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="61"/>
         <source>Closes whenever the remote wakes or leaves the dock.</source>
         <extracomment>Help of &quot;Close on wake&quot; set to Always</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="63"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="65"/>
+        <source>Stays when the remote wakes, on or off the dock. Closes soon after you lift it off the dock.</source>
+        <extracomment>Help of &quot;Close on wake&quot; set to Lifted: no wake closes the screensaver, picking the remote up included; taking it off its dock or charging pad does. &quot;Soon&quot;: as for Undocked.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="68"/>
         <source>Stays until you close it.</source>
         <extracomment>Help of &quot;Close on wake&quot; set to Never: only a tap or a button closes the screensaver</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="73"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="80"/>
         <source>Never</source>
-        <extracomment>Choice of &quot;Close on wake&quot;: the screensaver never closes by itself. A chip holds about 9 characters.</extracomment>
+        <extracomment>Choice of &quot;Close on wake&quot;: the screensaver never closes by itself. A chip holds about 15 characters.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="76"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="83"/>
+        <source>Lifted</source>
+        <extracomment>Choice of &quot;Close on wake&quot;: only taking the remote off its dock or charging pad closes the screensaver; no wake does. A chip holds about 15 characters.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="86"/>
         <source>Undocked</source>
-        <extracomment>Choice of &quot;Close on wake&quot;: it closes by itself only while the remote is off its dock (lifted, or woken away from the dock). A chip holds about 9 characters.</extracomment>
+        <extracomment>Choice of &quot;Close on wake&quot;: it closes by itself only while the remote is off its dock (lifted, or woken away from the dock). A chip holds about 15 characters.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="78"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="88"/>
         <source>Always</source>
-        <extracomment>Choice of &quot;Close on wake&quot;: it closes on every wake, on the dock too. A chip holds about 9 characters.</extracomment>
+        <extracomment>Choice of &quot;Close on wake&quot;: it closes on every wake, on the dock too. A chip holds about 15 characters.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="105"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="115"/>
         <source>Undock delay</source>
-        <extracomment>Screensaver setting: how long the remote must be off its charger or dock before the screensaver closes by itself (&quot;Close on wake&quot; set to Undocked or Always)</extracomment>
+        <extracomment>Screensaver setting: how long the remote must be off its charger or dock before the screensaver closes by itself (&quot;Close on wake&quot; set to Lifted, Undocked or Always)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="108"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="118"/>
         <source>How long the remote must be off the charger before the screensaver closes. Raise it if bumping the charger closes the screensaver.</source>
         <extracomment>Help of the &quot;Undock delay&quot; slider. A bump on a charging pad can cut the charging for a moment.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="134"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="144"/>
         <source>Buttons pass through</source>
         <extracomment>Screensaver setting: a remote button pressed while the screensaver shows closes it AND does what the button does on the screen behind it, instead of only closing it</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="137"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="147"/>
         <source>A button that closes the screensaver also does its job on the screen behind it (not in a dialog or menu), so it can move a blind or a garage door there. With Matrix&apos;s DPAD interactive on, the d-pad, OK, volume and channel buttons still steer it.</source>
         <extracomment>Help of &quot;Buttons pass through&quot;. &quot;DPAD interactive&quot; is the Matrix screensaver&apos;s setting of that name, further down on this page.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="158"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="168"/>
         <source>Power</source>
         <extracomment>The remote&apos;s Power button, under &quot;Buttons pass through&quot;: whether it also does its job behind the screensaver</extracomment>
         <translation type="unfinished">Power</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="178"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="188"/>
         <source>Back</source>
         <extracomment>The remote&apos;s Back button, under &quot;Buttons pass through&quot;</extracomment>
         <translation type="unfinished">Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="198"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="208"/>
         <source>Home</source>
         <extracomment>The remote&apos;s Home button, under &quot;Buttons pass through&quot;</extracomment>
         <translation type="unfinished">Home</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="200"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="210"/>
         <source>Off: Power, Back and Home only close the screensaver.</source>
         <extracomment>Help of the Power, Back and Home switches above it, under &quot;Buttons pass through&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="218"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="228"/>
         <source>DPAD interactive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="236"/>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="305"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="246"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="315"/>
         <source>Remember direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="240"/>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="308"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="250"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="318"/>
         <source>Not used while Auto-rotate is on: the screensaver then opens rotating.</source>
         <extracomment>Help under &quot;Remember direction&quot; while the Matrix setting &quot;Auto-rotate&quot; is on</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="261"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="271"/>
         <source>Touchbar speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="280"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="290"/>
         <source>Touch directions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="283"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="293"/>
         <source>Tap screen zones to change direction. Tap the center four times in a row to close.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="393"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="403"/>
         <source>On the dock, the screensaver comes back this many seconds after it closes, even while you use the remote (not while you reorder a page).</source>
         <extracomment>Help of the &quot;Run after dismissal while docked&quot; slider. &quot;Reorder&quot; is the main screen&apos;s mode for moving entities on a page.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="329"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="339"/>
         <source>Swipe speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="57"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="58"/>
         <source>Stays on the dock. Closes soon after you lift the remote, or when it wakes off the dock.</source>
         <extracomment>Help of &quot;Close on wake&quot; set to Undocked. &quot;Soon&quot;: about the &quot;Undock delay&quot; set below (half a second by default), or a few seconds when the remote can&apos;t tell sooner.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="346"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="356"/>
         <source>Idle screensaver</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="365"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="375"/>
         <source>Idle timeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="386"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="396"/>
         <source>Run after dismissal while docked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="419"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="429"/>
         <source>Atlas profiling overlay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="420"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/GeneralBehavior.qml" line="430"/>
         <source>Shows atlas build phase timings at the top of the Matrix screensaver. Profiling tool — leave off during normal use.</source>
         <translation type="unfinished"></translation>
     </message>

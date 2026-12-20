@@ -156,14 +156,14 @@ void ScreensaverConfig::setMatrixTrail(int value) {
     emit trailLengthChanged();
 }
 
-// --- "Close on wake" (madalone v1.6.4): one property over two keys, see screensaverClosePolicy.h ---
+// --- "Close on wake" (madalone v1.6.4): one property over three keys (v1.7.1), see screensaverClosePolicy.h ---
 
 int ScreensaverConfig::closeOnWake() const {
     return static_cast<int>(ui::readCloseOnWake(*m_settings));
 }
 
 void ScreensaverConfig::setCloseOnWake(int choice) {
-    const auto c = static_cast<ui::CloseOnWake>(qBound(0, choice, 2));
+    const auto c = static_cast<ui::CloseOnWake>(qBound(0, choice, ui::kCloseOnWakeMax));
     if (static_cast<int>(c) == closeOnWake()) return;
     ui::writeCloseOnWake(*m_settings, c);
     qCInfo(lcScreensaver) << "Close on wake set to" << ui::closeOnWakeName(c);

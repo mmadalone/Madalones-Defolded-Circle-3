@@ -231,6 +231,7 @@ class UndockCheckTest : public QObject {
         QTest::addColumn<bool>("asks");
         QTest::newRow("all, Undocked") << true << int(Power::Normal) << true << 1 << true;
         QTest::newRow("all, Always") << true << int(Power::Normal) << true << 2 << true;
+        QTest::newRow("all, Lifted (v1.7.1)") << true << int(Power::Normal) << true << 3 << true;
         QTest::newRow("dimmed") << true << int(Power::Idle) << true << 1 << true;
         QTest::newRow("Never") << true << int(Power::Normal) << true << 0 << false;
         QTest::newRow("closed") << false << int(Power::Normal) << true << 1 << false;
@@ -627,6 +628,18 @@ class UndockCheckTest : public QObject {
             << QStringLiteral(
                    "Close on wake (Always): off the charger for at least %1 ms, 9 \"off\" answers in a row "
                    "(quick undock check, Undock delay 2000 ms), closes the screensaver");
+        // v1.7.1: Lifted closes at a lift as Undocked does (and its value, 3, is not clamped to Always)
+        QTest::newRow("Lifted, 500 ms")
+            << 3 << 500
+            << QStringLiteral(
+                   "Close on wake (Lifted): off the charger for at least %1 ms, 3 \"off\" answers in a "
+                   "row (quick undock check, Undock delay 500 ms), closes the screensaver");
+        // a value past the last choice is clamped to it (main.cpp pushes ScreensaverConfig's, already clamped)
+        QTest::newRow("7, clamped to Lifted")
+            << 7 << 500
+            << QStringLiteral(
+                   "Close on wake (Lifted): off the charger for at least %1 ms, 3 \"off\" answers in a "
+                   "row (quick undock check, Undock delay 500 ms), closes the screensaver");
     }
     void closeLineSaysHowLongAtLeastAndHowManyAnswers() {
         QFETCH(int, choice);

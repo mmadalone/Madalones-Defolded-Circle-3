@@ -71,7 +71,7 @@ void UndockCheck::setScreensaverOpen(bool open) {
 }
 
 void UndockCheck::setCloseOnWake(int choice) {
-    m_choice = static_cast<ui::CloseOnWake>(qBound(0, choice, 2));
+    m_choice = static_cast<ui::CloseOnWake>(qBound(0, choice, ui::kCloseOnWakeMax));
     evaluate();
 }
 

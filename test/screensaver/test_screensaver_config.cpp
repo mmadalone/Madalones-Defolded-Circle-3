@@ -77,6 +77,7 @@ class testScreensaverConfig : public QObject {
     void wake_aTouchDuringTheWaitKeeps();
     void wake_anOldTouchDoesNotCount();
     void wake_neverAndUndockedOnTheCharger();
+    void wake_liftedKeepsAtEveryWakeAndClosesWhenTheChargerGoes();
     void wake_aSecondWakeDecidesAnew();
     void wake_aWaitingCloseCanBeDropped();
     void wake_chargerReportDuringTheWait();
@@ -439,6 +440,56 @@ void testScreensaverConfig::wake_neverAndUndockedOnTheCharger() {
     QCOMPARE(spy.count(), 1);              // at once: a screensaver that is loading has no touch area to wait for
     QTest::qWait(400);
     QCOMPARE(spy.count(), 1);
+}
+
+// v1.7.1, Lifted: no wake closes it, on the charger or off it (a pick-up of the idle screensaver), not even a loading
+// one; the charger loss does, as with Undocked. Stored in the three keys; the setter clamps to 0..3.
+void testScreensaverConfig::wake_liftedKeepsAtEveryWakeAndClosesWhenTheChargerGoes() {
+    QTest::qWait(350);
+    QSignalSpy spy(m_cfg, &uc::ScreensaverConfig::wakeCloseRequested);
+    {
+        ScreensaverLog log;
+        m_cfg->setCloseOnWake(3);
+        QCOMPARE(m_cfg->closeOnWake(), 3);
+        QCOMPARE(log.lines(), QStringList{QStringLiteral("Close on wake set to Lifted")});
+    }
+    QCoreApplication::processEvents();
+    {
+        QSettings onDisk(m_dir.filePath(QStringLiteral("config.ini")), QSettings::IniFormat);
+        QCOMPARE(onDisk.value(QStringLiteral("charging/motionToClose")).toBool(), true);
+        QCOMPARE(onDisk.value(QStringLiteral("charging/closeOnWakeUndockedOnly")).toBool(), true);
+        QCOMPARE(onDisk.value(QStringLiteral("charging/closeOnWakeLiftedOnly")).toBool(), true);
+    }
+    {
+        ScreensaverLog log;
+        m_cfg->screensaverWoke(false, true);
+        m_cfg->screensaverWoke(true, true);
+        m_cfg->screensaverWoke(false, false);
+        QTest::qWait(400);
+        QCOMPARE(spy.count(), 0);
+        QCOMPARE(log.lines(),
+                 QStringList({QStringLiteral("Close on wake (Lifted): a wake off the charger keeps the screensaver"),
+                              QStringLiteral("Close on wake (Lifted): a wake on the charger keeps the screensaver"),
+                              QStringLiteral("Close on wake (Lifted): a wake off the charger keeps the screensaver "
+                                             "(still loading)")}));
+    }
+    {
+        ScreensaverLog log;
+        QVERIFY(m_cfg->closesOnChargerLoss(true));
+        QVERIFY(m_cfg->closesOnChargerLoss(false));
+        QCOMPARE(log.lines(),
+                 QStringList({QStringLiteral("Close on wake (Lifted): charger gone, closes the screensaver"),
+                              QStringLiteral("Close on wake (Lifted): charger gone, closes the screensaver "
+                                             "(still loading)")}));
+    }
+    m_cfg->setCloseOnWake(1);
+    m_cfg->setCloseOnWake(7);  // from Undocked: a setter that ignored the value would leave 1
+    QCOMPARE(m_cfg->closeOnWake(), 3);
+    m_cfg->setCloseOnWake(1);
+    QCOMPARE(m_cfg->closeOnWake(), 1);
+    QCoreApplication::processEvents();
+    QSettings onDisk(m_dir.filePath(QStringLiteral("config.ini")), QSettings::IniFormat);
+    QCOMPARE(onDisk.value(QStringLiteral("charging/closeOnWakeLiftedOnly")).toBool(), false);
 }
 
 // a second wake during the wait decides anew: here it keeps (Undocked, now on the charger), so nothing closes

@@ -92,7 +92,7 @@ class UndockCheck : public QObject {
     void setScreensaverOpen(bool open);
     bool undockPending() const { return m_pending; }
 
-    /// "Close on wake" (ScreensaverConfig.closeOnWake, 0-2) and "Undock delay" (undockCloseMs), pushed by main.cpp
+    /// "Close on wake" (ScreensaverConfig.closeOnWake, 0-3) and "Undock delay" (undockCloseMs), pushed by main.cpp
     void setCloseOnWake(int choice);
     void setUndockCloseMs(int ms);
 

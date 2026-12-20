@@ -109,7 +109,7 @@ class MockScreensaverConfig : public QObject {
     Q_PROPERTY(bool tapRandomize READ tapRandomize WRITE setTapRandomize NOTIFY tapRandomizeChanged)
     Q_PROPERTY(int tapRandomizeChance READ tapRandomizeChance WRITE setTapRandomizeChance NOTIFY tapRandomizeChanceChanged)
     Q_PROPERTY(bool tapToClose READ tapToClose WRITE setTapToClose NOTIFY tapToCloseChanged)
-    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always (uc::ui::CloseOnWake)
+    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always / 3 Lifted (v1.7.1) (uc::ui::CloseOnWake)
     Q_PROPERTY(int closeOnWake READ closeOnWake WRITE setCloseOnWake NOTIFY closeOnWakeChanged)
     // v1.6.5: "Undock delay", through the same rule as the real class (ui::undockCloseMs, screensaverClosePolicy.h)
     Q_PROPERTY(int undockCloseMs READ undockCloseMs WRITE setUndockCloseMs NOTIFY undockCloseMsChanged)
@@ -355,7 +355,7 @@ class MockScreensaverConfig : public QObject {
     void setTapToClose(bool v) { if (m_tapToClose == v) return; m_tapToClose = v; emit tapToCloseChanged(); }
     int closeOnWake() const { return m_closeOnWake; }
     void setCloseOnWake(int v) {
-        v = qBound(0, v, 2);
+        v = qBound(0, v, uc::ui::kCloseOnWakeMax);
         if (m_closeOnWake == v) return;
         m_closeOnWake = v;
         emit closeOnWakeChanged();

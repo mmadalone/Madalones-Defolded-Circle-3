@@ -21,6 +21,11 @@ namespace ui {
  *   that the charger is gone closes it, and so does a wake while no charger is reported.
  * - Always: every wake closes it, on the charger too, and so does the report that the charger is gone (the switch's
  *   "on" up to v1.6.3).
+ * - Lifted (madalone v1.7.1): no wake closes it, on the charger or off it; the report that the charger is gone closes
+ *   it, as with Undocked. Asked for the idle screensaver (off the charger), which Undocked closed at every pick-up:
+ *   on the maintainer's remote 76 of 121 wakes off the charger that closed it had no button press behind them
+ *   (2026-12-09 to 12-12, logs/pass-through/device-use/). A button press or a tap that reaches the screensaver still
+ *   closes it; the tap that wakes a dark remote does not reach it (see wakeByScreensaverTouch() below).
  *
  * The UI learns about the charger from the core's battery report and, since v1.6.5, from GET
  * /api/system/power/battery (the quick undock check, below): lifting the remote off its dock or pad reads as the
@@ -32,23 +37,34 @@ namespace ui {
  * for the whole "Undock delay". On a Qi pad the core also reports the charger gone when charging stops (seen at 80 %
  * and at full), with the remote still on the pad.
  *
- * Stored in two config.ini keys, so that a file written by v1.6.3 or older reads unchanged:
- * - charging/motionToClose, the key of the switch up to v1.6.3: on for Undocked and Always. A file without the
- *   second key reads "on" as Always and "off" (or no key) as Never. v1.6.3 reads Undocked as "on".
- * - charging/closeOnWakeUndockedOnly: on for Undocked only, ignored while charging/motionToClose is off. v1.6.3
+ * Stored in three config.ini keys, so that a file written by v1.6.3 or older reads unchanged:
+ * - charging/motionToClose, the key of the switch up to v1.6.3: on for Undocked, Always and Lifted. A file without
+ *   the second key reads "on" as Always and "off" (or no key) as Never. v1.6.3 reads Undocked and Lifted as "on".
+ * - charging/closeOnWakeUndockedOnly: on for Undocked and Lifted, ignored while charging/motionToClose is off. v1.6.3
  *   leaves it in the file, so after a downgrade that switches Close on wake off and on again, an upgrade reads
  *   Undocked rather than Always.
+ * - charging/closeOnWakeLiftedOnly (madalone v1.7.1): on for Lifted only, which also sets the two keys above as
+ *   Undocked does, so v1.6.4 to v1.7.0 read Lifted as Undocked, the nearest choice they know (the lift still closes
+ *   it); v1.6.3 and older read it as the switch's "on". Ignored unless both keys above are on. Those builds write the
+ *   two keys only, so after a downgrade where Undocked is picked again, an upgrade reads the leftover key as Lifted
+ *   (the settings page shows it).
  *
- * The values are those of the settings picker and of ScreensaverConfig.closeOnWake.
+ * The values are those of the settings picker and of ScreensaverConfig.closeOnWake. Lifted was added last: the picker
+ * shows it second.
  */
-enum class CloseOnWake { Never = 0, Undocked = 1, Always = 2 };
+enum class CloseOnWake { Never = 0, Undocked = 1, Always = 2, Lifted = 3 };
+
+/// the highest value of CloseOnWake (the setters clamp to 0..kCloseOnWakeMax)
+inline constexpr int kCloseOnWakeMax = static_cast<int>(CloseOnWake::Lifted);
 
 /// the key of the switch up to v1.6.3; changing it would turn every "on" into Never on upgrade
 inline constexpr char kMotionToCloseKey[] = "charging/motionToClose";
 /// the key that tells Undocked from Always
 inline constexpr char kCloseOnWakeUndockedOnlyKey[] = "charging/closeOnWakeUndockedOnly";
+/// the key that tells Lifted from Undocked (madalone v1.7.1)
+inline constexpr char kCloseOnWakeLiftedOnlyKey[] = "charging/closeOnWakeLiftedOnly";
 
-/// the choice the two stored values describe
+/// the choice the two stored values of a build up to v1.7.0 describe
 inline CloseOnWake closeOnWakeFromKeys(bool motionToClose, bool undockedOnly) {
     if (!motionToClose) {
         return CloseOnWake::Never;
@@ -56,14 +72,25 @@ inline CloseOnWake closeOnWakeFromKeys(bool motionToClose, bool undockedOnly) {
     return undockedOnly ? CloseOnWake::Undocked : CloseOnWake::Always;
 }
 
+/// the choice the three stored values describe (madalone v1.7.1): Lifted only on top of Undocked's two keys
+inline CloseOnWake closeOnWakeFromKeys(bool motionToClose, bool undockedOnly, bool liftedOnly) {
+    const CloseOnWake twoKeys = closeOnWakeFromKeys(motionToClose, undockedOnly);
+    return (twoKeys == CloseOnWake::Undocked && liftedOnly) ? CloseOnWake::Lifted : twoKeys;
+}
+
 /// the value of charging/motionToClose for a choice
 inline bool motionToCloseValue(CloseOnWake choice) {
     return choice != CloseOnWake::Never;
 }
 
-/// the value of charging/closeOnWakeUndockedOnly for a choice
+/// the value of charging/closeOnWakeUndockedOnly for a choice (Lifted as Undocked, for older builds)
 inline bool undockedOnlyValue(CloseOnWake choice) {
-    return choice == CloseOnWake::Undocked;
+    return choice == CloseOnWake::Undocked || choice == CloseOnWake::Lifted;
+}
+
+/// the value of charging/closeOnWakeLiftedOnly for a choice
+inline bool liftedOnlyValue(CloseOnWake choice) {
+    return choice == CloseOnWake::Lifted;
 }
 
 /// the name of a choice as the settings picker shows it, for the log
@@ -75,6 +102,8 @@ inline const char* closeOnWakeName(CloseOnWake choice) {
             return "Undocked";
         case CloseOnWake::Always:
             return "Always";
+        case CloseOnWake::Lifted:
+            return "Lifted";
     }
     return "?";
 }
@@ -82,13 +111,15 @@ inline const char* closeOnWakeName(CloseOnWake choice) {
 /// the choice stored in a config.ini
 inline CloseOnWake readCloseOnWake(const QSettings& settings) {
     return closeOnWakeFromKeys(settings.value(kMotionToCloseKey, false).toBool(),
-                               settings.value(kCloseOnWakeUndockedOnlyKey, false).toBool());
+                               settings.value(kCloseOnWakeUndockedOnlyKey, false).toBool(),
+                               settings.value(kCloseOnWakeLiftedOnlyKey, false).toBool());
 }
 
-/// stores a choice in both keys
+/// stores a choice in the three keys
 inline void writeCloseOnWake(QSettings& settings, CloseOnWake choice) {
     settings.setValue(kMotionToCloseKey, motionToCloseValue(choice));
     settings.setValue(kCloseOnWakeUndockedOnlyKey, undockedOnlyValue(choice));
+    settings.setValue(kCloseOnWakeLiftedOnlyKey, liftedOnlyValue(choice));
 }
 
 /**
@@ -99,6 +130,7 @@ inline void writeCloseOnWake(QSettings& settings, CloseOnWake choice) {
  * byScreensaverTouch (madalone v1.6.6): a touch on the screensaver caused the wake (wakeByScreensaverTouch(), below).
  * Such a wake closes nothing: the touch belongs to the screensaver's own tap handling ("Double-tap to close", the tap
  * effects), which a close at the wake used to pre-empt.
+ * Lifted (madalone v1.7.1): no wake closes it.
  */
 inline bool closesOnWake(CloseOnWake choice, bool onCharger, bool loaded, bool byScreensaverTouch) {
     if (byScreensaverTouch) {
@@ -109,6 +141,7 @@ inline bool closesOnWake(CloseOnWake choice, bool onCharger, bool loaded, bool b
             return loaded;
         case CloseOnWake::Undocked:
             return !onCharger;
+        case CloseOnWake::Lifted:
         case CloseOnWake::Never:
             break;
     }
@@ -125,7 +158,8 @@ inline bool closesOnWake(CloseOnWake choice, bool onCharger, bool loaded, bool b
  * - otherwise the wake's close waits kWakeCloseWaitMs and is dropped if a touch on the screensaver arrives meanwhile.
  * Only touches on the screensaver itself count (ChargingScreen.qml's touch area), measured on a steady clock.
  * Limit: the touch that wakes a remote whose display is off did not reach the UI in the recorded wakes (the first
- * touch came 0.5-1 s after the wake), so such a wake still closes the screensaver (the maintainer's choice, 2026-12-06).
+ * touch came 0.5-1 s after the wake), so with Undocked (off the charger) or Always such a wake still closes the
+ * screensaver (the maintainer's choice, 2026-12-06); with Lifted it stays, and a further tap closes it as set.
  */
 inline constexpr int kWakeTouchBeforeMs = 300;
 inline constexpr int kWakeCloseWaitMs = 150;
@@ -137,13 +171,16 @@ inline bool wakeByScreensaverTouch(qint64 msSinceTouch) {
 
 /**
  * The core reported the charger gone (a lift, or on a Qi pad also charging that stopped) while the screensaver is
- * open or still loading: true if that closes it. loaded: as for closesOnWake().
+ * open or still loading: true if that closes it. loaded: as for closesOnWake(). Lifted (madalone v1.7.1) closes as
+ * Undocked does; on a Qi pad that has stopped charging (80 %, full) that is with the remote still on the pad, and a
+ * lift from there is only a wake off the charger, which Lifted leaves showing.
  */
 inline bool closesOnChargerLoss(CloseOnWake choice, bool loaded) {
     switch (choice) {
         case CloseOnWake::Always:
             return loaded;
         case CloseOnWake::Undocked:
+        case CloseOnWake::Lifted:
             return true;
         case CloseOnWake::Never:
             break;

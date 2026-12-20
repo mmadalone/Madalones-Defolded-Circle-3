@@ -194,9 +194,9 @@ public:
     // === General behavior ===
     SCRN_BOOL(tapToClose,          "charging/tapToClose",             true)
 
-    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always (uc::ui::CloseOnWake in
-    // screensaverClosePolicy.h, which also describes the two keys it is stored in; up to v1.6.3 a bool
-    // `motionToClose` over the first of them). Hand-written because it is one property over two keys; the setter
+    // madalone (v1.6.4): "Close on wake", 0 Never / 1 Undocked / 2 Always / 3 Lifted (v1.7.1) (uc::ui::CloseOnWake in
+    // screensaverClosePolicy.h, which also describes the three keys it is stored in; up to v1.6.3 a bool
+    // `motionToClose` over the first of them). Hand-written because it is one property over three keys; the setter
     // emits closeOnWakeChanged itself, like the five hand-written blocks above.
     Q_PROPERTY(int closeOnWake READ closeOnWake WRITE setCloseOnWake NOTIFY closeOnWakeChanged)
 public:

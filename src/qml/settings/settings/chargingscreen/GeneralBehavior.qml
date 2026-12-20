@@ -42,12 +42,13 @@ ColumnLayout {
     }
 
     // CLOSE ON WAKE (madalone v1.6.4, GitHub issue #3): whether a wake, or the charger going away, closes the
-    // screensaver. The values are uc::ui::CloseOnWake (src/ui/screensaverClosePolicy.h): 0 Never, 1 Undocked, 2 Always.
+    // screensaver. The values are uc::ui::CloseOnWake (src/ui/screensaverClosePolicy.h): 0 Never, 1 Undocked, 2 Always,
+    // 3 Lifted (v1.7.1, shown second: the chips go from "closes least" to "closes most").
     Components.SettingRow {
         id: closeOnWakeRow
         objectName: "closeOnWakeRow"
         //: Screensaver setting: whether the screensaver closes by itself when the remote wakes up or is lifted off
-        //: its dock. Its three choices are Never, Undocked and Always.
+        //: its dock. Its four choices are Never, Lifted, Undocked and Always.
         title: qsTr("Close on wake")
         help: {
             switch (ScreensaverConfig.closeOnWake) {
@@ -58,6 +59,10 @@ ColumnLayout {
             case 2:
                 //: Help of "Close on wake" set to Always
                 return qsTr("Closes whenever the remote wakes or leaves the dock.");
+            case 3:
+                //: Help of "Close on wake" set to Lifted: no wake closes the screensaver, picking the remote up
+                //: included; taking it off its dock or charging pad does. "Soon": as for Undocked.
+                return qsTr("Stays when the remote wakes, on or off the dock. Closes soon after you lift it off the dock.");
             default:
                 //: Help of "Close on wake" set to Never: only a tap or a button closes the screensaver
                 return qsTr("Stays until you close it.");
@@ -68,13 +73,18 @@ ColumnLayout {
         Components.ChipPicker {
             id: closeOnWakePicker
             objectName: "closeOnWakePicker"
+            // madalone (v1.7.1): four chips in two rows (four in one row would cut "Undocked" at the caption font)
+            columns: 2
             model: [
-                //: Choice of "Close on wake": the screensaver never closes by itself. A chip holds about 9 characters.
+                //: Choice of "Close on wake": the screensaver never closes by itself. A chip holds about 15 characters.
                 { value: 0, label: qsTr("Never") },
+                //: Choice of "Close on wake": only taking the remote off its dock or charging pad closes the screensaver;
+                //: no wake does. A chip holds about 15 characters.
+                { value: 3, label: qsTr("Lifted") },
                 //: Choice of "Close on wake": it closes by itself only while the remote is off its dock (lifted, or
-                //: woken away from the dock). A chip holds about 9 characters.
+                //: woken away from the dock). A chip holds about 15 characters.
                 { value: 1, label: qsTr("Undocked") },
-                //: Choice of "Close on wake": it closes on every wake, on the dock too. A chip holds about 9 characters.
+                //: Choice of "Close on wake": it closes on every wake, on the dock too. A chip holds about 15 characters.
                 { value: 2, label: qsTr("Always") }
             ]
             currentValue: ScreensaverConfig.closeOnWake
@@ -94,14 +104,14 @@ ColumnLayout {
 
     // UNDOCK DELAY (madalone v1.6.5, GitHub issue #3): the quick undock check closes the screensaver once "off the
     // charger" readings in a row, one every 250 ms, span the whole delay (src/hardware/undockCheck.h; 500-2000 ms in
-    // steps of 250): the remote has then read "off the charger" for at least the delay. Shown for Undocked and Always,
-    // the choices that close on charger loss.
+    // steps of 250): the remote has then read "off the charger" for at least the delay. Shown for Lifted, Undocked and
+    // Always, the choices that close on charger loss.
     Components.SettingRow {
         id: undockDelayRow
         objectName: "undockDelayRow"
         visible: ScreensaverConfig.closeOnWake !== 0
         //: Screensaver setting: how long the remote must be off its charger or dock before the screensaver closes by
-        //: itself ("Close on wake" set to Undocked or Always)
+        //: itself ("Close on wake" set to Lifted, Undocked or Always)
         title: qsTr("Undock delay")
         value: ScreensaverConfig.undockCloseMs + " ms"
         //: Help of the "Undock delay" slider. A bump on a charging pad can cut the charging for a moment.
