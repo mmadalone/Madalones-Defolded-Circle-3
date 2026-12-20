@@ -334,3 +334,36 @@ target_link_libraries(testWebViewSettings
     Qt5::WebSockets
     Qt5::Test
     )
+
+# madalone (v1.7.0): the on-screen keyboard on Settings > Screensaver > Hidden messages, our page under upstream's copy
+# of main.qml's keyboard controller (see testWebViewKeyboard)
+add_executable (testHiddenMessagesKeyboard
+    "test_hidden_messages_keyboard.cpp"
+    "test_webview_keyboard.qrc"
+    "../../resources/qrc/main.qrc"
+    "../../resources/qrc/images.qrc"
+    "../../src/ui/inputController.cpp"
+    "../../src/ui/colors.cpp"
+    # header only: contains the Q_OBJECT / Q_GADGET classes moc has to process
+    "../../src/ui/fonts.h"
+    "../../src/core/enums.h"
+    "../../src/hardware/hardwareModel.h"
+    "../ui/forkMainQmlStubs.h"
+    "../qml/MockScreensaverConfig.h"
+    "../qml/MockTouchSlider.h"
+    "../qml/MockChargingScreenHost.h"
+    "../../src/logging.cpp"
+    )
+
+add_test(NAME testHiddenMessagesKeyboard
+         COMMAND testHiddenMessagesKeyboard)
+
+target_link_libraries(testHiddenMessagesKeyboard
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::GuiPrivate
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::Test
+    )

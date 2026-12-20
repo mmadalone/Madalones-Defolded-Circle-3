@@ -24,6 +24,53 @@ ColumnLayout {
     spacing: 0
 
     // ─────────────────────────────────────────
+    // TYPING THE MESSAGES
+    // ─────────────────────────────────────────
+    // The field is edited in place, under the on-screen keyboard (`keyboard`, main.qml), as on UC's settings pages
+    // (WebViewTest.qml tells why: with InputField's default the keyboard opens and closes forever; v1.6.0 to v1.6.6).
+    readonly property bool typing: messagesInput.inputField.activeFocus
+                                   && typeof keyboard !== "undefined" && keyboard.active === true
+
+    onTypingChanged: {
+        const navigation = root.settingsPage ? root.settingsPage.buttonNavigation : null;
+        if (root.typing) {
+            Qt.callLater(root.showFieldAboveKeyboard);
+        }
+        if (!navigation) {
+            return;
+        }
+        if (root.typing) {
+            // the first press of BACK or HOME closes the keyboard, the next one leaves the page
+            navigation.extendDefaultConfig({
+                "BACK": { "pressed": function() { keyboard.hide(); } },
+                "HOME": { "pressed": function() { keyboard.hide(); } }
+            });
+        } else {
+            navigation.restoreDefaultConfig();
+        }
+    }
+
+    // another theme chosen while typing takes this section away, without a typingChanged, and leaves the page
+    Component.onDestruction: {
+        if (root.typing && root.settingsPage) {
+            root.settingsPage.buttonNavigation.restoreDefaultConfig();
+        }
+    }
+
+    // The keyboard covers the lower 60 % of the screen: bring the field to the top. Deferred, so that it comes after the
+    // page's own reveal of the focused control (ButtonNavigation.ensureVisible), which does not know the keyboard; and
+    // as far down as that one would leave it, so that nothing moves when the keyboard closes.
+    function showFieldAboveKeyboard() {
+        const flickable = root.settingsPage ? root.settingsPage.scrollTarget : null;
+        if (!root.typing || !flickable) {
+            return;
+        }
+
+        const top = messagesInput.mapToItem(flickable.contentItem, 0, 0).y - 54;
+        flickable.contentY = Math.max(0, Math.min(top, flickable.contentHeight - flickable.height));
+    }
+
+    // ─────────────────────────────────────────
     // SUBLIMINAL MESSAGES
     // ─────────────────────────────────────────
 
@@ -170,6 +217,8 @@ ColumnLayout {
         visible: ScreensaverConfig.messagesEnabled
         controlBelow: true
         showDivider: ScreensaverConfig.messages === ""
+        // the first letter typed and the last one deleted show and hide "Subliminal messages" above
+        onYChanged: Qt.callLater(root.showFieldAboveKeyboard)
 
         Components.InputField {
             id: messagesInput
@@ -177,6 +226,11 @@ ColumnLayout {
             inputField.text: ScreensaverConfig.messages
             inputField.placeholderText: "HELLO, WORLD, WAKE UP"
             inputField.onTextChanged: ScreensaverConfig.messages = inputField.text
+            // keyboardFollowsFocus for the closing: the field's frame keeps the focus then. Without it the page would
+            // hand the focus back to the text, which brings the keyboard up again (InputField.qml, onClosed). The
+            // keypad selects the frame, so it does not open the keyboard.
+            moveInput: false
+            keyboardFollowsFocus: true
             Accessible.name: "Hidden messages"
             KeyNavigation.up: messagesEnabledSwitch
             KeyNavigation.down: messageIntervalSlider
