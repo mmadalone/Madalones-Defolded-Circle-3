@@ -1,6 +1,6 @@
 // Copyright (c) 2022-2023 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
-// Copyright (c) 2026 madalone. Sound effects path fallback to $UC_CONFIG_HOME/sounds when
-// UC_SOUND_EFFECTS_PATH is empty (firmware 2.9.2 dropped the env var; bundled wavs restore audio);
+// Copyright (c) 2026 madalone. Sound effects from inside the app when UC_SOUND_EFFECTS_PATH is empty (firmware 2.9.2
+// dropped the env var; our wavs restore audio);
 // v1.6.3 an integration error can show the error banner instead of the pop-up.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -99,12 +99,12 @@ Controller::Controller(HardwareModel::Enum model, int width, int height, QQmlApp
     MediaImageProvider::install(m_engine);
 
     // load controllers
-    // madalone: firmware 2.9.2 dropped UC_SOUND_EFFECTS_PATH; fall back to $UC_CONFIG_HOME, where
-    // we bundle the wavs alongside the font and screensaver json. The install endpoint rejects
-    // nested directories under ./config/ ("Could not extract archive" 400), so wavs live flat.
+    // madalone: firmware 2.9.2 dropped UC_SOUND_EFFECTS_PATH; fall back to our own sounds. Since v1.7.0 they are inside
+    // the app (resources/qrc/fork-assets.qrc). Up to v1.6.6 they lay in the bundle's config/ folder, and a bundle with
+    // that folder makes firmware 2.15.0+ throw away the installed one, with every setting in it (config.ini).
     QByteArray effectsDir = qgetenv("UC_SOUND_EFFECTS_PATH");
     if (effectsDir.isEmpty()) {
-        effectsDir = qgetenv("UC_CONFIG_HOME");
+        effectsDir = ":/sounds";
     }
     m_soundEffects = new SoundEffects(m_config->getSoundVolume(), m_config->getSoundEnabled(),
                                       effectsDir, m_model, this, m_config->getDockChimeVariant());

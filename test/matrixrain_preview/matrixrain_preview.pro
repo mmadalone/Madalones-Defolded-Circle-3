@@ -15,4 +15,4 @@ SOURCES += main.cpp
 # that build the real item)
 include(../matrixrain_sources.pri)
 
-RESOURCES += preview.qrc
+RESOURCES += preview.qrc ../../resources/qrc/fork-assets.qrc

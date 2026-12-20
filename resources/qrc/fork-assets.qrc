@@ -1,0 +1,25 @@
+<!-- madalone (v1.7.0): the sounds and the rain font of the install bundle up to v1.6.6, which lay in its config/ folder.
+     Since firmware 2.15.0 an install replaces the installed config/ folder when the bundle has one, and with it
+     config.ini, where every setting of the app is. So the bundle has none any more (tools/check_bundle.py). -->
+<RCC>
+    <qresource prefix="/">
+        <file alias="sounds/click.wav">../../resources/sounds/click.wav</file>
+        <file alias="sounds/click_lo.wav">../../resources/sounds/click_lo.wav</file>
+        <file alias="sounds/confirm.wav">../../resources/sounds/confirm.wav</file>
+        <file alias="sounds/error.wav">../../resources/sounds/error.wav</file>
+        <file alias="sounds/power_down.wav">../../resources/sounds/power_down.wav</file>
+        <file alias="sounds/power_hold_and_off.wav">../../resources/sounds/power_hold_and_off.wav</file>
+        <file alias="sounds/power_up1_clean.wav">../../resources/sounds/power_up1_clean.wav</file>
+        <file alias="sounds/power_up2_clean.wav">../../resources/sounds/power_up2_clean.wav</file>
+        <file alias="sounds/tos_bridge_loss_power.wav">../../resources/sounds/tos_bridge_loss_power.wav</file>
+        <file alias="sounds/tos_bridge_loss_power_shorter.wav">../../resources/sounds/tos_bridge_loss_power_shorter.wav</file>
+        <file alias="sounds/zap_arpeggio.wav">../../resources/sounds/zap_arpeggio.wav</file>
+        <file alias="sounds/zap_bell.wav">../../resources/sounds/zap_bell.wav</file>
+        <file alias="sounds/zap_dyad.wav">../../resources/sounds/zap_dyad.wav</file>
+        <file alias="sounds/zap_future.wav">../../resources/sounds/zap_future.wav</file>
+        <file alias="sounds/zap_strike.wav">../../resources/sounds/zap_strike.wav</file>
+        <file alias="sounds/zap_synthwave.wav">../../resources/sounds/zap_synthwave.wav</file>
+        <file alias="fonts/NotoSansMonoCJKjp.otf">../../resources/screensaver/NotoSansMonoCJKjp.otf</file>
+        <file alias="fonts/NotoSansMonoCJKjp-LICENSE.txt">../../resources/screensaver/NotoSansMonoCJKjp-LICENSE.txt</file>
+    </qresource>
+</RCC>

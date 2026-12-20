@@ -63,7 +63,7 @@ class SoundEffects : public QObject {
  public:
     static QObject *qmlInstance(QQmlEngine *engine, QJSEngine *scriptEngine);
 
-    /// True if the sound effect files were found and loaded. False without UC_SOUND_EFFECTS_PATH, e.g. on the desktop.
+    /// True if the sound effect files were found and loaded (in UC_SOUND_EFFECTS_PATH, else inside the app).
     bool isAvailable() const { return m_effectClick != nullptr; }
 
  signals:

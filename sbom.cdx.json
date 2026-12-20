@@ -151,7 +151,7 @@
       "group": "google",
       "name": "Noto Sans Mono CJK JP (katakana subset)",
       "version": "subset-23kb",
-      "description": "~23KB katakana subset of Noto Sans Mono CJK JP, bundled in deploy/config/NotoSansMonoCJKjp.otf and loaded at runtime for the Matrix rain theme's katakana glyph atlas. Subset generated via pyftsubset.",
+      "description": "~23KB katakana subset of Noto Sans Mono CJK JP, inside the app (resources/screensaver/NotoSansMonoCJKjp.otf) and loaded at runtime for the Matrix rain theme's katakana glyph atlas. Subset generated via pyftsubset.",
       "licenses": [
         {
           "license": {

@@ -8,11 +8,22 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QUrl>
 
 #include "../logging.h"
 
 namespace uc {
 namespace ui {
+
+namespace {
+
+// madalone (v1.7.0): the address of a sound file. One inside the app (":/sounds/...") needs the qrc: scheme, which
+// QSoundEffect loads as it loads a file.
+QUrl soundUrl(const QString &path) {
+    return path.startsWith(QLatin1Char(':')) ? QUrl(QStringLiteral("qrc") + path) : QUrl::fromLocalFile(path);
+}
+
+}  // namespace
 
 SoundEffects *SoundEffects::s_instance = nullptr;
 
@@ -136,7 +147,7 @@ void SoundEffects::createEffects(const QAudioDeviceInfo &deviceInfo) {
             return nullptr;
         }
         auto *effect = new QSoundEffect(deviceInfo, this);
-        effect->setSource(QUrl::fromLocalFile(path));
+        effect->setSource(soundUrl(path));
         return effect;
     };
 
@@ -197,7 +208,7 @@ void SoundEffects::setDockChimeVariant(int variant) {
 
     QAudioDeviceInfo deviceInfo = QAudioDeviceInfo::defaultOutputDevice();
     auto *effect                = new QSoundEffect(deviceInfo, this);
-    effect->setSource(QUrl::fromLocalFile(path));
+    effect->setSource(soundUrl(path));
     m_effectBatteryCharge = effect;
     qCInfo(lcUi()) << "Dock chime variant changed to:" << m_dockChimeVariant << filename;
 

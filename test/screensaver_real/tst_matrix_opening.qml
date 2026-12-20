@@ -7,6 +7,7 @@
 //   stopped the rotation, and the layers then fell in the Direction setting without turning (the report of
 //   2026-11-21: "the autorotate setting in the matrix theme doesn't do anything").
 // - With Auto-rotate off the remembered direction shows, with Rain layers too.
+// - The rain draws its katakana with the font inside the app (v1.7.0; up to v1.6.6 a file of the install bundle).
 // States are read through MatrixRainItem.motionState(); a condition is waited for, no duration is measured.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -14,6 +15,7 @@ import QtQuick 2.15
 import QtTest 1.2
 
 import ScreensaverConfig 1.0
+import TestLog 1.0
 
 Item {
     id: root
@@ -32,10 +34,21 @@ Item {
         function bendRate(bendPercent) { return 0.02 + (bendPercent - 5) * 0.00768; }
         function near(a, b) { return Math.abs(a - b) < 1e-5; }
 
+        function initTestCase() {
+            TestLog.count("");   // the log counter is in place from here on
+        }
+
         function init() {
             ScreensaverConfig.resetDefaults();
             ScreensaverConfig.theme = "matrix";
             host.displayOffAtReady = false;
+        }
+
+        // the font is loaded once per run, by the first rain of any test file
+        function test_the_font_is_inside_the_app() {
+            open();
+            compare(TestLog.count("Failed to load CJK font"), 0);
+            compare(TestLog.count('CJK font loaded: ":/fonts/NotoSansMonoCJKjp.otf"'), 1);
         }
 
         function cleanup() {

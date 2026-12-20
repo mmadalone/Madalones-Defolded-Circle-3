@@ -399,7 +399,7 @@ jobs:
         run: ctest --output-on-failure
 
   hardware-tests:
-    name: "Hardware tests (Mod 5 + Mod 6 + EntityController)"
+    name: "Hardware tests (Mod 5 + Mod 6 + EntityController + sounds)"
     runs-on: ubuntu-latest
     # Mod 5 (ActivitySessionKeeper) + Mod 6 (PhantomWakeSuppressor) unit tests.
     # 49 test methods covering body-shape regression-prevention, evaluateSession truth tables,
@@ -421,6 +421,9 @@ jobs:
         with:
           version: ${{ env.QT_VERSION }}
           modules: ""
+
+      - name: Install the sound library Qt Multimedia needs at run time
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpulse-mainloop-glib0
 
       - name: Build hardware tests
         working-directory: test/hardware
@@ -470,6 +473,13 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           ASAN_OPTIONS: detect_leaks=0
 
+      - name: Run sound tests (every sound is inside the app)
+        working-directory: test/hardware/sounds_test
+        run: ./test_sounds -v2 -o sounds_results.xml,xunitxml
+        env:
+          QT_QPA_PLATFORM: offscreen
+          ASAN_OPTIONS: detect_leaks=0
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -482,3 +492,4 @@ jobs:
             test/hardware/power_test/power_results.xml
             test/hardware/screenoff_test/screenoff_results.xml
             test/hardware/undock_test/undock_results.xml
+            test/hardware/sounds_test/sounds_results.xml

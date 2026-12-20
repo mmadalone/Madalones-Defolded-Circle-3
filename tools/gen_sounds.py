@@ -2,7 +2,7 @@
 """Generate CC0 substitute sound effects for UC remote-ui.
 
 Replaces UC's stock wav files when UC_SOUND_EFFECTS_PATH is empty (firmware 2.9.2 regression).
-Outputs to deploy/config/:
+Outputs to resources/sounds/ (inside the app: resources/qrc/fork-assets.qrc):
 
   click.wav       - short crisp click (UI button feedback, 60 ms, 1500 Hz)
   click_lo.wav    - same shape, lower pitch (alt feedback, 60 ms, 900 Hz)
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 SAMPLE_RATE = 44100
-OUT_DIR = Path(__file__).resolve().parents[1] / "deploy" / "config"
+OUT_DIR = Path(__file__).resolve().parents[1] / "resources" / "sounds"
 
 
 def envelope_attack_release(n_samples, attack_ms, release_ms, peak=1.0):

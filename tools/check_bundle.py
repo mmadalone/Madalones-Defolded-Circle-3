@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 madalone. Check a UCR3 install bundle before it is published or installed.
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check a UCR3 install bundle: the layout the firmware expects, the right binary, every file of config/ (v1.6.6).
+"""Check a UCR3 install bundle: the layout the firmware expects, the right binary, no config/ folder (v1.6.6, v1.7.0).
 
 History
 -------
@@ -11,12 +11,18 @@ Three times a release shipped a bundle that the pipeline had built without compl
     installed from GitHub had no sounds;
   - v1.5.2's binary carried an empty version string (CHANGELOG v1.5.3). Local builds have kept an older one
     (an incremental build).
+And one layout that had always worked stopped being right: up to v1.6.6 the bundle had a config/ folder with the rain's
+font and the sounds. Since firmware 2.15.0 an install replaces the installed config/ folder when the bundle has one,
+and config.ini in it holds every setting the app keeps itself: on 2026-12-20 an install reset them all. UC's spec
+(POST /system/install/{customComponent}): "`./config` and `./data` of an installed custom UI are kept when the archive
+has none." Since v1.7.0 the font and the sounds are inside the binary (resources/qrc/fork-assets.qrc).
 Since v1.6.2 the maintainer ran a copy of this check by hand on the published assets. Now build.yml runs it on the
 tarball, before it can be uploaded, and the same script checks a local test build.
 
 What it checks
 --------------
-  - The bundle holds release.json, bin/remote-ui and config/, optionally version.txt, and nothing else.
+  - The bundle holds release.json, bin/remote-ui, the licence text of the font, optionally version.txt, and nothing
+    else. A config/ or data/ folder is an error of its own, with the reason.
   - release.json is valid JSON and byte-identical to deploy/release.json; its version equals VERSION in
     remote-ui.pro; requirements.firmware_version is there (the firmware reads it at install).
   - bin/remote-ui is an AArch64 ELF file. Its exec bit is not checked: test bundles packed on Windows carry
@@ -29,8 +35,10 @@ What it checks
         how remote-ui.pro derives APP_VERSION from `git describe`. release.json is not compared with it: between
         releases it still names the last release.
   - The binary names the Qt version of the pinned toolchain image (QT_VERSION below; change it with the image).
-  - config/ holds exactly the files of deploy/config/, byte for byte, and no sub-directory (the firmware refuses a
-    bundle with one: "Could not extract archive").
+  - The binary holds every file that resources/qrc/fork-assets.qrc names, byte for byte (remote-ui.pro turns the
+    compression of resources off). A resource file lost from remote-ui.pro in a merge would build without complaint
+    and ship a remote without sounds, like v1.4.41 to v1.5.3. And it names the folder they are in (SOUNDS_DIR): the
+    line in src/ui/uiController.cpp that asks for them there is in an upstream file that no test compiles.
 
 Exit codes:
   0 - every check passed (with --self-test: every doctored bundle was reported, and the good ones passed).
@@ -53,7 +61,11 @@ import tempfile
 from pathlib import Path
 
 QT_VERSION = "5.15.19"          # the Qt of the pinned toolchain image (BUILD.md, "Toolchain pinning rationale")
-ALLOWED_TOP = {"release.json", "version.txt", "bin", "config"}
+FONT_LICENCE = "NotoSansMonoCJKjp-LICENSE.txt"
+ALLOWED_TOP = {"release.json", "version.txt", "bin", FONT_LICENCE}
+SETTINGS_DIRS = ("config", "data")      # kept by an install only when the bundle has none (firmware 2.15.0+)
+ASSETS_QRC = Path("resources") / "qrc" / "fork-assets.qrc"
+SOUNDS_DIR = ":/sounds"                 # the folder uiController.cpp gives SoundEffects without UC_SOUND_EFFECTS_PATH
 ELF_MAGIC = b"\x7fELF"
 EM_AARCH64 = b"\xb7\x00"        # e_machine 183, little endian, at offset 18
 
@@ -80,6 +92,12 @@ def pro_version(root: Path):
 def whole(data: bytes, version: str) -> int:
     """How often `version` stands in `data` as a whole NUL-terminated string."""
     return data.count(b"\x00" + version.encode() + b"\x00")
+
+
+def assets(root: Path) -> list:
+    """The files that fork-assets.qrc puts into the binary."""
+    text = (root / ASSETS_QRC).read_text(encoding="utf-8")
+    return [(root / ASSETS_QRC).parent / path for path in re.findall(r"<file[^>]*>([^<]+)</file>", text)]
 
 
 def unpack(tarball: Path, dest: Path, report: Report) -> None:
@@ -126,9 +144,15 @@ def check_bundle(bundle: Path, root: Path, tag, built_version, report: Report) -
 def _check_folder(folder: Path, root: Path, tag, built_version, report: Report) -> None:
     check = report.check
     top = sorted(p.name for p in folder.iterdir())
-    extra = [n for n in top if n not in ALLOWED_TOP]
-    check(not extra, "the bundle holds only release.json, version.txt, bin/ and config/"
+    extra = [n for n in top if n not in ALLOWED_TOP and n not in SETTINGS_DIRS]
+    check(not extra, f"the bundle holds only release.json, version.txt, {FONT_LICENCE} and bin/"
           + (f" (also: {', '.join(extra)})" if extra else ""))
+    for name in SETTINGS_DIRS:
+        check(name not in top, f"no {name}/ folder: firmware 2.15.0+ would replace the installed one with it"
+              + (", and with it every setting the app keeps itself (config.ini)" if name == "config" else ""))
+    licence = root / "resources" / "screensaver" / FONT_LICENCE
+    check((folder / FONT_LICENCE).is_file() and (folder / FONT_LICENCE).read_bytes() == licence.read_bytes(),
+          "the licence text of the font is there, as in the repo")
 
     # release.json
     repo_json = root / "deploy" / "release.json"
@@ -188,51 +212,51 @@ def _check_folder(folder: Path, root: Path, tag, built_version, report: Report) 
                 check(between not in data, f"the binary carries no string of a build between releases ({expected}-...)")
         check(QT_VERSION.encode() in data, f"the binary names Qt {QT_VERSION} ({data.count(QT_VERSION.encode())}x)")
 
-    # config/
-    repo_cfg = root / "deploy" / "config"
-    cfg = folder / "config"
-    if check(cfg.is_dir(), "config/ is there"):
-        want = sorted(p.name for p in repo_cfg.iterdir() if p.is_file())
-        have = sorted(p.name for p in cfg.iterdir() if p.is_file())
-        check(have == want, f"config/ holds the {len(want)} files of deploy/config/ ({len(have)} there)")
+        # the font and the sounds inside it
+        want = assets(root)
+        lost = [p.name for p in want if p.read_bytes() not in data]
+        check(bool(want) and not lost, f"the binary holds the {len(want)} files of {ASSETS_QRC.name}"
+              + (f" (not found: {', '.join(lost)})" if lost else ""))
+        check(whole(data, SOUNDS_DIR) >= 1, f"the app looks for its sounds in {SOUNDS_DIR}")
         if not report.quiet:
-            for name in sorted(set(want) - set(have)):
-                print("     missing:", name)
-            for name in sorted(set(have) - set(want)):
-                print("     extra:  ", name)
-        check(not any(p.is_dir() for p in cfg.iterdir()), "config/ has no sub-directory")
-        same = [n for n in want if n in have and (cfg / n).read_bytes() == (repo_cfg / n).read_bytes()]
-        check(len(same) == len(want), f"the files of config/ are byte-identical to the repo's ({len(same)}/{len(want)})")
-        if not report.quiet:
-            print("     sound files (.wav):", sum(1 for n in have if n.endswith(".wav")))
+            print("     sound files (.wav):", sum(1 for p in want if p.suffix == ".wav" and p.name not in lost))
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # self-test: a throwaway repo root and bundles built from it, each broken in one way
 # ---------------------------------------------------------------------------------------------------------------
 
-def _fake_binary(version: str, machine: bytes = EM_AARCH64, magic: bytes = ELF_MAGIC, extra: bytes = b"") -> bytes:
+ASSET_BODIES = {"sounds/click.wav": b"RIFF-click", "sounds/zap.wav": b"RIFF-zap",
+                "screensaver/font.otf": b"OTTO-font", "screensaver/" + FONT_LICENCE: b"ofl text"}
+
+
+def _fake_binary(version: str, machine: bytes = EM_AARCH64, magic: bytes = ELF_MAGIC, extra: bytes = b"",
+                 bodies=tuple(ASSET_BODIES.values()), looks_for: str = SOUNDS_DIR) -> bytes:
     header = magic + b"\x02\x01\x01" + b"\x00" * 9 + b"\x03\x00" + machine      # e_machine at offset 18
     return (header + b"\x00" * 44 + b"libpng 1.6.39\x00Qt " + QT_VERSION.encode() + b"\x00"
-            + b"\x00" + version.encode() + b"\x00" + extra)
+            + b"\x00" + version.encode() + b"\x00" + b"\x00".join(bodies) + b"\x00"
+            + looks_for.encode() + b"\x00" + extra)
 
 
 def _make_root(root: Path, version: str) -> None:
-    (root / "deploy" / "config").mkdir(parents=True)
+    for folder in ("deploy", "resources/qrc", "resources/sounds", "resources/screensaver"):
+        (root / folder).mkdir(parents=True)
     (root / "remote-ui.pro").write_text(f"TEMPLATE = app\nVERSION = {version}\n", encoding="utf-8")
     (root / "deploy" / "release.json").write_text(
         json.dumps({"version": version, "requirements": {"firmware_version": ">=2.12.0"}}, indent=2) + "\n",
         encoding="utf-8")
-    for name, body in (("font.otf", b"font"), ("click.wav", b"wav1"), ("zap.wav", b"wav2"), ("LICENSE.txt", b"ofl")):
-        (root / "deploy" / "config" / name).write_bytes(body)
+    entries = []
+    for name, body in ASSET_BODIES.items():
+        (root / "resources" / name).write_bytes(body)
+        entries.append(f'        <file alias="{name}">../../resources/{name}</file>\n')
+    (root / ASSETS_QRC).write_text('<RCC>\n    <qresource prefix="/">\n' + "".join(entries)
+                                   + "    </qresource>\n</RCC>\n", encoding="utf-8")
 
 
 def _make_bundle(dest: Path, root: Path, binary_version: str, version_txt) -> None:
     (dest / "bin").mkdir(parents=True)
-    (dest / "config").mkdir()
     (dest / "release.json").write_bytes((root / "deploy" / "release.json").read_bytes())
-    for p in (root / "deploy" / "config").iterdir():
-        (dest / "config" / p.name).write_bytes(p.read_bytes())
+    (dest / FONT_LICENCE).write_bytes((root / "resources" / "screensaver" / FONT_LICENCE).read_bytes())
     (dest / "bin" / "remote-ui").write_bytes(_fake_binary(binary_version))
     os.chmod(dest / "bin" / "remote-ui", 0o755)
     if version_txt is not None:
@@ -317,12 +341,21 @@ def self_test() -> int:
     run("a build between releases without any version", False, None, tag=None, version_txt=None)
     run("a build between releases with another binary", False, None, tag=None, binary_version="1.6.3",
         version_txt="v1.6.3-4-g0a1b2c3")
-    # config/
-    run("a file of config/ missing", False, lambda b, r: (b / "config" / "zap.wav").unlink())
-    run("an extra file in config/", False, write("config/extra.wav", b"x"))
-    run("a changed file in config/", False, write("config/click.wav", b"other"))
-    run("a sub-directory in config/", False, lambda b, r: (b / "config" / "sub").mkdir())
-    run("no config/", False, lambda b, r: [p.unlink() for p in (b / "config").iterdir()] and (b / "config").rmdir())
+    # the folders an install keeps only when the bundle has none
+    run("a config/ folder", False, lambda b, r: (b / "config").mkdir())
+    run("the sounds in config/, as up to v1.6.6", False,
+        lambda b, r: (b / "config").mkdir() or (b / "config" / "click.wav").write_bytes(b"RIFF-click"))
+    run("a data/ folder", False, lambda b, r: (b / "data").mkdir())
+    # the files inside the binary
+    run("a binary without the sounds and the font (the resource file lost from remote-ui.pro)", False,
+        write("bin/remote-ui", _fake_binary("1.6.3", bodies=())))
+    run("a binary without one of the sounds", False,
+        write("bin/remote-ui", _fake_binary("1.6.3", bodies=(b"RIFF-click", b"OTTO-font", b"ofl text"))))
+    run("a binary that looks for its sounds where they were up to v1.6.6", False,
+        write("bin/remote-ui", _fake_binary("1.6.3", looks_for="UC_CONFIG_HOME")))
+    run("a sound of the repo that is newer than the binary's", False,
+        lambda b, r: (r / "resources" / "sounds" / "zap.wav").write_bytes(b"RIFF-zap, louder"))
+    run("the font's licence text missing", False, lambda b, r: (b / FONT_LICENCE).unlink())
     # the layout
     run("an extra file at the top", False, write("README.txt", b"x"))
 
@@ -350,7 +383,7 @@ def main() -> int:
         return 2
     bundle = Path(args.bundle)
     root = Path(args.root) if args.root else Path(__file__).resolve().parent.parent
-    for needed in (bundle, root / "remote-ui.pro", root / "deploy" / "release.json", root / "deploy" / "config"):
+    for needed in (bundle, root / "remote-ui.pro", root / "deploy" / "release.json", root / ASSETS_QRC):
         if not needed.exists():
             print(f"check_bundle: {needed} not found", file=sys.stderr)
             return 2

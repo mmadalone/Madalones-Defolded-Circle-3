@@ -4,7 +4,6 @@
 
 #include "glyphatlas.h"
 
-#include <QCoreApplication>
 #include <QFont>
 #include <QFontDatabase>
 #include <QFontMetrics>
@@ -53,10 +52,8 @@ static bool s_cjkFontLoaded = false;
 void GlyphAtlas::loadCJKFont() {
     if (s_cjkFontLoaded) return;
 
-    QString configPath = qgetenv("UC_CONFIG_HOME");
-    if (configPath.isEmpty())
-        configPath = QCoreApplication::applicationDirPath() + "/../config";
-    QString fontPath = configPath + "/NotoSansMonoCJKjp.otf";
+    // inside the app (resources/qrc/fork-assets.qrc) since v1.7.0; it was a file of the bundle's config/ folder before
+    const QString fontPath = QStringLiteral(":/fonts/NotoSansMonoCJKjp.otf");
     int id = QFontDatabase::addApplicationFont(fontPath);
     if (id >= 0) {
         s_cjkFontLoaded = true;

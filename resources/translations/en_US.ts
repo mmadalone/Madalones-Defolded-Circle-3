@@ -3177,78 +3177,78 @@ Climate fan</extracomment>
 <context>
     <name>MessageSection</name>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="32"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="71"/>
         <source>Subliminal messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="50"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="89"/>
         <source>In-stream injection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="68"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="107"/>
         <source>Overlay spanning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="86"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="125"/>
         <source>Flash mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="104"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="143"/>
         <source>Interval</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="106"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="145"/>
         <source>The time between two subliminal messages.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="127"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="166"/>
         <source>Duration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="129"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="168"/>
         <source>How long a subliminal message stays visible.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="152"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="191"/>
         <source>Hidden messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="195"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="241"/>
         <source>Message interval</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="217"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="263"/>
         <source>Random order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="235"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="281"/>
         <source>Message direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="250"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="296"/>
         <source>Rain</source>
         <extracomment>The message runs down the rain streams</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="261"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="307"/>
         <source>Surrounding flash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="279"/>
+        <location filename="../../src/qml/settings/settings/chargingscreen/MessageSection.qml" line="325"/>
         <source>Brightness pulse</source>
         <translation type="unfinished"></translation>
     </message>

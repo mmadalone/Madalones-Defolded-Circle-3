@@ -56,6 +56,7 @@ HEADERS += \
     ../qml/MockChargingScreenHost.h \
     ../qml/SharedContextMocks.h
 
-# the app's QML and images
+# the app's QML and images, and the rain's katakana font (without it every rain logs a warning)
 RESOURCES += ../../resources/qrc/main.qrc \
-             ../../resources/qrc/images.qrc
+             ../../resources/qrc/images.qrc \
+             ../../resources/qrc/fork-assets.qrc

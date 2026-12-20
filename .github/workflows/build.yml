@@ -193,7 +193,7 @@ jobs:
           echo "ARTIFACT_NAME=${{ env.APP_NAME }}-$APP_VERSION-${{ matrix.config.artifact }}-${{ matrix.config.build }}" >> $GITHUB_ENV
 
       # madalone (post-v1.4.21): stage the firmware's expected install-bundle layout
-      # (release.json + bin/remote-ui + config/) before tarring. The /api/system/install/ui
+      # (release.json + bin/remote-ui) before tarring. The /api/system/install/ui
       # endpoint expects the binary at bin/remote-ui: a tarball of the raw build directory
       # (binary at root + version.txt) is refused with "Missing file: remote-ui".
       - name: Stage install bundle
@@ -201,19 +201,12 @@ jobs:
         shell: bash
         run: |
           STAGING="${GITHUB_WORKSPACE}/install-bundle"
-          mkdir -p "${STAGING}/bin" "${STAGING}/config"
+          mkdir -p "${STAGING}/bin"
           cp "${GITHUB_WORKSPACE}/${{ env.PROJECT_NAME }}/deploy/release.json" "${STAGING}/"
-          # Every file of deploy/config/ goes into config/: the charging-screen JSON, the CJK font with its licence
-          # and the sound files (UI clicks + dock chimes: 10 at v1.4.41, 16 since v1.4.42). This step used to copy
-          # only the JSON and the font, by name, so no GitHub release from v1.4.41 to v1.5.3 shipped any sound
-          # (v1.5.4).
-          # The firmware rejects sub-directories under config/ ("Could not extract archive").
-          CONFIG_SRC="${GITHUB_WORKSPACE}/${{ env.PROJECT_NAME }}/deploy/config"
-          if [ -n "$(find "${CONFIG_SRC}" -mindepth 1 -type d)" ]; then
-            echo "::error::deploy/config must not contain sub-directories: the firmware rejects them"
-            exit 1
-          fi
-          cp "${CONFIG_SRC}"/* "${STAGING}/config/"
+          # No config/ and no data/ folder (v1.7.0): firmware 2.15.0+ keeps the installed one only when the bundle has
+          # none, and config/ holds every setting of the app (config.ini). The font and the sounds that lay there are
+          # inside the app now (resources/qrc/fork-assets.qrc); the font's licence text stays readable next to it.
+          cp "${GITHUB_WORKSPACE}/${{ env.PROJECT_NAME }}/resources/screensaver/NotoSansMonoCJKjp-LICENSE.txt" "${STAGING}/"
           cp "${{ env.UC_BIN }}/remote-ui" "${STAGING}/bin/"
           # version.txt at the root names the build (`git describe`); the firmware's install ignores it
           cp "${{ env.UC_BIN }}/version.txt" "${STAGING}/"
@@ -230,13 +223,15 @@ jobs:
             SOURCE="${GITHUB_WORKSPACE}/install-bundle"
           else
             SOURCE="${{ env.UC_BIN }}"
+            # the rain's font is inside this binary too (v1.7.0): its licence text goes with it
+            cp "${{ env.PROJECT_NAME }}/resources/screensaver/NotoSansMonoCJKjp-LICENSE.txt" "${SOURCE}/"
           fi
           # ARTIFACT_NAME as a shell variable, not pasted into the script: it holds a tag name
           tar czvf "${ARTIFACT_NAME}.tar.gz" -C "${SOURCE}" .
           ls -lah
 
       # madalone (v1.6.6): the tarball itself is checked before it can be uploaded: the layout, release.json, the
-      # binary and its version, every file of config/ (tools/check_bundle.py tells why each check exists)
+      # binary, its version and the sounds in it, no config/ folder (tools/check_bundle.py tells why each check exists)
       - name: Check the install bundle
         if: matrix.config.bundle
         shell: bash

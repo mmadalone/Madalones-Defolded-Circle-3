@@ -343,7 +343,8 @@ RESOURCES += resources/qrc/main.qrc \
     resources/qrc/icons.qrc \
     resources/qrc/images.qrc \
     resources/qrc/translations.qrc \
-    resources/qrc/keyboard.qrc
+    resources/qrc/keyboard.qrc \
+    resources/qrc/fork-assets.qrc
 
 # turn off resource compression
 QMAKE_RESOURCE_FLAGS += -no-compress

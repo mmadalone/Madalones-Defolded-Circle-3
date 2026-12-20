@@ -237,9 +237,10 @@ docker run --rm --user=$(id -u):$(id -g) -v "$(pwd)":/sources \
 ### Package & Deploy
 ```bash
 cp binaries/linux-arm64/release/remote-ui deploy/bin/
-cd deploy && tar -czf ../matrix-charging-screen.tar.gz release.json bin/ config/
+# no config/ folder in the bundle: firmware 2.15.0+ would replace the installed one, and with it every setting
+tar -czf matrix-charging-screen.tar.gz -C deploy release.json bin -C ../resources/screensaver NotoSansMonoCJKjp-LICENSE.txt
 curl --location "http://${UC3_HOST}/api/system/install/ui?void_warranty=yes" \
-    --form "file=@../matrix-charging-screen.tar.gz" \
+    --form "file=@matrix-charging-screen.tar.gz" \
     -u "web-configurator:${UC3_PIN}" --max-time 120
 ```
 
