@@ -101,7 +101,8 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list 
   the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
 - **Updates not tried with the new download:** one on firmware 2.12.0 to 2.14.0, which is expected to keep the settings as
   every update did there (the maintainer's remote can't go back to an older firmware), and one from v1.6.6 itself on
-  firmware 2.15.0 (the installs there went from one new download to another).
+  firmware 2.15.0 (the installs there went from one new download to another). A first install on firmware 2.12.0 to
+  2.14.0 wasn't tried either: check there that a changed setting is still set after the remote restarts.
 - **A web view left open under the screensaver** keeps running. A dialog of its page (an alert, a question, a login)
   can then appear over the screensaver and take the buttons until it is answered. And if the on-screen keyboard was
   up when the screensaver opened, OK and the d-pad pressed on the screensaver also reach the page.
@@ -122,7 +123,8 @@ Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list 
 - **Lifted and a dark screen**: the tap that wakes the remote doesn't reach the screensaver, so closing it takes
   another one (or two, with "Double-tap to close" on). With "Suppress phantom wake-ups" on, a remote picked up in the
   dark without a button or a tap goes dark again when its grace window ends.
-- An older version reads Lifted as Undocked (v1.6.3 and older: as the switch on).
+- An older version reads Lifted as Undocked (v1.6.3 and older: as the switch on). If you then pick Undocked there and
+  update again, this version shows Lifted: pick Undocked once more.
 
 ### Developer notes
 
