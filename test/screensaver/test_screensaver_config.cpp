@@ -15,6 +15,7 @@
 
 #include "core/core.h"
 #include "system/battery.h"
+#include "ui/screensaverClosePolicy.h"
 #include "ui/screensaverconfig.h"
 
 // an unreachable address: the socket connection attempt is asynchronous and never completes during a test
@@ -70,6 +71,7 @@ class testScreensaverConfig : public QObject {
     void undockDelay_shownInTheLog();
     void reopen_asksTheRuleAndLogsTheDecision();
     void reopen_canBeCalledFromQml();
+    void reopen_notRightAfterAPassedKey();
     void wake_closesAfterTheWait();
     void wake_byATouchJustBeforeKeeps();
     void wake_aTouchDuringTheWaitKeeps();
@@ -79,6 +81,9 @@ class testScreensaverConfig : public QObject {
     void wake_aWaitingCloseCanBeDropped();
     void wake_chargerReportDuringTheWait();
     void wake_canBeCalledFromQml();
+    void passThrough_offByDefault();
+    void passThrough_eachSwitchFlipsOnlyItsKey();
+    void passThrough_resetToDefaultsTurnsThemOff();  // calls resetDefaults() too, as the last one does
     void rotationDefaults_afterResetToDefaults();  // the last one: it empties the "charging" group
 
  private:
@@ -307,6 +312,28 @@ void testScreensaverConfig::reopen_asksTheRuleAndLogsTheDecision() {
     QCOMPARE(log.lines().count(), 2);
 }
 
+// v1.7.1: a wake within kWakePassedKeyBeforeMs of a key that passed through the screensaver (notePassedKey(), from
+// ChargingScreen.qml, so called here from JavaScript) opens nothing, and the log says why; a while later the same
+// wake opens it
+void testScreensaverConfig::reopen_notRightAfterAPassedKey() {
+    QQmlEngine::setObjectOwnership(m_cfg, QQmlEngine::CppOwnership);
+    QJSEngine engine;
+    engine.globalObject().setProperty(QStringLiteral("ScreensaverConfig"), engine.newQObject(m_cfg));
+    ScreensaverLog log;
+    const QJSValue noted = engine.evaluate(QStringLiteral("ScreensaverConfig.notePassedKey()"));
+    QVERIFY2(!noted.isError(), qPrintable(noted.toString()));
+    QCOMPARE(m_cfg->reopensOnWake(false, true, true, false), false);
+    QCOMPARE(log.lines().count(), 1);
+    QCOMPARE(log.lines().at(0),
+             QStringLiteral("Wake on the charger: not re-opening the screensaver, a button just passed through it"));
+    // the quick undock check's reason comes first when both hold
+    QCOMPARE(m_cfg->reopensOnWake(false, true, true, true), false);
+    QCOMPARE(log.lines().at(1), QStringLiteral("Wake on the charger: not re-opening the screensaver, the quick undock "
+                                               "check is waiting for the core's charger report"));
+    QTest::qWait(uc::ui::kWakePassedKeyBeforeMs + 150);
+    QCOMPARE(m_cfg->reopensOnWake(false, true, true, false), true);
+}
+
 // main.qml's wake handler calls ScreensaverConfig.reopensOnWake(...) from JavaScript, so the method has to be
 // invokable, with its four values in the order main.qml hands them (tools/check_undock_wiring.py pins that text).
 // Without Q_INVOKABLE the call throws a TypeError at every wake that reaches it, and the rest of that handler does
@@ -485,6 +512,90 @@ void testScreensaverConfig::wake_canBeCalledFromQml() {
     QVERIFY2(!answer.isError(), qPrintable(answer.toString()));
     QTest::qWait(400);
     QCOMPARE(spy.count(), 0);  // the touch dropped the close
+}
+
+// v1.7.1, "Buttons pass through": the four switches through the object (the rule's own cases are in
+// test_screensaver_input_policy.cpp). Off, as a config.ini without them leaves them, every key keeps v1.7.0's action.
+void testScreensaverConfig::passThrough_offByDefault() {
+    QCOMPARE(m_cfg->buttonsPassThrough(), false);
+    QCOMPARE(m_cfg->passThroughPower(), false);
+    QCOMPARE(m_cfg->passThroughBack(), false);
+    QCOMPARE(m_cfg->passThroughHome(), false);
+    m_cfg->settheme(QStringLiteral("starfield"));
+    for (const char* key : {"PLAY", "VOLUME_UP", "DPAD_UP", "POWER", "BACK", "HOME"}) {
+        QCOMPARE(m_cfg->keyAction(QLatin1String(key)), QStringLiteral("close"));
+    }
+    m_cfg->settheme(QStringLiteral("matrix"));
+}
+
+// the main switch makes the closing keys pass, but POWER, BACK and HOME each only with its own switch; Matrix with
+// DPAD interactive keeps its steering keys and OK
+void testScreensaverConfig::passThrough_eachSwitchFlipsOnlyItsKey() {
+    m_cfg->settheme(QStringLiteral("starfield"));
+    m_cfg->setbuttonsPassThrough(true);
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("PLAY")), QStringLiteral("pass"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("DPAD_UP")), QStringLiteral("pass"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("POWER")), QStringLiteral("close"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("BACK")), QStringLiteral("close"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("HOME")), QStringLiteral("close"));
+
+    struct Switch {
+        void (uc::ScreensaverConfig::*set)(bool);
+        const char* key;
+    };
+    const Switch switches[] = {{&uc::ScreensaverConfig::setpassThroughPower, "POWER"},
+                               {&uc::ScreensaverConfig::setpassThroughBack, "BACK"},
+                               {&uc::ScreensaverConfig::setpassThroughHome, "HOME"}};
+    for (const Switch& on : switches) {
+        (m_cfg->*on.set)(true);
+        for (const Switch& other : switches) {
+            const QString expected = (other.key == on.key) ? QStringLiteral("pass") : QStringLiteral("close");
+            QVERIFY2(m_cfg->keyAction(QLatin1String(other.key)) == expected,
+                     qPrintable(QStringLiteral("%1 on: %2").arg(QLatin1String(on.key), QLatin1String(other.key))));
+        }
+        (m_cfg->*on.set)(false);
+    }
+
+    // the three switches do nothing while the main switch is off
+    m_cfg->setpassThroughPower(true);
+    m_cfg->setbuttonsPassThrough(false);
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("POWER")), QStringLiteral("close"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("PLAY")), QStringLiteral("close"));
+    m_cfg->setbuttonsPassThrough(true);
+
+    m_cfg->settheme(QStringLiteral("matrix"));
+    m_cfg->setdpadEnabled(true);
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("DPAD_UP")), QStringLiteral("steer"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("VOLUME_UP")), QStringLiteral("steer"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("DPAD_MIDDLE")), QStringLiteral("ok"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("PLAY")), QStringLiteral("pass"));
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("POWER")), QStringLiteral("pass"));
+    m_cfg->setdpadEnabled(false);
+    QCOMPARE(m_cfg->keyAction(QStringLiteral("DPAD_UP")), QStringLiteral("pass"));
+
+    m_cfg->setpassThroughPower(false);
+    m_cfg->setbuttonsPassThrough(false);
+}
+
+// "Reset to defaults" turns the four off and tells QML so (the settings rows follow the signals)
+void testScreensaverConfig::passThrough_resetToDefaultsTurnsThemOff() {
+    m_cfg->setbuttonsPassThrough(true);
+    m_cfg->setpassThroughPower(true);
+    m_cfg->setpassThroughBack(true);
+    m_cfg->setpassThroughHome(true);
+    QSignalSpy main(m_cfg, SIGNAL(buttonsPassThroughChanged()));
+    QSignalSpy power(m_cfg, SIGNAL(passThroughPowerChanged()));
+    QSignalSpy back(m_cfg, SIGNAL(passThroughBackChanged()));
+    QSignalSpy home(m_cfg, SIGNAL(passThroughHomeChanged()));
+    m_cfg->resetDefaults();
+    QCOMPARE(m_cfg->buttonsPassThrough(), false);
+    QCOMPARE(m_cfg->passThroughPower(), false);
+    QCOMPARE(m_cfg->passThroughBack(), false);
+    QCOMPARE(m_cfg->passThroughHome(), false);
+    QVERIFY(main.count() >= 1);
+    QVERIFY(power.count() >= 1);
+    QVERIFY(back.count() >= 1);
+    QVERIFY(home.count() >= 1);
 }
 
 // v1.6.6: without stored values Rotation speed is 30 and Trail bend 13, the rates the rain really ran at with the

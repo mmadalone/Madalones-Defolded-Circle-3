@@ -178,14 +178,15 @@ Item {
             tryVerify(function() { return first.activeFocus; }, 2000, "UP back to Double-tap to close");
         }
 
+        // v1.7.1: with Never the next row is "Buttons pass through" on every theme
         function test_keypad_matrix() {
             ScreensaverConfig.theme = "matrix";
-            keypad("dpadEnabledSwitch");
+            keypad("passThroughSwitch");
         }
 
         function test_keypad_otherThemes() {
             ScreensaverConfig.theme = "minimal";
-            keypad("idleEnabledSwitch");
+            keypad("passThroughSwitch");
         }
 
         // DOWN and UP inside the picker never change the choice; only LEFT and RIGHT do

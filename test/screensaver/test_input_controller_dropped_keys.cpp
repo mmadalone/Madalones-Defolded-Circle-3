@@ -2,6 +2,8 @@
 // uc::ui::InputController::dropPendingKeys(), which the screensaver's onClosed calls
 // (src/qml/components/ChargingScreen.qml). Runs the REAL controller; upstream's own test
 // (test/ui/test_input_controller.cpp) stays as it is.
+// Since v1.7.1 also "Buttons pass through": InputController::setPassThroughKeys(), a registered key of the screensaver
+// handed to the screen behind it at its press (the passThrough_* tests).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QQmlContext>
@@ -18,6 +20,7 @@ using uc::ui::InputController;
 static constexpr Qt::Key kDown = Qt::Key_Down;
 static constexpr Qt::Key kUp = Qt::Key_Up;
 static constexpr Qt::Key kPower = Qt::Key_PowerOff;
+static constexpr Qt::Key kVolUp = Qt::Key_VolumeUp;
 
 // How long the controller holds back a release that is flagged as auto-repeat: a copy of upstream's
 // `timer->setInterval(150);` in the KeyRelease branch of eventFilter(). droppedKeys_desktopHold_noReleaseMidHold waits
@@ -93,17 +96,44 @@ class Handler : public QObject {
     }
 };
 
+// Records the controller's signals of one press in the order they come, by name: connected through the signal names,
+// so that this program also builds on a controller without keyPassedThrough (the fail-first runs).
+class Recorder : public QObject {
+    Q_OBJECT
+
+ public:
+    QStringList order;
+
+    explicit Recorder(InputController* controller) {
+        connect(controller, SIGNAL(activeItemChanged()), this, SLOT(activeItemChanged()));
+        connect(controller, SIGNAL(keyPassedThrough(QObject*, QString)), this, SLOT(keyPassedThrough()));
+        connect(controller, SIGNAL(keyPressed(QString)), this, SLOT(keyPressed()));
+        connect(controller, SIGNAL(keyPressedFor(QObject*, QString)), this, SLOT(keyPressedFor()));
+    }
+
+ public slots:
+    void activeItemChanged() { order.append(QStringLiteral("activeItemChanged")); }
+    void keyPassedThrough() { order.append(QStringLiteral("keyPassedThrough")); }
+    void keyPressed() { order.append(QStringLiteral("keyPressed")); }
+    void keyPressedFor() { order.append(QStringLiteral("keyPressedFor")); }
+};
+
 // The controller, a window item tree for the input owners and the page behind. The window is never shown: an item
 // counts as visible to the controller (isActuallyVisible() in inputController.cpp) once it is in a window and nothing
 // above it is hidden or disabled. InputController is a singleton: each test function creates one and destroys it at
-// its end.
+// its end. Since v1.7.1 the page lives in `screens`, as main.qml's screens live in its containers, and it and every
+// screen() are the targets of setPassThroughKeys() (main.qml's passThroughScreens(): the screens themselves, nothing
+// nested in them); popup() items, dialogs and the screensaver, are outside it, as Qt puts every Popup's item in the
+// window's overlay.
 struct Fixture {
     QStringList     log;  // what the handlers acted on, in order; first, so that it outlives them
     KeyTarget       source;
     QQuickWindow    window;
     InputController controller;
-    QObject         holder;  // owns the handlers that have no scope
-    QQuickItem*     page;    // the screen behind: has the input when no popup has it
+    QObject         holder;   // owns the handlers that have no scope
+    QQuickItem*     screens;  // where the screens live: containerMain, containerSecond / containerThird's content
+    QQuickItem*     page;     // the screen behind: has the input when no popup has it
+    QVariantList    targets;  // the screens a passed key may go to: the page and every screen()
 
     QSignalSpy pressed{&controller, &InputController::keyPressed};
     QSignalSpy released{&controller, &InputController::keyReleased};
@@ -111,7 +141,8 @@ struct Fixture {
     QSignalSpy releasedFor{&controller, &InputController::keyReleasedFor};
 
     explicit Fixture(uc::hw::HardwareModel::Enum model = uc::hw::HardwareModel::UCR3)
-        : controller(model), page(new QQuickItem(window.contentItem())) {
+        : controller(model), screens(new QQuickItem(window.contentItem())), page(new QQuickItem(screens)),
+          targets({QVariant::fromValue<QObject*>(page)}) {
         controller.setSource(&source);
         new Handler(QStringLiteral("page"), &controller, page, false, &log, page);
         controller.setBaseOwner(page);
@@ -121,8 +152,21 @@ struct Fixture {
     void alwaysOn() { new Handler(QStringLiteral("always-on"), &controller, nullptr, true, &log, &holder); }
 
     // a popup that takes the input, like the screensaver when it opens (Qt gives a popup's content item a name too)
-    QQuickItem* popup(const QString& name = QStringLiteral("popup")) {
-        auto* item = new QQuickItem(window.contentItem());
+    QQuickItem* popup(const QString& name = QStringLiteral("popup")) { return owner(window.contentItem(), name); }
+
+    // a screen that takes the input in a container of screens: an activity or device page in containerSecond
+    QQuickItem* screen(const QString& name) {
+        QQuickItem* item = owner(screens, name);
+        targets.append(QVariant::fromValue<QObject*>(item));
+        return item;
+    }
+
+    // an item nested in the page that takes the input: a menu of the screen (an activity's "fix states" menu), the
+    // help tips; no screen
+    QQuickItem* nested(const QString& name) { return owner(page, name); }
+
+    QQuickItem* owner(QQuickItem* parent, const QString& name) {
+        auto* item = new QQuickItem(parent);
         item->setObjectName(name);
         new Handler(name, &controller, item, false, &log, item);
         controller.takeControl(item);
@@ -134,6 +178,14 @@ struct Fixture {
     // under private: is found here and not by QML, which is what dropPendingKeys_canBeCalledFromQml checks.
     bool drop(QObject* owner) {
         return QMetaObject::invokeMethod(&controller, "dropPendingKeys", Qt::DirectConnection, Q_ARG(QObject*, owner));
+    }
+
+    // setPassThroughKeys() by name, like drop(): false on a controller without it (the fail-first runs). The targets
+    // are the screens, as ChargingScreen.qml hands over main.qml's passThroughScreens().
+    bool passKeys(QObject* scope, const QStringList& keys) { return passKeys(scope, keys, targets); }
+    bool passKeys(QObject* scope, const QStringList& keys, const QVariantList& targets) {
+        return QMetaObject::invokeMethod(&controller, "setPassThroughKeys", Qt::DirectConnection,
+                                         Q_ARG(QObject*, scope), Q_ARG(QStringList, keys), Q_ARG(QVariantList, targets));
     }
 
     // The screensaver's onClosed (the keys it still has down, then the input), and main.qml destroying the popup.
@@ -221,6 +273,30 @@ class testInputControllerDroppedKeys : public QObject {
     void droppedEscape_devModel();
     void droppedPower_holdStillBringsThePowerOffDialog();
     void droppedPower_shortPressBringsNoDialog();
+
+    void passThrough_registeredKeyGoesToTheScreenBehind();
+    void passThrough_unregisteredKeyStaysWithTheScreensaver();
+    void passThrough_repeatOfAnEarlierPressIsNotPassed();
+    void passThrough_onlyWhileTheScopeIsInFront();
+    void passThrough_nothingBehind_theScreensaverKeepsTheKey();
+    void passThrough_hiddenEntryBehindIsSkipped();
+    void passThrough_onlyAHiddenEntryBehind_theScreensaverKeepsTheKey();
+    void passThrough_screenBehindGetsTheKey();
+    void passThrough_dialogBehind_theScreensaverKeepsTheKey();
+    void passThrough_menuNestedInTheScreen_theScreensaverKeepsTheKey();
+    void passThrough_noTargets_nothingPasses();
+    void passThrough_signalOrder();
+    void passThrough_heldSteeringKeyIsStillDroppedAtTheClose();
+    void passThrough_powerHoldStillBringsThePowerOffDialogOnce();
+    void passThrough_devEscapeIsBack();
+    void passThrough_handlerThatGivesTheInputBack_notPassed();
+    void passThrough_emptyListOfAnotherScope_leavesTheKeys();
+    void passThrough_deferredReleaseReachesTheScreenBehind();
+    void passThrough_pressActivatedKeypadDuringThePassedPress();
+    void passThrough_handlerThatTakesTheInputKeepsItsPopupInFront();
+    void passThrough_screensaverMayGiveTheInputBackWhileItIsPassed();
+    void passThrough_emptyListOrScopeGone_clearsIt();
+    void passThrough_canBeCalledFromQml();
 };
 
 void testInputControllerDroppedKeys::initTestCase() {
@@ -758,6 +834,427 @@ void testInputControllerDroppedKeys::droppedPower_shortPressBringsNoDialog() {
     // a hold that was not ended would run out 3 s after the press
     QTest::qWait(kPowerHoldMs + 400);
     QCOMPARE(dialog.count(), 0);
+}
+
+/**
+ * "Buttons pass through" (v1.7.1): the screensaver registers the keys that pass (ChargingScreen.qml, when it opens).
+ * A press of one of them while the screensaver is in front goes to the screen behind it: once (keyPressed for the idle
+ * timer and the phantom-wake check, keyPressedFor with the screen behind as owner), and that screen also gets the
+ * repeats and the release. keyPassedThrough tells the screensaver to close. The Qt event still goes on to the focus
+ * chain, as every key event does.
+ */
+void testInputControllerDroppedKeys::passThrough_registeredKeyGoesToTheScreenBehind() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QSignalSpy  passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+    QVERIFY2(passed.isValid(), "the controller has keyPassedThrough");
+    QVERIFY2(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}), "the controller has setPassThroughKeys");
+
+    QVERIFY(!f.press(kVolUp));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(f.page));
+    QCOMPARE(passed.count(), 1);
+    QCOMPARE(passed.at(0).at(0).value<QObject*>(), static_cast<QObject*>(screensaver));
+    QCOMPARE(passed.at(0).at(1).toString(), QStringLiteral("VOLUME_UP"));
+    QCOMPARE(f.pressed.count(), 1);
+    QCOMPARE(f.pressedFor.count(), 1);
+    QCOMPARE(f.pressedFor.at(0).at(0).value<QObject*>(), static_cast<QObject*>(f.page));
+
+    QVERIFY(!f.repeat(kVolUp));
+    QVERIFY(!f.release(kVolUp));
+    QCOMPARE(f.log, QStringList({"page p:VOLUME_UP", "page p:VOLUME_UP", "page r:VOLUME_UP"}));
+    QCOMPARE(f.releasedOwner(), static_cast<QObject*>(f.page));
+    QCOMPARE(f.source.received, QStringList({"press Volume Up", "auto-repeat press Volume Up", "release Volume Up"}));
+    QCOMPARE(g_lines.filter(QStringLiteral("passed through")).count(), 1);
+}
+
+void testInputControllerDroppedKeys::passThrough_unregisteredKeyStaysWithTheScreensaver() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QSignalSpy  passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kDown);
+    f.release(kDown);
+    QCOMPARE(f.log, QStringList({"screensaver p:DPAD_DOWN", "screensaver r:DPAD_DOWN"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+    QCOMPARE(passed.count(), 0);
+}
+
+// only the press is handed over: the rest of a key the screensaver got before it registered stays the screensaver's
+void testInputControllerDroppedKeys::passThrough_repeatOfAnEarlierPressIsNotPassed() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QSignalSpy  passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+
+    f.press(kVolUp);
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    f.repeat(kVolUp);
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP", "screensaver p:VOLUME_UP", "screensaver r:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+    QCOMPARE(passed.count(), 0);
+}
+
+// a popup that took the input over the screensaver gets the key: the screensaver is not in front, nothing is passed,
+// and the screensaver is in front again once that popup has gone
+void testInputControllerDroppedKeys::passThrough_onlyWhileTheScopeIsInFront() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    QQuickItem* dialog = f.popup(QStringLiteral("dialog"));
+    QSignalSpy  passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+
+    f.press(kVolUp);
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"dialog p:VOLUME_UP", "dialog r:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(dialog));
+    QCOMPARE(passed.count(), 0);
+    f.closeWithoutDrop(dialog);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+}
+
+// a screensaver that opened before the main screen exists (DEV, a start on the charger): nothing behind it to take the
+// key, so the screensaver gets the press as before, and stays in front
+void testInputControllerDroppedKeys::passThrough_nothingBehind_theScreensaverKeepsTheKey() {
+    Fixture f;
+    // no base owner: setBaseOwner() ignores null (upstream), so the page goes away (its QPointer clears)
+    delete f.page;
+    f.page = nullptr;
+    f.targets.clear();  // the page was the only screen
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QSignalSpy  passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+    QCOMPARE(passed.count(), 0);
+}
+
+// a hidden entry left in the stack under the screensaver (the stack is cleaned only when the input changes hands) is
+// not the screen behind: upstream's updateActive() drops it and picks the page
+void testInputControllerDroppedKeys::passThrough_hiddenEntryBehindIsSkipped() {
+    Fixture     f;
+    QQuickItem* hidden = f.popup(QStringLiteral("hidden"));
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    hidden->setVisible(false);
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kVolUp);
+    QCOMPARE(f.log, QStringList({"page p:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(f.page));
+}
+
+// and when that hidden entry is all there is behind the screensaver (no base owner), nothing takes the key: it stays
+// the screensaver's
+void testInputControllerDroppedKeys::passThrough_onlyAHiddenEntryBehind_theScreensaverKeepsTheKey() {
+    Fixture f;
+    delete f.page;
+    f.page = nullptr;
+    f.targets.clear();  // the page was the only screen
+    QQuickItem* hidden = f.popup(QStringLiteral("hidden"));
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    hidden->setVisible(false);
+    QSignalSpy passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+    QCOMPARE(passed.count(), 0);
+}
+
+// the screen behind is the item under the screensaver, not the base owner: a detail screen open on the page
+void testInputControllerDroppedKeys::passThrough_screenBehindGetsTheKey() {
+    Fixture     f;
+    QQuickItem* detail = f.screen(QStringLiteral("detail"));
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kVolUp);
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"detail p:VOLUME_UP", "detail r:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(detail));
+}
+
+// A dialog left open under the screensaver (the power-off dialog, "… is not responding — Try again", a confirmation,
+// a menu: popups outside the screens) never gets a passed key: one OK there would act unseen (power the remote off,
+// resend a command). The screensaver keeps the press, as with the switch off, and stays in front; it closes on the
+// release (ChargingScreen.qml), and the dialog is in front again.
+void testInputControllerDroppedKeys::passThrough_dialogBehind_theScreensaverKeepsTheKey() {
+    Fixture     f;
+    QQuickItem* dialog = f.popup(QStringLiteral("dialog"));
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    QSignalSpy passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+    QSignalSpy changed(&f.controller, &InputController::activeItemChanged);
+
+    f.press(kVolUp);
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP", "screensaver r:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+    QCOMPARE(passed.count(), 0);
+    QCOMPARE(changed.count(), 0);  // the input never changed hands, so nothing was announced
+    f.closeDropping(screensaver);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(dialog));
+    QCOMPARE(g_lines.filter(QStringLiteral("passed through")).count(), 0);
+}
+
+// A menu nested in the screen that took the input (an activity's "fix states" menu, a sheet in the page's container,
+// the help tips) is no screen either: only the screens themselves are targets. The page menu with a page's delete
+// revealed deletes it on OK, with no confirmation (PageSelector.qml), so it must get nothing.
+void testInputControllerDroppedKeys::passThrough_menuNestedInTheScreen_theScreensaverKeepsTheKey() {
+    Fixture     f;
+    QQuickItem* menu = f.nested(QStringLiteral("menu"));
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    QSignalSpy passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+
+    f.press(kVolUp);
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP", "screensaver r:VOLUME_UP"}));
+    QCOMPARE(passed.count(), 0);
+    f.closeDropping(screensaver);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(menu));
+}
+
+// registered with no targets (a screensaver main.qml gave none): nothing is a screen, nothing passes
+void testInputControllerDroppedKeys::passThrough_noTargets_nothingPasses() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}, {}));
+    QSignalSpy passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+
+    f.press(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP"}));
+    QCOMPARE(passed.count(), 0);
+}
+
+// the order inputController.h promises: the input changes hands, the screensaver hears it was passed, then the press
+// goes out once with the new owner
+void testInputControllerDroppedKeys::passThrough_signalOrder() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    Recorder recorder(&f.controller);
+
+    f.press(kVolUp);
+    QCOMPARE(recorder.order, QStringList({"activeItemChanged", "keyPassedThrough", "keyPressed", "keyPressedFor"}));
+}
+
+// Matrix steers with a key the screensaver holds (DPAD_UP, not registered) while another key passes: the held key stays
+// the screensaver's, and its close drops it (dropPendingKeys()), so the page behind never gets its repeats or release
+void testInputControllerDroppedKeys::passThrough_heldSteeringKeyIsStillDroppedAtTheClose() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kUp);
+    f.press(kVolUp);
+    f.repeat(kUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:DPAD_UP", "page p:VOLUME_UP", "screensaver p:DPAD_UP"}));
+    f.closeDropping(screensaver);
+    QCOMPARE(droppedLines(), 1);
+    f.forget();
+
+    QVERIFY(f.repeat(kUp));
+    QVERIFY(!f.release(kUp));
+    QCOMPARE(f.log, QStringList());
+    QCOMPARE(f.releasedOwner(), static_cast<QObject*>(&f.controller));
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"page r:VOLUME_UP"}));
+}
+
+// "Power" on: a passed POWER goes to the page behind, and holding it 3 s still brings the power-off dialog, once
+// (upstream's hold starts at the press, whoever owns it)
+void testInputControllerDroppedKeys::passThrough_powerHoldStillBringsThePowerOffDialogOnce() {
+    QElapsedTimer held;
+    Fixture       f;
+    QQuickItem*   screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("POWER")}));
+    QSignalSpy dialog(&f.controller, &InputController::globalPowerLongPressed);
+
+    held.start();
+    f.press(kPower);
+    QCOMPARE(f.log, QStringList({"page p:POWER"}));
+    QTest::qWait(600);
+    while (dialog.count() == 0 && held.elapsed() < 2 * kPowerHoldMs) {
+        f.repeat(kPower);
+        QTest::qWait(150);
+    }
+    QCOMPARE(dialog.count(), 1);
+    for (int i = 0; i < 3; ++i) {
+        f.repeat(kPower);
+        QTest::qWait(150);
+    }
+    QCOMPARE(dialog.count(), 1);
+    f.release(kPower);
+    QCOMPARE(f.releasedOwner(f.releasedFor.count() - 1), static_cast<QObject*>(f.page));
+    QVERIFY(!f.log.filter(QStringLiteral("screensaver")).count());
+}
+
+// the desktop simulator: Escape is BACK, and with "Back" on it passes like the remote's key
+void testInputControllerDroppedKeys::passThrough_devEscapeIsBack() {
+    Fixture     f(uc::hw::HardwareModel::DEV);
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("BACK")}));
+    QSignalSpy passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+
+    f.press(Qt::Key_Escape);
+    QCOMPARE(f.log, QStringList({"page p:BACK"}));
+    QCOMPARE(passed.count(), 1);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(f.page));
+}
+
+// a handler of activeItemChanged that takes the input back for the screensaver while the press is being handed over:
+// nothing is passed, and the screensaver keeps the press (it then closes on the release, as with the switch off)
+void testInputControllerDroppedKeys::passThrough_handlerThatGivesTheInputBack_notPassed() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    QSignalSpy passed(&f.controller, SIGNAL(keyPassedThrough(QObject*, QString)));
+
+    bool tookBack = false;
+    QObject::connect(&f.controller, &InputController::activeItemChanged, &f.holder, [&f, screensaver, &tookBack]() {
+        if (!tookBack && f.controller.activeItem() == f.page) {
+            tookBack = true;
+            f.controller.takeControl(screensaver);
+        }
+    });
+    f.press(kVolUp);
+    QVERIFY(tookBack);
+    QCOMPARE(passed.count(), 0);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(screensaver));
+}
+
+// an empty list clears only that scope's keys: a late call of an earlier screensaver leaves the current one's
+void testInputControllerDroppedKeys::passThrough_emptyListOfAnotherScope_leavesTheKeys() {
+    Fixture     f;
+    QQuickItem* old = f.popup(QStringLiteral("old"));
+    f.closeWithoutDrop(old);
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    QObject other;
+    QVERIFY(f.passKeys(&other, {}));
+
+    f.press(kVolUp);
+    QCOMPARE(f.log, QStringList({"page p:VOLUME_UP"}));
+}
+
+// a release flagged as auto-repeat is held back 150 ms, then goes to the screen behind too
+void testInputControllerDroppedKeys::passThrough_deferredReleaseReachesTheScreenBehind() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    f.press(kVolUp);
+    f.send(QEvent::KeyRelease, kVolUp, true);
+    QTRY_COMPARE_WITH_TIMEOUT(f.releasedFor.count(), 1, kDeferredReleaseMs + 500);
+    QCOMPARE(f.releasedOwner(), static_cast<QObject*>(f.page));
+    QCOMPARE(f.log, QStringList({"page p:VOLUME_UP", "page r:VOLUME_UP"}));
+}
+
+// the first key press after a touch makes the keypad active; a list shows its row on that press
+// (pressActivatedKeypad()), also when the press was handed over
+void testInputControllerDroppedKeys::passThrough_pressActivatedKeypadDuringThePassedPress() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    f.touch();
+
+    bool activated = false;
+    QObject::connect(&f.controller, &InputController::keyPressedFor, &f.holder,
+                     [&f, &activated](QObject* owner, const QString&) {
+                         if (owner == f.page) activated = f.controller.pressActivatedKeypad();
+                     });
+    f.press(kVolUp);
+    QVERIFY(activated);
+    QVERIFY(!f.controller.pressActivatedKeypad());
+}
+
+// the screen behind opens a popup on the passed press (a tile opens its detail screen): that popup is in front after
+// the press, and stays in front when the screensaver gives the input back as it closes
+void testInputControllerDroppedKeys::passThrough_handlerThatTakesTheInputKeepsItsPopupInFront() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    QQuickItem* opened = nullptr;
+    QObject::connect(&f.controller, &InputController::keyPressedFor, &f.holder,
+                     [&f, &opened](QObject* owner, const QString& key) {
+                         if (owner == f.page && key == QLatin1String("VOLUME_UP") && !opened) {
+                             opened = f.popup(QStringLiteral("opened"));
+                         }
+                     });
+    f.press(kVolUp);
+    QVERIFY(opened);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(opened));
+    f.closeDropping(screensaver);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(opened));
+}
+
+// The screensaver closes from keyPassedThrough and, in its onClosed, gives the input back and clears its keys: calls
+// into the controller from inside the hand-over. They must not wait for a lock the hand-over holds (a hang).
+void testInputControllerDroppedKeys::passThrough_screensaverMayGiveTheInputBackWhileItIsPassed() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+
+    // activeItemChanged comes from inside the hand-over, ahead of keyPassedThrough
+    bool closed = false;
+    QObject::connect(&f.controller, &InputController::activeItemChanged, &f.holder, [&f, screensaver, &closed]() {
+        if (!closed && f.controller.activeItem() == f.page) {
+            closed = true;
+            f.controller.releaseControl(screensaver);
+            f.passKeys(screensaver, {});
+            f.controller.takeControl(f.page);
+        }
+    });
+    f.press(kVolUp);
+    QVERIFY(closed);
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(f.page));
+    QCOMPARE(f.log, QStringList({"page p:VOLUME_UP"}));
+}
+
+// an empty list from the scope clears its keys; and once the screensaver has gone, a new popup in front gets its keys
+// as usual
+void testInputControllerDroppedKeys::passThrough_emptyListOrScopeGone_clearsIt() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    QVERIFY(f.passKeys(screensaver, {}));
+    f.press(kVolUp);
+    f.release(kVolUp);
+    QCOMPARE(f.log, QStringList({"screensaver p:VOLUME_UP", "screensaver r:VOLUME_UP"}));
+
+    QVERIFY(f.passKeys(screensaver, {QStringLiteral("VOLUME_UP")}));
+    f.closeWithoutDrop(screensaver);
+    QQuickItem* next = f.popup(QStringLiteral("next"));
+    f.forget();
+    f.press(kVolUp);
+    QCOMPARE(f.log, QStringList({"next p:VOLUME_UP"}));
+    QCOMPARE(f.controller.activeItem(), static_cast<QObject*>(next));
+}
+
+// the call ChargingScreen.qml makes when it opens, made by a QML engine: Q_INVOKABLE and public, a JS array of names
+// and a JS array of items
+void testInputControllerDroppedKeys::passThrough_canBeCalledFromQml() {
+    Fixture     f;
+    QQuickItem* screensaver = f.popup(QStringLiteral("screensaver"));
+
+    QQmlEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("inputController"), &f.controller);
+    engine.rootContext()->setContextProperty(QStringLiteral("scope"), screensaver);
+    engine.rootContext()->setContextProperty(QStringLiteral("page"), f.page);
+    QQmlExpression call(
+        engine.rootContext(), nullptr,
+        QStringLiteral("inputController.setPassThroughKeys(scope, [\"VOLUME_UP\", \"PLAY\"], [page])"));
+    call.evaluate();
+    QVERIFY2(!call.hasError(), qPrintable(call.error().toString()));
+
+    f.press(Qt::Key_MediaTogglePlayPause);
+    QCOMPARE(f.log, QStringList({"page p:PLAY"}));
 }
 
 QTEST_MAIN(testInputControllerDroppedKeys)

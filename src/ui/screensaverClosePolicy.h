@@ -166,6 +166,22 @@ inline bool reopensOnWake(bool fromIdle, bool charging, bool onCharger, bool und
 }
 
 /**
+ * madalone (v1.7.1): a wake just after a button passed through the screensaver ("Buttons pass through",
+ * InputController::setPassThroughKeys()) opens nothing, whatever reopensOnWake() says. Such a button closes the
+ * screensaver at its press and acts on the screen behind. With the display off on the charger, the press that wakes the
+ * remote reaches the UI just before the core's wake: 2-56 ms before it in 108 wakes of the maintainer's journals
+ * (logs/v1.6.6/autorotate1-test/devlog_20261204/, logs/v1.6.6/taps/devlog_20261206/, logs/catchup-0.88/device-test/;
+ * the phantom-wake check's "skipping grace" lines). The screensaver is then usually still closing (50 ms) and the wake
+ * finds it open; when the close is already done, the wake opened it again over the screen the button had just acted
+ * on. msSincePassedKey: the time since the last passed key, negative for "none yet".
+ */
+inline constexpr int kWakePassedKeyBeforeMs = 300;
+
+inline bool wakeAfterPassedKey(qint64 msSincePassedKey) {
+    return msSincePassedKey >= 0 && msSincePassedKey <= kWakePassedKeyBeforeMs;
+}
+
+/**
  * The quick undock check (madalone v1.6.5, GitHub issue #3; src/hardware/undockCheck.h). The core reports the charger
  * only at its battery check, every 5.004 s, so the report above comes 0-5 s after a lift. GET
  * /api/system/power/battery says so sooner: on the maintainer's Remote 3 on a Qi pad it said "off the charger"

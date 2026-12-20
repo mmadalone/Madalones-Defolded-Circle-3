@@ -1,6 +1,7 @@
 // Copyright (c) 2026 madalone. Tests for what a tap and the remote's keys do on the screensaver
 // (src/ui/screensaverInputPolicy.h): the theme that loads for a stored name, a lone tap's action per theme, each key's
-// action and direction, and the direction the screensaver opens with.
+// action and direction, and the direction the screensaver opens with. Since v1.7.1 also "Buttons pass through" and its
+// Power, Back and Home switches (ui::KeyPassThrough).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QtTest>
@@ -9,6 +10,7 @@
 
 using uc::ui::directionToRestore;
 using uc::ui::keyAction;
+using uc::ui::KeyPassThrough;
 using uc::ui::keyDirection;
 using uc::ui::loadsMatrix;
 using uc::ui::loneTapAction;
@@ -20,6 +22,21 @@ const QStringList kAllKeys = {"BACK", "HOME", "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT
                               "RED", "BLUE", "CHANNEL_UP", "CHANNEL_DOWN", "MUTE", "PREV",
                               "PLAY", "NEXT", "POWER", "STOP", "RECORD", "MENU"};
 const QStringList kClockThemes = {"starfield", "minimal", "analog", "tvstatic"};
+// every theme name, the one the Loader loads Matrix for included
+const QStringList kAllThemes = {"matrix", "aurora", "starfield", "minimal", "analog", "tvstatic"};
+
+KeyPassThrough passThrough(bool enabled, bool power, bool back, bool home) {
+    KeyPassThrough pass;
+    pass.enabled = enabled;
+    pass.power = power;
+    pass.back = back;
+    pass.home = home;
+    return pass;
+}
+
+bool isPowerBackOrHome(const QString& key) {
+    return key == QLatin1String("POWER") || key == QLatin1String("BACK") || key == QLatin1String("HOME");
+}
 }  // namespace
 
 class testScreensaverInputPolicy : public QObject {
@@ -37,6 +54,10 @@ class testScreensaverInputPolicy : public QObject {
     void keyAction_matrix();
     void keyAction_everyKeyClosesTheClockThemes();
     void keyAction_dpadInteractiveOffClosesMatrix();
+    void keyAction_passThroughOff_changesNothing();
+    void keyAction_passThroughOn_closingKeysPass();
+    void keyAction_passThrough_powerBackHomeEachFollowItsOwnSwitch();
+    void keyAction_passThrough_matrixStillSteers();
     void directionToRestore_data();
     void directionToRestore();
 };
@@ -150,6 +171,69 @@ void testScreensaverInputPolicy::keyAction_everyKeyClosesTheClockThemes() {
 void testScreensaverInputPolicy::keyAction_dpadInteractiveOffClosesMatrix() {
     for (const QString& key : kAllKeys) {
         QVERIFY2(::keyAction(QStringLiteral("matrix"), key, false) == QLatin1String("close"), qPrintable(key));
+    }
+}
+
+// "Buttons pass through" off (the default): the same action as without the switches, whatever Power, Back and Home say
+void testScreensaverInputPolicy::keyAction_passThroughOff_changesNothing() {
+    for (const QString& theme : kAllThemes) {
+        for (bool dpad : {true, false}) {
+            for (const QString& key : kAllKeys) {
+                const QString plain = ::keyAction(theme, key, dpad);
+                const QString tag = theme + " " + key + (dpad ? " dpad" : "");
+                QVERIFY2(::keyAction(theme, key, dpad, KeyPassThrough()) == plain, qPrintable(tag));
+                QVERIFY2(::keyAction(theme, key, dpad, passThrough(false, true, true, true)) == plain, qPrintable(tag));
+            }
+        }
+    }
+}
+
+// on: every key that closes the screensaver passes, except POWER, BACK and HOME, which still close
+void testScreensaverInputPolicy::keyAction_passThroughOn_closingKeysPass() {
+    for (const QString& theme : kAllThemes) {
+        for (bool dpad : {true, false}) {
+            for (const QString& key : kAllKeys) {
+                const QString plain = ::keyAction(theme, key, dpad);
+                const QString expected = plain != QLatin1String("close") ? plain
+                                         : isPowerBackOrHome(key)        ? QStringLiteral("close")
+                                                                         : QStringLiteral("pass");
+                QVERIFY2(::keyAction(theme, key, dpad, passThrough(true, false, false, false)) == expected,
+                         qPrintable(theme + " " + key + (dpad ? " dpad" : "")));
+            }
+        }
+    }
+}
+
+// each of the three switches lets only its own key pass, and only with "Buttons pass through" on
+void testScreensaverInputPolicy::keyAction_passThrough_powerBackHomeEachFollowItsOwnSwitch() {
+    for (int combo = 0; combo < 8; ++combo) {
+        const bool power = combo & 1;
+        const bool back = combo & 2;
+        const bool home = combo & 4;
+        const KeyPassThrough pass = passThrough(true, power, back, home);
+        for (const QString& theme : kAllThemes) {
+            const QString tag = theme + QStringLiteral(" combo %1").arg(combo);
+            QCOMPARE(::keyAction(theme, QStringLiteral("POWER"), true, pass),
+                     power ? QStringLiteral("pass") : QStringLiteral("close"));
+            QCOMPARE(::keyAction(theme, QStringLiteral("BACK"), true, pass),
+                     back ? QStringLiteral("pass") : QStringLiteral("close"));
+            QCOMPARE(::keyAction(theme, QStringLiteral("HOME"), true, pass),
+                     home ? QStringLiteral("pass") : QStringLiteral("close"));
+            QVERIFY2(::keyAction(theme, QStringLiteral("PLAY"), true, pass) == QLatin1String("pass"), qPrintable(tag));
+        }
+    }
+}
+
+// Matrix with DPAD interactive on keeps its 8 steering keys and OK, with every switch on
+void testScreensaverInputPolicy::keyAction_passThrough_matrixStillSteers() {
+    const KeyPassThrough all = passThrough(true, true, true, true);
+    for (const QString& theme : {QStringLiteral("matrix"), QStringLiteral("aurora")}) {
+        for (const QString& key : kAllKeys) {
+            const QString expected = key == QLatin1String("DPAD_MIDDLE") ? QStringLiteral("ok")
+                                     : ::keyDirection(key).isEmpty()     ? QStringLiteral("pass")
+                                                                          : QStringLiteral("steer");
+            QVERIFY2(::keyAction(theme, key, true, all) == expected, qPrintable(theme + " " + key));
+        }
     }
 }
 

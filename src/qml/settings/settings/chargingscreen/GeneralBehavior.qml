@@ -88,8 +88,7 @@ ColumnLayout {
             }
             Accessible.name: "Close on wake"
             KeyNavigation.up: tapToCloseSwitch
-            KeyNavigation.down: ScreensaverConfig.closeOnWake !== 0 ? undockDelaySlider
-                                                                    : (root.matrix ? dpadEnabledSwitch : idleEnabledSwitch)
+            KeyNavigation.down: ScreensaverConfig.closeOnWake !== 0 ? undockDelaySlider : passThroughSwitch
         }
     }
 
@@ -120,6 +119,95 @@ ColumnLayout {
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "Undock delay " + value
             KeyNavigation.up: closeOnWakePicker
+            KeyNavigation.down: passThroughSwitch
+        }
+    }
+
+    // BUTTONS PASS THROUGH (madalone v1.7.1): a key that closes the screensaver also does its job on the screen behind it
+    // (ScreensaverConfig.keyAction() "pass", src/ui/screensaverInputPolicy.h; InputController.setPassThroughKeys()).
+    // Power, Back and Home each have their own switch, shown while this one is on. All four off by default.
+    Components.SettingRow {
+        id: passThroughRow
+        objectName: "passThroughRow"
+        //: Screensaver setting: a remote button pressed while the screensaver shows closes it AND does what the button
+        //: does on the screen behind it, instead of only closing it
+        title: qsTr("Buttons pass through")
+        //: Help of "Buttons pass through". "DPAD interactive" is the Matrix screensaver's setting of that name, further
+        //: down on this page.
+        help: qsTr("A button that closes the screensaver also does its job on the screen behind it (not in a dialog or menu), so it can move a blind or a garage door there. With Matrix's DPAD interactive on, the d-pad, OK, volume and channel buttons still steer it.")
+        showDivider: !ScreensaverConfig.buttonsPassThrough
+
+        Components.Switch {
+            id: passThroughSwitch
+            objectName: "passThroughSwitch"
+            icon: "uc:check"
+            checked: ScreensaverConfig.buttonsPassThrough
+            trigger: function() { ScreensaverConfig.buttonsPassThrough = !ScreensaverConfig.buttonsPassThrough; }
+            highlight: activeFocus && ui.keyNavigationActive
+            Accessible.name: "Buttons pass through"
+            KeyNavigation.up: ScreensaverConfig.closeOnWake !== 0 ? undockDelaySlider : closeOnWakePicker
+            KeyNavigation.down: ScreensaverConfig.buttonsPassThrough ? passPowerSwitch
+                                                                     : (root.matrix ? dpadEnabledSwitch : idleEnabledSwitch)
+        }
+    }
+
+    Components.SettingRow {
+        objectName: "passPowerRow"
+        visible: ScreensaverConfig.buttonsPassThrough
+        //: The remote's Power button, under "Buttons pass through": whether it also does its job behind the screensaver
+        title: qsTr("Power")
+        showDivider: false
+
+        Components.Switch {
+            id: passPowerSwitch
+            objectName: "passPowerSwitch"
+            icon: "uc:check"
+            checked: ScreensaverConfig.passThroughPower
+            trigger: function() { ScreensaverConfig.passThroughPower = !ScreensaverConfig.passThroughPower; }
+            highlight: activeFocus && ui.keyNavigationActive
+            Accessible.name: "Power passes through"
+            KeyNavigation.up: passThroughSwitch
+            KeyNavigation.down: passBackSwitch
+        }
+    }
+
+    Components.SettingRow {
+        objectName: "passBackRow"
+        visible: ScreensaverConfig.buttonsPassThrough
+        //: The remote's Back button, under "Buttons pass through"
+        title: qsTr("Back")
+        showDivider: false
+
+        Components.Switch {
+            id: passBackSwitch
+            objectName: "passBackSwitch"
+            icon: "uc:check"
+            checked: ScreensaverConfig.passThroughBack
+            trigger: function() { ScreensaverConfig.passThroughBack = !ScreensaverConfig.passThroughBack; }
+            highlight: activeFocus && ui.keyNavigationActive
+            Accessible.name: "Back passes through"
+            KeyNavigation.up: passPowerSwitch
+            KeyNavigation.down: passHomeSwitch
+        }
+    }
+
+    Components.SettingRow {
+        objectName: "passHomeRow"
+        visible: ScreensaverConfig.buttonsPassThrough
+        //: The remote's Home button, under "Buttons pass through"
+        title: qsTr("Home")
+        //: Help of the Power, Back and Home switches above it, under "Buttons pass through"
+        help: qsTr("Off: Power, Back and Home only close the screensaver.")
+
+        Components.Switch {
+            id: passHomeSwitch
+            objectName: "passHomeSwitch"
+            icon: "uc:check"
+            checked: ScreensaverConfig.passThroughHome
+            trigger: function() { ScreensaverConfig.passThroughHome = !ScreensaverConfig.passThroughHome; }
+            highlight: activeFocus && ui.keyNavigationActive
+            Accessible.name: "Home passes through"
+            KeyNavigation.up: passBackSwitch
             KeyNavigation.down: root.matrix ? dpadEnabledSwitch : idleEnabledSwitch
         }
     }
@@ -138,7 +226,7 @@ ColumnLayout {
             trigger: function() { ScreensaverConfig.dpadEnabled = !ScreensaverConfig.dpadEnabled; }
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "DPAD interactive"
-            KeyNavigation.up: ScreensaverConfig.closeOnWake !== 0 ? undockDelaySlider : closeOnWakePicker
+            KeyNavigation.up: ScreensaverConfig.buttonsPassThrough ? passHomeSwitch : passThroughSwitch
             KeyNavigation.down: ScreensaverConfig.dpadEnabled ? dpadPersistSwitch : tapDirectionSwitch
         }
     }
@@ -267,7 +355,7 @@ ColumnLayout {
             highlight: activeFocus && ui.keyNavigationActive
             Accessible.name: "Idle screensaver"
             KeyNavigation.up: root.matrix ? (ScreensaverConfig.tapDirection ? swipeSpeedSwitch : tapDirectionSwitch)
-                                          : (ScreensaverConfig.closeOnWake !== 0 ? undockDelaySlider : closeOnWakePicker)
+                                          : (ScreensaverConfig.buttonsPassThrough ? passHomeSwitch : passThroughSwitch)
             KeyNavigation.down: ScreensaverConfig.idleEnabled ? idleTimeoutSlider : dockedRearmSlider
         }
     }

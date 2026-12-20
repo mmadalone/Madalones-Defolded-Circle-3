@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
+// Copyright (c) 2026 madalone. The modules our main.qml imports (forkMainQmlStubs.h); the screens of "Buttons pass
+// through" (passThroughScreens()).
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The screen stack of the real main.qml: its containers with the real main screen (MainContainer.qml), the real
@@ -19,6 +21,7 @@
 // top had moved the second container aside, and only its closing moved it back. A black screen until BACK, and the
 // next screens of the container out of view as well.
 
+#include <QJSValue>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -405,6 +408,8 @@ class testScreenStack : public QObject {
     void anActivityStartedThroughTheApiOverAScreenOnTopOpensInView();
     void homeShowsAHiddenMainScreen();
     void theChargingScreenReturnsToAShownMainScreen();
+    void passThrough_theScreensAreTheMainScreenAndAnEntityScreen();
+    void passThrough_theProfileSheetIsNoScreen();
 
  private:
     Button     *createEntity(const QString &id);
@@ -435,6 +440,9 @@ class testScreenStack : public QObject {
     void        closeScreen(QQuickItem *screen, bool withCloseButton);
     void        verifyMainScreenShownAndInFront();
     bool        shownWarning() const { return warnings.contains(kShownWarning); }
+    // madalone (v1.7.1): main.qml's passThroughScreens(), and a list of them as text (class and address)
+    QString     passScreens() const;
+    static QString screenNames(const QVariant &list);
 
     QQmlApplicationEngine *engine = nullptr;
     QQuickWindow          *window = nullptr;
@@ -816,6 +824,55 @@ void testScreenStack::theChargingScreenReturnsToAShownMainScreen() {
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, QPoint(240, 425));
     QTRY_VERIFY(!chargingScreen());
     verifyMainScreenShownAndInFront();
+}
+
+// madalone (v1.7.1): "Buttons pass through". The screens main.qml names for a key that passes through the screensaver
+// (passThroughScreens(), handed to it as passTargets): the main screen and an entity's own screen, whose file upstream
+// keeps under qrc:/components/entities/<type>/deviceclass/. The screensaver's list follows a screen that opens behind
+// it.
+void testScreenStack::passThrough_theScreensAreTheMainScreenAndAnEntityScreen() {
+    const QString home = screenNames(QVariantList({QVariant::fromValue<QObject *>(mainScreen())}));
+    QCOMPARE(passScreens(), home);
+
+    BatteryStub::s_current->setPowerSupply(true);
+    QTRY_VERIFY(chargingScreen());
+    QTRY_COMPARE(screenNames(chargingScreen()->property("passTargets")), home);
+
+    QVERIFY(load(QStringLiteral("qrc:/components/entities/button/deviceclass/Button.qml"), entity));
+    QTRY_VERIFY(secondScreen());
+    const QString both = screenNames(QVariantList(
+        {QVariant::fromValue<QObject *>(mainScreen()), QVariant::fromValue<QObject *>(secondScreen())}));
+    QCOMPARE(passScreens(), both);
+    QTRY_COMPARE(screenNames(chargingScreen()->property("passTargets")), both);
+}
+
+// a sheet in the second container that is no entity screen (the profile page; also the page menu, the rename and add
+// sheets, Settings): no screen, a passed key never reaches it
+void testScreenStack::passThrough_theProfileSheetIsNoScreen() {
+    QVERIFY(load(QStringLiteral("qrc:/components/Profile.qml"), nullptr));
+    QTRY_VERIFY(ownerIs("Profile_QMLTYPE"));
+    QCOMPARE(passScreens(), screenNames(QVariantList({QVariant::fromValue<QObject *>(mainScreen())})));
+}
+
+QString testScreenStack::passScreens() const {
+    QQmlExpression expression(qmlContext(window), window, QStringLiteral("passThroughScreens()"));
+    const QVariant result = expression.evaluate();
+    if (expression.hasError()) {
+        return QStringLiteral("error: ") + expression.error().toString();
+    }
+    return screenNames(result);
+}
+
+QString testScreenStack::screenNames(const QVariant &list) {
+    const QVariant plain = list.canConvert<QJSValue>() ? list.value<QJSValue>().toVariant() : list;
+    QStringList names;
+    for (const QVariant &entry : plain.toList()) {
+        QObject *object = entry.value<QObject *>();
+        names.append(object ? QStringLiteral("%1@%2").arg(QString::fromLatin1(object->metaObject()->className()))
+                                  .arg(reinterpret_cast<quintptr>(object), 0, 16)
+                            : QStringLiteral("null"));
+    }
+    return names.join(QLatin1String(", "));
 }
 
 int main(int argc, char *argv[]) {

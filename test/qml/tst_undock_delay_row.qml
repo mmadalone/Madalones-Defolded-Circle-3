@@ -108,9 +108,10 @@ Item {
         }
 
         function test_keypad_data() {
-            return [ { tag: "Matrix, Undocked", theme: "matrix", choice: 1, next: "dpadEnabledSwitch" },
-                     { tag: "Matrix, Always", theme: "matrix", choice: 2, next: "dpadEnabledSwitch" },
-                     { tag: "Minimal, Undocked", theme: "minimal", choice: 1, next: "idleEnabledSwitch" } ];
+            // v1.7.1: the row after the slider is "Buttons pass through" on every theme
+            return [ { tag: "Matrix, Undocked", theme: "matrix", choice: 1, next: "passThroughSwitch" },
+                     { tag: "Matrix, Always", theme: "matrix", choice: 2, next: "passThroughSwitch" },
+                     { tag: "Minimal, Undocked", theme: "minimal", choice: 1, next: "passThroughSwitch" } ];
         }
         function test_keypad(data) {
             ScreensaverConfig.theme = data.theme;
@@ -123,7 +124,7 @@ Item {
         // with Never the row is skipped both ways
         function test_keypad_never() {
             ScreensaverConfig.theme = "matrix";
-            walk(["closeOnWakePicker", "dpadEnabledSwitch"]);
+            walk(["closeOnWakePicker", "passThroughSwitch"]);
         }
     }
 }

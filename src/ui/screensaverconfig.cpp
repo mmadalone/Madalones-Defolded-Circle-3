@@ -262,13 +262,21 @@ bool ScreensaverConfig::closesOnChargerLoss(bool loaded) const {
 // waits for the core to confirm a lift. main.qml asks only while no screensaver is open or loading, so the line is
 // logged only for a wake that would open one.
 bool ScreensaverConfig::reopensOnWake(bool fromIdle, bool charging, bool onCharger, bool undockPending) const {
-    const bool reopens = ui::reopensOnWake(fromIdle, charging, onCharger, undockPending);
+    const bool afterPassedKey = ui::wakeAfterPassedKey(m_sincePassedKey.isValid() ? m_sincePassedKey.elapsed() : -1);
+    const bool reopens = ui::reopensOnWake(fromIdle, charging, onCharger, undockPending) && !afterPassedKey;
     if (ui::reopensOnWake(fromIdle, charging, onCharger, false)) {
-        qCInfo(lcScreensaver) << (reopens ? "Wake on the charger: re-opens the screensaver"
-                                          : "Wake on the charger: not re-opening the screensaver, the quick undock "
-                                            "check is waiting for the core's charger report");
+        qCInfo(lcScreensaver) << (reopens          ? "Wake on the charger: re-opens the screensaver"
+                                  : undockPending  ? "Wake on the charger: not re-opening the screensaver, the quick "
+                                                     "undock check is waiting for the core's charger report"
+                                                   : "Wake on the charger: not re-opening the screensaver, a button "
+                                                     "just passed through it");
     }
     return reopens;
+}
+
+// madalone (v1.7.1): see screensaverClosePolicy.h, wakeAfterPassedKey()
+void ScreensaverConfig::notePassedKey() {
+    m_sincePassedKey.start();
 }
 
 // --- "Undock delay" (madalone v1.6.5): the quick undock check, see screensaverClosePolicy.h ---
@@ -298,7 +306,12 @@ QString ScreensaverConfig::loneTapAction() const {
 }
 
 QString ScreensaverConfig::keyAction(const QString &key) const {
-    return ui::keyAction(theme(), key, dpadEnabled());
+    ui::KeyPassThrough pass;
+    pass.enabled = buttonsPassThrough();
+    pass.power = passThroughPower();
+    pass.back = passThroughBack();
+    pass.home = passThroughHome();
+    return ui::keyAction(theme(), key, dpadEnabled(), pass);
 }
 
 QString ScreensaverConfig::keyDirection(const QString &key) const {
@@ -423,6 +436,10 @@ void ScreensaverConfig::resetDefaults() {
     emit tapToCloseChanged();
     emit closeOnWakeChanged();
     emit undockCloseMsChanged();
+    emit buttonsPassThroughChanged();
+    emit passThroughPowerChanged();
+    emit passThroughBackChanged();
+    emit passThroughHomeChanged();
     emit idleEnabledChanged();
     emit idleTimeoutChanged();
     emit reopenWhileDockedSecChanged();

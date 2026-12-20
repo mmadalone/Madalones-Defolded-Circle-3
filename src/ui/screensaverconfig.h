@@ -218,6 +218,13 @@ public:
 signals:
     void undockCloseMsChanged();
 public:
+    // madalone (v1.7.1): "Buttons pass through" and its keys "Power", "Back" and "Home": a key that closes the
+    // screensaver also does its job on the screen behind it (ui::keyAction() with ui::KeyPassThrough,
+    // screensaverInputPolicy.h). All off by default: the screensaver then takes every key, as up to v1.7.0.
+    SCRN_BOOL(buttonsPassThrough,  "charging/buttonsPassThrough",     false)
+    SCRN_BOOL(passThroughPower,    "charging/passThroughPower",       false)
+    SCRN_BOOL(passThroughBack,     "charging/passThroughBack",        false)
+    SCRN_BOOL(passThroughHome,     "charging/passThroughHome",        false)
     SCRN_BOOL(idleEnabled,         "charging/idleEnabled",            false)
     SCRN_INT(idleTimeout,          "charging/idleTimeout",            45)
     // madalone (v1.4.15): "Run after dismissal while docked": the screensaver reopens this many seconds after it
@@ -368,8 +375,12 @@ public:
     /// madalone (v1.6.5): true if a wake to Normal opens the screensaver while none is open or loading: a wake from
     /// sleep while charging on the charger (upstream's rule), but not while the quick undock check waits for the core
     /// to confirm a lift. fromIdle: the wake came from the dimmed display; charging: Battery.isCharging; onCharger:
-    /// Battery.powerSupply; undockPending: UndockCheck.undockPending.
+    /// Battery.powerSupply; undockPending: UndockCheck.undockPending. madalone (v1.7.1): nor within
+    /// kWakePassedKeyBeforeMs of a key that passed through the screensaver (notePassedKey()).
     Q_INVOKABLE bool reopensOnWake(bool fromIdle, bool charging, bool onCharger, bool undockPending) const;
+    /// madalone (v1.7.1): a key passed through the screensaver and closes it ("Buttons pass through",
+    /// ChargingScreen.qml): a wake right after it doesn't open it again (reopensOnWake(), screensaverClosePolicy.h)
+    Q_INVOKABLE void notePassedKey();
     /// @}
 
     /// @name What a tap and the remote's keys do, for ChargingScreen.qml (madalone v1.6.5)
@@ -382,7 +393,8 @@ public:
     /// A lone screen tap (no second tap within the double-tap window): "effects" (Matrix's tap effects), "flash"
     /// (TV Static's channel flash, while its "Flash on tap" is on) or "nothing"
     Q_INVOKABLE QString loneTapAction() const;
-    /// What a key does: "steer", "ok" or "close". Only Matrix uses keys, while "DPAD interactive" is on.
+    /// What a key does: "steer", "ok", "close" or "pass" ("Buttons pass through", v1.7.1). Only Matrix steers, while
+    /// "DPAD interactive" is on.
     Q_INVOKABLE QString keyAction(const QString &key) const;
     /// The direction a steering key turns the Matrix rain to ("" for the other keys)
     Q_INVOKABLE QString keyDirection(const QString &key) const;
@@ -415,6 +427,7 @@ private:
     void onChargerChangedDuringWait(bool onCharger);
     QTimer        m_wakeCloseTimer;
     QElapsedTimer m_sinceScreensaverTouch;  // invalid until the first touch
+    QElapsedTimer m_sincePassedKey;  // madalone (v1.7.1): invalid until the first key passed through the screensaver
 };
 
 // Clean up macros — not needed outside this header

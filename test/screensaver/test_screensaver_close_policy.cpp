@@ -48,6 +48,7 @@ class testScreensaverClosePolicy : public QObject {
     void wake_data();
     void wake();
     void wakeByTouch_window();
+    void wakeAfterPassedKey_window();
     void chargerLoss_data();
     void chargerLoss();
     void keys_data();
@@ -139,6 +140,16 @@ void testScreensaverClosePolicy::wakeByTouch_window() {
     QVERIFY(!uc::ui::wakeByScreensaverTouch(uc::ui::kWakeTouchBeforeMs + 1));
     QCOMPARE(uc::ui::kWakeTouchBeforeMs, 300);
     QCOMPARE(uc::ui::kWakeCloseWaitMs, 150);
+}
+
+// v1.7.1: which passed key ("Buttons pass through") keeps a wake from opening the screensaver again
+void testScreensaverClosePolicy::wakeAfterPassedKey_window() {
+    QVERIFY(!uc::ui::wakeAfterPassedKey(-1));  // no key passed yet
+    QVERIFY(uc::ui::wakeAfterPassedKey(0));
+    QVERIFY(uc::ui::wakeAfterPassedKey(56));  // the longest gap in the maintainer's journals
+    QVERIFY(uc::ui::wakeAfterPassedKey(uc::ui::kWakePassedKeyBeforeMs));
+    QVERIFY(!uc::ui::wakeAfterPassedKey(uc::ui::kWakePassedKeyBeforeMs + 1));
+    QCOMPARE(uc::ui::kWakePassedKeyBeforeMs, 300);
 }
 
 // The core reported the charger gone, for every choice

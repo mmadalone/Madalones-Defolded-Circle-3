@@ -1,5 +1,6 @@
 // Copyright (c) 2022-2023 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
-// Copyright (c) 2026 madalone. touchDetected signal (idle timer, phantom-wake suppressor); dropPendingKeys().
+// Copyright (c) 2026 madalone. touchDetected signal (idle timer, phantom-wake suppressor); dropPendingKeys();
+// setPassThroughKeys() ("Buttons pass through").
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "inputController.h"
@@ -252,6 +253,95 @@ void InputController::dropPendingKeys(QObject* owner) {
     }
 }
 
+// madalone (v1.7.1): see the header. Used on the UI thread only, like dropPendingKeys().
+void InputController::setPassThroughKeys(QObject* scope, const QStringList& keys, const QVariantList& targets) {
+    if (keys.isEmpty() || !scope) {
+        // only that scope's registration: a late call of an old screensaver leaves a newer one's
+        if (!scope || scope == m_passScope.data()) {
+            m_passScope.clear();
+            m_passKeys.clear();
+            m_passTargets.clear();
+        }
+        return;
+    }
+
+    m_passScope = scope;
+    m_passKeys.clear();
+    QStringList names;
+    for (auto it = m_keyCodeMapping.cbegin(); it != m_keyCodeMapping.cend(); ++it) {
+        if (keys.contains(it.value())) {
+            m_passKeys.insert(it.key());
+            names.append(it.value());
+        }
+    }
+    m_passTargets.clear();
+    for (const QVariant& target : targets) {
+        if (auto* item = qobject_cast<QQuickItem*>(target.value<QObject*>())) {
+            m_passTargets.append(item);
+        }
+    }
+
+    // the screensaver registers at every opening: logged when the list changes
+    names.sort();
+    if (names != m_passKeysLogged) {
+        m_passKeysLogged = names;
+        qCInfo(lcInput()).nospace() << "Keys that pass through the screensaver: " << qUtf8Printable(names.join(", "));
+    }
+}
+
+// madalone (v1.7.1): one of setPassThroughKeys()'s targets itself, the screens: an item nested in one (a menu that
+// took the input, the help tips) is not
+bool InputController::isPassTarget(QObject* owner) const {
+    for (const QPointer<QQuickItem>& target : m_passTargets) {
+        if (owner && target.data() == owner) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// madalone (v1.7.1): see setPassThroughKeys() in the header. For a press that is not an auto-repeat, before its owner
+// is chosen: hands the press past the registered scope when the item behind it is a screen.
+void InputController::passKeyThrough(int key, const QString& mappedKey) {
+    QPointer<QObject> scope = m_passScope;
+    if (scope.isNull() || m_activeItem.data() != scope.data() || !m_passKeys.contains(key)) {
+        return;
+    }
+
+    bool changed = false;
+    bool passed = false;
+    {
+        QMutexLocker lock(&m_mutex);
+
+        const int index = m_stack.lastIndexOf(scope);
+        if (index < 0) {
+            return;
+        }
+        m_stack.removeAt(index);
+        changed = updateActive();
+
+        // upstream's rule (updateActive()) picked the item that has the input without the scope. The press goes there
+        // only if it is a screen; otherwise the scope goes back on top and keeps the press, as with the switch off.
+        passed = !m_activeItem.isNull() && m_activeItem.data() != scope.data() && isPassTarget(m_activeItem.data());
+        if (!passed) {
+            m_stack.append(scope);
+            updateActive();
+            changed = m_activeItem.data() != scope.data();  // false unless the scope can't hold the input any more
+        }
+    }
+
+    // after the lock: a handler of activeItemChanged or keyPassedThrough may well call takeControl() or
+    // releaseControl() (see updateActive())
+    notifyActiveChanged(changed);
+    // not passed: the item behind is no screen, a handler of activeItemChanged gave the input back to the scope, or the
+    // scope is gone
+    if (!passed || scope.isNull() || m_activeItem.isNull() || m_activeItem.data() == scope.data()) {
+        return;
+    }
+    qCInfo(lcInput()) << "Key" << mappedKey << "passed through" << scope.data() << "to" << m_activeItem.data();
+    emit keyPassedThrough(scope.data(), mappedKey);
+}
+
 QObject* InputController::qmlInstance(QQmlEngine* engine, QJSEngine* scriptEngine) {
     Q_UNUSED(scriptEngine);
 
@@ -357,6 +447,9 @@ bool InputController::eventFilter(QObject* obj, QEvent* event) {
                     owner = m_activeItem.isNull() ? m_baseOwner : m_activeItem;
                 }
             } else {
+                // madalone (v1.7.1): "Buttons pass through": a registered key of the screensaver goes to the screen
+                // behind it, which becomes the active item here (setPassThroughKeys())
+                passKeyThrough(key, mappedKey);
                 owner = m_activeItem.isNull() ? m_baseOwner : m_activeItem;
                 m_keyOwner[key] = owner;
             }

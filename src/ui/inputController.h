@@ -1,5 +1,6 @@
 // Copyright (c) 2022-2023 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
-// Copyright (c) 2026 madalone. touchDetected signal (idle timer, phantom-wake suppressor); dropPendingKeys().
+// Copyright (c) 2026 madalone. touchDetected signal (idle timer, phantom-wake suppressor); dropPendingKeys();
+// setPassThroughKeys() ("Buttons pass through").
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -9,6 +10,7 @@
 #include <QPointer>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
+#include <QSet>
 #include <QTimer>
 #include <QVector>
 
@@ -86,6 +88,17 @@ class InputController : public QQuickItem {
     // release of a press it saw; its Qt event still goes to the focused control. Without this call the repeats and
     // the release of a destroyed owner's keys go to the item in front.
     Q_INVOKABLE void dropPendingKeys(QObject* owner);
+    // madalone (v1.7.1): "Buttons pass through". The screensaver registers its scope, the keys that pass
+    // (src/ui/screensaverInputPolicy.h decides which) and the targets, the screens that may get them (main.qml: the
+    // home screen and an entity's own screen), when it opens, and again when the targets change; an empty list clears
+    // that scope's registration, and so does the scope going away. A press of such a key (not an auto-repeat) while the
+    // scope is the active item is handed to the item behind it before any handler sees it: the scope leaves the stack,
+    // updateActive() picks the new active item, keyPassedThrough(scope, key) tells the scope to close, and the press
+    // goes out once (keyPressed, keyPressedFor) with the new active item as its owner, which then also gets the repeats
+    // and the release. Every handler sees an ordinary press of the screen behind. The press stays with the scope, as
+    // before, when that item is none or is not itself one of the targets: a dialog, a menu or a sheet left open under
+    // the screensaver never gets it.
+    Q_INVOKABLE void setPassThroughKeys(QObject* scope, const QStringList& keys, const QVariantList& targets);
 
     static QObject* qmlInstance(QQmlEngine* engine, QJSEngine* scriptEngine);
 
@@ -96,6 +109,9 @@ class InputController : public QQuickItem {
     void keyReleased(QString key);
     void touchDetected();  // madalone: press on the touch screen
     void keyReleasedFor(QObject* owner, QString key);
+    // madalone (v1.7.1): a press of a registered key was handed past scope (setPassThroughKeys()); emitted after the
+    // active item changed and before the press goes out
+    void keyPassedThrough(QObject* scope, QString key);
     void activeItemChanged();
     void keypadActiveChanged();
     // touch input is discarded from now on, its releases included (low power, suspend, blocked input): a touch that
@@ -121,6 +137,8 @@ class InputController : public QQuickItem {
     void emitKeyRelease(int key, const QString& mappedKey);
     void cancelDeferredRelease(int key);
     void setKeypadActive(bool active);
+    void passKeyThrough(int key, const QString& mappedKey);
+    bool isPassTarget(QObject* owner) const;
 
     QMutex m_mutex;
 
@@ -133,6 +151,10 @@ class InputController : public QQuickItem {
     QVector<QPointer<QObject>>    m_stack;
     QHash<int, QPointer<QObject>> m_keyOwner;
     QHash<int, QTimer*>           m_deferredRelease;
+    QPointer<QObject>             m_passScope;  // madalone (v1.7.1): setPassThroughKeys()
+    QSet<int>                     m_passKeys;
+    QVector<QPointer<QQuickItem>> m_passTargets;
+    QStringList                   m_passKeysLogged;  // the last key list logged, to log only a change
 
     bool m_blockInput = false;
     bool m_keypadActive = false;

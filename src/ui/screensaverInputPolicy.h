@@ -73,6 +73,38 @@ inline QString keyAction(const QString& theme, const QString& key, bool dpadInte
 }
 
 /**
+ * Settings → Screensaver → "Buttons pass through" and its three keys (madalone, v1.7.1): whether a key that closes the
+ * screensaver also does its job on the screen behind it. POWER, BACK and HOME pass only with their own switch on: a
+ * press meant only to close the screensaver would otherwise turn the activity off or leave the screen.
+ */
+struct KeyPassThrough {
+    bool enabled = false;  // "Buttons pass through"
+    bool power = false;    // "Power"
+    bool back = false;     // "Back"
+    bool home = false;     // "Home"
+};
+
+/**
+ * keyAction() with "Buttons pass through": a key that would "close" the screensaver is "pass" while the switch is on,
+ * POWER, BACK and HOME only with their own switch on too. Matrix's steering keys and OK keep "steer" / "ok" while DPAD
+ * interactive is on. A "pass" key is handed to the screen behind at its press (InputController::setPassThroughKeys(),
+ * ChargingScreen.qml registers them when it opens): that screen gets the press, the repeats and the release as if the
+ * screensaver were not there, and the screensaver closes. A "pass" key that reaches the screensaver all the same
+ * (nothing behind it to take the key) closes it on its release, as "close" does.
+ */
+inline QString keyAction(const QString& theme, const QString& key, bool dpadInteractive, const KeyPassThrough& pass) {
+    const QString action = keyAction(theme, key, dpadInteractive);
+    if (action != QLatin1String("close") || !pass.enabled) {
+        return action;
+    }
+    if ((key == QLatin1String("POWER") && !pass.power) || (key == QLatin1String("BACK") && !pass.back) ||
+        (key == QLatin1String("HOME") && !pass.home)) {
+        return action;
+    }
+    return QStringLiteral("pass");
+}
+
+/**
  * The direction the screensaver opens with ("" for none): Matrix only, with "Remember direction" on, one of the two
  * ways to steer on (DPAD interactive, Touch directions) and "Auto-rotate" off. Up to v1.6.4 every theme got it, and TV
  * Static flashed when it opened.

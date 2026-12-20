@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QQmlEngine>
 #include <QVariantMap>
@@ -112,6 +113,11 @@ class MockScreensaverConfig : public QObject {
     Q_PROPERTY(int closeOnWake READ closeOnWake WRITE setCloseOnWake NOTIFY closeOnWakeChanged)
     // v1.6.5: "Undock delay", through the same rule as the real class (ui::undockCloseMs, screensaverClosePolicy.h)
     Q_PROPERTY(int undockCloseMs READ undockCloseMs WRITE setUndockCloseMs NOTIFY undockCloseMsChanged)
+    // madalone (v1.7.1): "Buttons pass through" and its keys "Power", "Back" and "Home"
+    Q_PROPERTY(bool buttonsPassThrough READ buttonsPassThrough WRITE setButtonsPassThrough NOTIFY buttonsPassThroughChanged)
+    Q_PROPERTY(bool passThroughPower READ passThroughPower WRITE setPassThroughPower NOTIFY passThroughPowerChanged)
+    Q_PROPERTY(bool passThroughBack READ passThroughBack WRITE setPassThroughBack NOTIFY passThroughBackChanged)
+    Q_PROPERTY(bool passThroughHome READ passThroughHome WRITE setPassThroughHome NOTIFY passThroughHomeChanged)
     Q_PROPERTY(bool idleEnabled READ idleEnabled WRITE setIdleEnabled NOTIFY idleEnabledChanged)
     Q_PROPERTY(int idleTimeout READ idleTimeout WRITE setIdleTimeout NOTIFY idleTimeoutChanged)
     Q_PROPERTY(bool dpadEnabled READ dpadEnabled WRITE setDpadEnabled NOTIFY dpadEnabledChanged)
@@ -377,18 +383,36 @@ class MockScreensaverConfig : public QObject {
     Q_INVOKABLE void cancelWakeClose() {}
     bool wakeByTouch{false};
     int  screensaverTouches{0};
+    // v1.7.1: ChargingScreen.qml reports each key that passed through it; reopensOnWake() above reads the time, as the
+    // real class does, and the tests read the count
+    Q_INVOKABLE void notePassedKey() {
+        ++passedKeys;
+        m_sincePassedKey.start();
+    }
+    Q_INVOKABLE int passedKeyCount() const { return passedKeys; }
+    int           passedKeys{0};
+    QElapsedTimer m_sincePassedKey;
     Q_INVOKABLE bool closesOnChargerLoss(bool loaded) const {
         return uc::ui::closesOnChargerLoss(static_cast<uc::ui::CloseOnWake>(m_closeOnWake), loaded);
     }
     // v1.6.5: the rule of ScreensaverConfig::reopensOnWake (main.qml's wake handler), without its log line
     Q_INVOKABLE bool reopensOnWake(bool fromIdle, bool charging, bool onCharger, bool undockPending) const {
-        return uc::ui::reopensOnWake(fromIdle, charging, onCharger, undockPending);
+        const bool afterPassedKey =
+            uc::ui::wakeAfterPassedKey(m_sincePassedKey.isValid() ? m_sincePassedKey.elapsed() : -1);
+        return uc::ui::reopensOnWake(fromIdle, charging, onCharger, undockPending) && !afterPassedKey;
     }
     // ScreensaverConfig::matrixLoaded / loneTapAction (v1.6.5) through the same header (src/ui/screensaverInputPolicy.h)
     bool matrixLoaded() const { return uc::ui::loadsMatrix(m_theme); }
     Q_INVOKABLE QString loneTapAction() const { return uc::ui::loneTapAction(m_theme, m_tvStaticFlashOnTap); }
     // ScreensaverConfig::keyAction / keyDirection / directionToRestore (v1.6.5), the same header
-    Q_INVOKABLE QString keyAction(const QString &key) const { return uc::ui::keyAction(m_theme, key, m_dpadEnabled); }
+    Q_INVOKABLE QString keyAction(const QString &key) const {
+        uc::ui::KeyPassThrough pass;
+        pass.enabled = m_buttonsPassThrough;
+        pass.power = m_passThroughPower;
+        pass.back = m_passThroughBack;
+        pass.home = m_passThroughHome;
+        return uc::ui::keyAction(m_theme, key, m_dpadEnabled, pass);
+    }
     Q_INVOKABLE QString keyDirection(const QString &key) const { return uc::ui::keyDirection(key); }
     Q_INVOKABLE QString directionToRestore() const {
         return uc::ui::directionToRestore(m_theme, m_dpadPersist, m_dpadEnabled, m_tapDirection, m_gravityMode,
@@ -398,6 +422,14 @@ class MockScreensaverConfig : public QObject {
     Q_INVOKABLE QVariantMap touchbarSteps(int remainder, int travel) const {
         return uc::ui::touchbarStepsMap(remainder, travel);
     }
+    bool buttonsPassThrough() const { return m_buttonsPassThrough; }
+    void setButtonsPassThrough(bool v) { if (m_buttonsPassThrough == v) return; m_buttonsPassThrough = v; emit buttonsPassThroughChanged(); }
+    bool passThroughPower() const { return m_passThroughPower; }
+    void setPassThroughPower(bool v) { if (m_passThroughPower == v) return; m_passThroughPower = v; emit passThroughPowerChanged(); }
+    bool passThroughBack() const { return m_passThroughBack; }
+    void setPassThroughBack(bool v) { if (m_passThroughBack == v) return; m_passThroughBack = v; emit passThroughBackChanged(); }
+    bool passThroughHome() const { return m_passThroughHome; }
+    void setPassThroughHome(bool v) { if (m_passThroughHome == v) return; m_passThroughHome = v; emit passThroughHomeChanged(); }
     bool idleEnabled() const { return m_idleEnabled; }
     void setIdleEnabled(bool v) { if (m_idleEnabled == v) return; m_idleEnabled = v; emit idleEnabledChanged(); }
     int idleTimeout() const { return m_idleTimeout; }
@@ -489,6 +521,8 @@ class MockScreensaverConfig : public QObject {
     bool showBattery() const { return m_showBattery; }
 
     Q_INVOKABLE void resetDefaults() {
+        passedKeys = 0;              // v1.7.1: a passed key of an earlier test doesn't hold back a wake
+        m_sincePassedKey.invalidate();
         setTheme("matrix");
         setShowClock(false);
         setClockDockedOnly(false);
@@ -580,6 +614,10 @@ class MockScreensaverConfig : public QObject {
         setTapToClose(true);
         setCloseOnWake(0);
         setUndockCloseMs(uc::ui::kUndockCloseMsDefault);
+        setButtonsPassThrough(false);
+        setPassThroughPower(false);
+        setPassThroughBack(false);
+        setPassThroughHome(false);
         setIdleEnabled(false);
         setIdleTimeout(45);
         setDpadEnabled(true);
@@ -718,6 +756,10 @@ class MockScreensaverConfig : public QObject {
     void closeOnWakeChanged();
     void wakeCloseRequested();
     void undockCloseMsChanged();
+    void buttonsPassThroughChanged();
+    void passThroughPowerChanged();
+    void passThroughBackChanged();
+    void passThroughHomeChanged();
     void idleEnabledChanged();
     void idleTimeoutChanged();
     void dpadEnabledChanged();
@@ -860,6 +902,10 @@ class MockScreensaverConfig : public QObject {
     bool m_tapToClose{true};
     int m_closeOnWake{0};
     int m_undockCloseMs{uc::ui::kUndockCloseMsDefault};
+    bool m_buttonsPassThrough{false};
+    bool m_passThroughPower{false};
+    bool m_passThroughBack{false};
+    bool m_passThroughHome{false};
     bool m_idleEnabled{false};
     int m_idleTimeout{45};
     bool m_dpadEnabled{true};

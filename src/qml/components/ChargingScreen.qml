@@ -55,6 +55,11 @@ Popup {
     // to the page behind the screensaver. Take the input back whenever the container ends up in front
     // while the screensaver is open: the guard help-overlay/Base.qml uses for the tips. Set by main.qml.
     property Item hostContainer: null
+    // madalone (v1.7.1): the screens a "Buttons pass through" key may go to (main.qml's passThroughScreens(): the home
+    // screen, an entity's own screen), never a dialog, menu or sheet left open under the screensaver
+    // (setPassThroughKeys()). Registered again when they change while the screensaver is open.
+    property var passTargets: []
+    onPassTargetsChanged: if (chargingScreenRoot.opened) chargingScreenRoot._registerPassThroughKeys()
 
     function reclaimInput() {
         if (chargingScreenRoot.opened && hostContainer && ui.inputController.activeItem === hostContainer) {
@@ -69,6 +74,15 @@ Popup {
         // input controller
         function onActiveItemChanged() {
             Qt.callLater(chargingScreenRoot.reclaimInput);
+        }
+
+        // madalone (v1.7.1): a key of _registerPassThroughKeys() went to the screen behind; close at once, so that
+        // reclaimInput() (deferred, and only while opened) doesn't take the input back
+        function onKeyPassedThrough(scope, key) {
+            if (scope === buttonNavigation.scope) {
+                ScreensaverConfig.notePassedKey();   // a wake just after it doesn't open the screensaver again
+                chargingScreenRoot.close();
+            }
         }
     }
 
@@ -343,6 +357,7 @@ Popup {
         // fired on any remote button. onLoaded re-calls takeControl() as
         // belt-and-suspenders; pushing twice with the same scope is a no-op.
         buttonNavigation.takeControl();
+        chargingScreenRoot._registerPassThroughKeys();
         if (themeLoader.item) {
             if (themeLoader.item.hasOwnProperty("isClosing")) themeLoader.item.isClosing = false;
             if (themeLoader.item.hasOwnProperty("displayOff")) themeLoader.item.displayOff = chargingScreenRoot.displayOff;
@@ -367,6 +382,7 @@ Popup {
         // madalone (v1.6.5): the keys it still has down got their press here. main.qml destroys this popup right
         // after this signal, and InputController would then send their repeats and their release to the page behind.
         if (buttonNavigation) ui.inputController.dropPendingKeys(buttonNavigation.scope);
+        if (buttonNavigation) ui.inputController.setPassThroughKeys(buttonNavigation.scope, [], []);
         if (buttonNavigation) buttonNavigation.releaseControl();
         console.info("Charging screen closed, back to", ui.inputController.activeItem);
     }
@@ -392,6 +408,23 @@ Popup {
     // keys and OK never close it themselves). onClosed then hands the keys it still has down to InputController's
     // dropPendingKeys(), and the page behind acts on neither their repeats nor their release.
     property var _closeOnRelease: ({})
+
+    // madalone (v1.7.1): "Buttons pass through" (Settings → Screensaver → General behavior). A key whose keyAction() is
+    // "pass" goes to the screen behind at its press: InputController hands it over before any handler sees it
+    // (setPassThroughKeys()), so that screen gets the press, the repeats and the release as if the screensaver were not
+    // there, and onKeyPassedThrough above closes the screensaver. Such a key reaches pressKey() only when the item
+    // behind is no screen (a dialog, a menu, a sheet, or nothing: passTargets); it then closes on its release, like
+    // "close".
+    // Registered when the screensaver opens (the settings can't change while it shows) and again when passTargets
+    // changes while it is open (a screen opened or closed behind it); onClosed clears it.
+    function _registerPassThroughKeys() {
+        var keys = [];
+        var all = Object.keys(buttonNavigation.defaultConfig);
+        for (var i = 0; i < all.length; ++i) {
+            if (ScreensaverConfig.keyAction(all[i]) === "pass") keys.push(all[i]);
+        }
+        ui.inputController.setPassThroughKeys(buttonNavigation.scope, keys, chargingScreenRoot.passTargets);
+    }
 
     function pressKey(key) {
         var action = ScreensaverConfig.keyAction(key);

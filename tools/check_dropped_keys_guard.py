@@ -38,13 +38,50 @@ named at once. It checks:
     `if (buttonNavigation) ui.inputController.dropPendingKeys(buttonNavigation.scope);`. The order of the two is not
     checked: the keys stay the popup's until it is destroyed, so the drop works before or after it.
 
+Since v1.7.1, "Buttons pass through" (Settings → Screensaver): the screensaver registers the keys that pass, and the
+screens a key may go to (main.qml's passThroughScreens(): the home screen and an entity's own screen, whose file
+upstream keeps under .../deviceclass/), with InputController::setPassThroughKeys() when it opens. A fresh press of such
+a key while it is in front is handed to the screen behind before any handler sees it (passKeyThrough(), called in
+eventFilter()'s KeyPress branch), but only when the item upstream's updateActive() then picks IS one of those screens:
+a dialog left open under the screensaver (the power-off dialog, "… is not responding — Try again"), a sheet in a
+screen container (the page menu: OK on a revealed delete deletes the page) or a menu nested in a screen never gets
+it. The check also looks for:
+
+  - src/ui/inputController.h: `Q_INVOKABLE void setPassThroughKeys(QObject* scope, const QStringList& keys, const
+    QVariantList& targets);` in the public part, and the signal `void keyPassedThrough(QObject* scope, QString key);`;
+  - src/ui/inputController.cpp: the KeyPress branch calls `passKeyThrough(key, mappedKey);` in the fresh-press part of
+    `if (keyEvent->isAutoRepeat()) {` (its `} else {`), before that part's
+    `owner = m_activeItem.isNull() ? m_baseOwner : m_activeItem;`; passKeyThrough() returns at once unless the scope is
+    in front (`m_activeItem.data() != scope.data()`), takes the scope off the stack under the lock
+    (`m_stack.removeAt(index);`, `changed = updateActive();`), asks `isPassTarget(m_activeItem.data())` and otherwise
+    puts it back (`m_stack.append(scope);`), and only after the lock's block runs `notifyActiveChanged(changed);`, the
+    `if (!passed` return and `emit keyPassedThrough(scope.data(), mappedKey);` (a handler of either may call
+    takeControl(); under the lock that hangs the UI); isPassTarget() compares the owner with each target
+    (`target.data() == owner`) and does not walk up its parents (`parentItem()`);
+  - src/qml/components/ChargingScreen.qml: onOpened calls `chargingScreenRoot._registerPassThroughKeys();`, that
+    function calls `ui.inputController.setPassThroughKeys(buttonNavigation.scope, keys,
+    chargingScreenRoot.passTargets);`, the handler `function onKeyPassedThrough(scope, key) {` notes the key
+    (`ScreensaverConfig.notePassedKey();`, before the close: a wake right after it must not open the screensaver again)
+    and closes it for its own scope, and onClosed clears the keys
+    (`if (buttonNavigation) ui.inputController.setPassThroughKeys(buttonNavigation.scope, [], []);`), and registers
+    again when the screens change (`onPassTargetsChanged: ...`);
+  - src/qml/main.qml hands the screens over as a binding
+    (`item.passTargets = Qt.binding(function() { return applicationWindow.passThroughScreens(); });`), and
+    `function passThroughScreens() {` keeps its two tests: the main container's source is `qrc:/MainContainer.qml`,
+    and a second or third container's source holds `/deviceclass/`;
+  - src/ui/entity/entityScreens.cpp (upstream) still builds the entity screen URL with `/deviceclass/`: if upstream
+    moves its screens, passThroughScreens() must follow.
+
 What it does not look at, because the two tests do: the first lines of dropPendingKeys() (a null owner and the
 controller itself are left alone), the rest of emitKeyRelease() (its fallback to the item in front for a key without
-an owner), the info line and the debug line, and what the 3 s hold of POWER does. An edit there leaves this check
-green and fails a test.
+an owner), the info line and the debug line, and what the 3 s hold of POWER does; in passKeyThrough(), which index it
+takes and the checks after the put-back (none or the scope itself as the new owner: the nothing-behind tests); where in
+onOpened the registration stands (it only stores the keys; whether the screensaver is in front is asked at each press).
+An edit there leaves this check green and fails a test.
 
 A statement counts only as live code at the start of a line, so a commented-out line is reported as missing; what
-follows the statement on its line (a comment) is not looked at. It is a text check: a reformat that breaks one of
+follows the statement on its line (a comment) is not looked at. A part of a line (`isPassTarget(...)`, the in-front
+test) is looked for in the live code only, comments cut off. It is a text check: a reformat that breaks one of
 these lines up also trips it. Then compare with the two tests and update this script.
 
 Wired into CI as the fast job "dropped-keys-guard" in .github/workflows/test.yml.
@@ -67,7 +104,9 @@ from pathlib import Path
 HEADER = "src/ui/inputController.h"
 SOURCE = "src/ui/inputController.cpp"
 POPUP = "src/qml/components/ChargingScreen.qml"
-FILES = (HEADER, SOURCE, POPUP)
+MAIN = "src/qml/main.qml"
+SCREENS = "src/ui/entity/entityScreens.cpp"
+FILES = (HEADER, SOURCE, POPUP, MAIN, SCREENS)
 
 DECLARATION = "Q_INVOKABLE void dropPendingKeys(QObject* owner);"
 METHOD = "void InputController::dropPendingKeys(QObject* owner) {"
@@ -88,6 +127,43 @@ UPSTREAM_RELEASE = "emit keyReleasedFor(owner.data(), mappedKey);"
 UPSTREAM_INTERVAL = "timer->setInterval(150);"
 DROP_CALL = "if (buttonNavigation) ui.inputController.dropPendingKeys(buttonNavigation.scope);"
 GIVE_BACK = "if (buttonNavigation) buttonNavigation.releaseControl();"
+
+# v1.7.1, "Buttons pass through"
+PASS_DECL = ("Q_INVOKABLE void setPassThroughKeys(QObject* scope, const QStringList& keys, "
+             "const QVariantList& targets);")
+PASS_SIGNAL = "void keyPassedThrough(QObject* scope, QString key);"
+PASS_METHOD = "void InputController::passKeyThrough(int key, const QString& mappedKey) {"
+PASS_CALL = "passKeyThrough(key, mappedKey);"
+REPEAT_IF = "if (keyEvent->isAutoRepeat()) {"
+FRESH_OWNER = "owner = m_activeItem.isNull() ? m_baseOwner : m_activeItem;"
+REPEAT_OWNER = "owner = m_keyOwner.value(key);"
+PASS_IN_FRONT = "m_activeItem.data() != scope.data()"
+PASS_LOCK = "QMutexLocker lock(&m_mutex);"
+PASS_REMOVE = "m_stack.removeAt(index);"
+PASS_UPDATE = "changed = updateActive();"
+PASS_TARGET = "isPassTarget(m_activeItem.data())"
+PASS_PUT_BACK = "m_stack.append(scope);"
+PASS_NOTIFY = "notifyActiveChanged(changed);"
+PASS_NOT_PASSED = "if (!passed"
+PASS_EMIT = "emit keyPassedThrough(scope.data(), mappedKey);"
+PASS_TARGET_FN = "bool InputController::isPassTarget(QObject* owner) const {"
+PASS_EXACT = "target.data() == owner"
+PASS_WALK = "parentItem()"
+PASS_OPEN = "chargingScreenRoot._registerPassThroughKeys();"
+TAKE_CONTROL = "buttonNavigation.takeControl();"
+PASS_REGISTER_FN = "function _registerPassThroughKeys() {"
+PASS_REGISTER = "ui.inputController.setPassThroughKeys(buttonNavigation.scope, keys, chargingScreenRoot.passTargets);"
+PASS_HANDLER = "function onKeyPassedThrough(scope, key) {"
+PASS_OWN_SCOPE = "if (scope === buttonNavigation.scope) {"
+PASS_NOTE = "ScreensaverConfig.notePassedKey();"
+PASS_CLOSE = "chargingScreenRoot.close();"
+PASS_CLEAR = "if (buttonNavigation) ui.inputController.setPassThroughKeys(buttonNavigation.scope, [], []);"
+PASS_AGAIN = "onPassTargetsChanged: if (chargingScreenRoot.opened) chargingScreenRoot._registerPassThroughKeys()"
+PASS_TARGETS = "item.passTargets = Qt.binding(function() { return applicationWindow.passThroughScreens(); });"
+PASS_SCREENS_FN = "function passThroughScreens() {"
+PASS_HOME = 'String(containerMain.source) === "qrc:/MainContainer.qml"'
+PASS_DEVICECLASS = 'indexOf("/deviceclass/") >= 0'
+SCREEN_URL = 'return QUrl(QStringLiteral("qrc:/components/entities/%1/deviceclass/%2.qml").arg(screens.directory, screen));'
 
 # an access label of a class: " public:", " private slots:", " signals:" ...
 ACCESS_LABEL = re.compile(r"^[ \t]*(public|protected|private|signals|Q_SIGNALS)(?:[ \t]+(?:slots|Q_SLOTS))?[ \t]*:",
@@ -122,7 +198,38 @@ def block_of(text: str, opening: str) -> str:
     return block_after(text, at) if at >= 0 else ""
 
 
+def live(text: str) -> str:
+    """`text` with every `//` comment cut off its line, for parts of a line looked for anywhere in it."""
+    return "\n".join(line.split("//", 1)[0] for line in text.split("\n"))
+
+
 def check_header(text: str) -> list:
+    return check_drop_declaration(text) + check_pass_declarations(text)
+
+
+def public_section(text: str, at: int) -> str:
+    section = "no access label"
+    for label in ACCESS_LABEL.finditer(text, 0, at):
+        section = label.group(1)
+    return section
+
+
+def check_pass_declarations(text: str) -> list:
+    errors = []
+    at = line_pos(text, PASS_DECL)
+    if at < 0:
+        errors.append(f"{HEADER}: no `{PASS_DECL}` (v1.7.1): the screensaver can't register the keys of \"Buttons "
+                      f"pass through\", and they only close it again.")
+    elif public_section(text, at) != "public":
+        errors.append(f"{HEADER}: `{PASS_DECL}` is not in the public part of the class: QML does not see it, and "
+                      f"\"Buttons pass through\" does nothing.")
+    if line_pos(text, PASS_SIGNAL) < 0:
+        errors.append(f"{HEADER}: no signal `{PASS_SIGNAL}` (v1.7.1): the screensaver no longer closes when a key "
+                      f"passes, and stays in front of the screen that got it.")
+    return errors
+
+
+def check_drop_declaration(text: str) -> list:
     at = line_pos(text, DECLARATION)
     if at < 0:
         if line_pos(text, DECLARATION.replace("Q_INVOKABLE ", "")) >= 0:
@@ -201,6 +308,83 @@ def check_source(text: str) -> list:
             errors.append(f"{SOURCE}: upstream's `{stmt}` is gone from emitKeyRelease(): the release of a dropped "
                           f"key must take its mark and go out with the controller as its owner. Look at "
                           f"dropPendingKeys() again.")
+    return errors + check_pass_source(text, key_press)
+
+
+def fresh_press_part(key_press: str) -> str:
+    """The `} else {` part of the KeyPress branch's `if (keyEvent->isAutoRepeat()) {`: a press that is no repeat."""
+    if_at = line_pos(key_press, REPEAT_IF)
+    if if_at < 0:
+        return ""
+    repeat_part = block_after(key_press, if_at)
+    rest = key_press[if_at + len(repeat_part):]
+    m = re.match(r"\s*else\s*\{", rest)
+    return block_after(rest, 0) if m else ""
+
+
+def check_pass_source(text: str, key_press: str) -> list:
+    errors = []
+    if key_press:
+        fresh = fresh_press_part(key_press)
+        call_at = line_pos(fresh, PASS_CALL) if fresh else -1
+        owner_at = line_pos(fresh, FRESH_OWNER) if fresh else -1
+        if line_pos(key_press, PASS_CALL) < 0:
+            errors.append(f"{SOURCE}: the KeyPress branch lost `{PASS_CALL}` (v1.7.1): \"Buttons pass through\" "
+                          f"does nothing, every key only closes the screensaver again.")
+        elif call_at < 0:
+            errors.append(f"{SOURCE}: `{PASS_CALL}` must stand in the `}} else {{` part of `{REPEAT_IF}`, for a fresh "
+                          f"press only: in the auto-repeat part a fresh press is never handed on, and a repeat of a "
+                          f"key the screensaver got would be.")
+        elif owner_at < 0 or call_at > owner_at:
+            errors.append(f"{SOURCE}: `{PASS_CALL}` must come before that part's `{FRESH_OWNER}`: the owner would "
+                          f"still be the screensaver, which keeps the press, and its repeats and release follow it.")
+
+    method = block_of(text, PASS_METHOD)
+    if not method:
+        errors.append(f"{SOURCE}: no `{PASS_METHOD}` (v1.7.1).")
+        return errors
+    lock_at = line_pos(method, PASS_LOCK)
+    if PASS_IN_FRONT not in live(method[:lock_at if lock_at >= 0 else len(method)]):
+        errors.append(f"{SOURCE}: passKeyThrough() no longer returns at once unless the screensaver is in front "
+                      f"(`{PASS_IN_FRONT}`): a key pressed on a dialog over the screensaver would close the "
+                      f"screensaver under it.")
+    scope_open = method.rfind("{", 0, lock_at) if lock_at >= 0 else -1
+    locked = block_after(method, scope_open) if scope_open >= 0 else ""
+    if not locked:
+        errors.append(f"{SOURCE}: passKeyThrough() lost `{PASS_LOCK}` in a block of its own: it changes the stack "
+                      f"that takeControl() and releaseControl() change from other threads' callers.")
+        return errors
+    locked_end = scope_open + len(locked)
+    for stmt, why in ((PASS_REMOVE, "the screensaver stays on the stack and in front"),
+                      (PASS_UPDATE, "the active item does not change, and the key goes to the screensaver"),
+                      (PASS_PUT_BACK, "a key that may not pass leaves the screensaver off the stack")):
+        if line_pos(locked, stmt) < 0:
+            errors.append(f"{SOURCE}: passKeyThrough() lost `{stmt}` under the lock: {why}.")
+    if PASS_TARGET not in live(locked):
+        errors.append(f"{SOURCE}: passKeyThrough() no longer asks `{PASS_TARGET}` under the lock: a dialog left open "
+                      f"under the screensaver (the power-off dialog, \"Try again\") would get the key, and one OK "
+                      f"acts there unseen.")
+    notify_at = line_pos(method, PASS_NOTIFY)
+    not_passed_at = line_pos(method, PASS_NOT_PASSED, locked_end)  # the one after the lock (the put-back has one too)
+    emit_at = line_pos(method, PASS_EMIT)
+    for stmt, at, why in ((PASS_NOTIFY, notify_at, "the screen behind is not told it has the input"),
+                          (PASS_EMIT, emit_at, "the screensaver is not told to close")):
+        if at < 0:
+            errors.append(f"{SOURCE}: passKeyThrough() lost `{stmt}`: {why}.")
+        elif at < locked_end:
+            errors.append(f"{SOURCE}: passKeyThrough() runs `{stmt}` under the lock: a handler that calls "
+                          f"takeControl() or releaseControl() then hangs the UI.")
+    if emit_at >= 0 and (not_passed_at < 0 or not_passed_at > emit_at):
+        errors.append(f"{SOURCE}: passKeyThrough() lost the `{PASS_NOT_PASSED}` return before `{PASS_EMIT}`: a key "
+                      f"that stayed with the screensaver (a dialog behind) would close it all the same.")
+    target_fn = block_of(text, PASS_TARGET_FN)
+    if not target_fn or PASS_EXACT not in live(target_fn):
+        errors.append(f"{SOURCE}: no `{PASS_TARGET_FN}` that compares the owner with each target (`{PASS_EXACT}`): "
+                      f"the screens main.qml names are no longer the ones a key may go to.")
+    elif PASS_WALK in live(target_fn):
+        errors.append(f"{SOURCE}: isPassTarget() walks up the parents (`{PASS_WALK}`): a menu or sheet nested in a "
+                      f"screen (the page menu: OK on a revealed delete deletes the page) would get the key. Only the "
+                      f"screens themselves are targets.")
     return errors
 
 
@@ -211,18 +395,79 @@ def check_popup(text: str) -> list:
         if line_pos(block, GIVE_BACK) >= 0:
             closed = block
             break
+    errors = []
     if not closed:
-        return [f"{POPUP}: no onClosed with `{GIVE_BACK}` any more: check by hand that the keys still down are "
-                f"dropped where the screensaver gives the input back."]
-    if line_pos(closed, DROP_CALL) < 0:
-        return [f"{POPUP}: onClosed lost `{DROP_CALL}` (v1.6.5): the page behind gets the repeats and the release "
-                f"of a key that was down when the screensaver closed."]
+        errors.append(f"{POPUP}: no onClosed with `{GIVE_BACK}` any more: check by hand that the keys still down are "
+                      f"dropped where the screensaver gives the input back.")
+    elif line_pos(closed, DROP_CALL) < 0:
+        errors.append(f"{POPUP}: onClosed lost `{DROP_CALL}` (v1.6.5): the page behind gets the repeats and the "
+                      f"release of a key that was down when the screensaver closed.")
+    return errors + check_pass_popup(text, closed)
+
+
+def check_pass_popup(text: str, closed: str) -> list:
+    errors = []
+    opened = ""
+    for m in re.finditer(r"^[ \t]*onOpened:\s*\{", text, re.MULTILINE):
+        block = block_after(text, m.start())
+        if line_pos(block, TAKE_CONTROL) >= 0:
+            opened = block
+            break
+    if not opened or line_pos(opened, PASS_OPEN) < 0:
+        errors.append(f"{POPUP}: onOpened lost `{PASS_OPEN}` (v1.7.1): the keys of \"Buttons pass through\" are "
+                      f"never registered, and only close it.")
+    if line_pos(block_of(text, PASS_REGISTER_FN), PASS_REGISTER) < 0:
+        errors.append(f"{POPUP}: `{PASS_REGISTER_FN}` lost `{PASS_REGISTER}` (v1.7.1): no key passes, or every one "
+                      f"goes to whatever is behind, dialogs included.")
+    handler = block_of(text, PASS_HANDLER)
+    own = block_of(handler, PASS_OWN_SCOPE) if handler else ""
+    note_at = line_pos(own, PASS_NOTE) if own else -1
+    close_at = line_pos(own, PASS_CLOSE) if own else -1
+    if close_at < 0:
+        errors.append(f"{POPUP}: no `{PASS_HANDLER}` that runs `{PASS_CLOSE}` under `{PASS_OWN_SCOPE}` (v1.7.1): the "
+                      f"screensaver stays in front of the screen that got the key.")
+    elif note_at < 0 or note_at > close_at:
+        errors.append(f"{POPUP}: `{PASS_HANDLER}` must run `{PASS_NOTE}` before `{PASS_CLOSE}` (v1.7.1): on the "
+                      f"charger a wake right after the key opens the screensaver again.")
+    if line_pos(closed, PASS_CLEAR) < 0:
+        errors.append(f"{POPUP}: onClosed lost `{PASS_CLEAR}` (v1.7.1): the keys stay registered for a screensaver "
+                      f"that is gone.")
+    if line_pos(text, PASS_AGAIN) < 0:
+        errors.append(f"{POPUP}: no `{PASS_AGAIN}` (v1.7.1): a screen opened or closed behind the open screensaver "
+                      f"is not registered again, and a key goes by the old list.")
+    return errors
+
+
+def check_main(text: str) -> list:
+    errors = []
+    if line_pos(text, PASS_TARGETS) < 0:
+        errors.append(f"{MAIN}: the screensaver's Loader no longer sets `{PASS_TARGETS}` (v1.7.1): no screen is a "
+                      f"target, and \"Buttons pass through\" passes nothing.")
+    screens = live(block_of(text, PASS_SCREENS_FN))
+    if not screens:
+        errors.append(f"{MAIN}: no `{PASS_SCREENS_FN}` (v1.7.1): the screens a passed key may go to.")
+    else:
+        for part, why in ((PASS_HOME, "the home screen is no longer a screen, or every sheet in the main container "
+                                      "is"),
+                          (PASS_DEVICECLASS, "an entity's screen is no longer told from the page menu, the rename "
+                                             "and add sheets, Profile or Settings in the same container")):
+            if part not in screens:
+                errors.append(f"{MAIN}: passThroughScreens() lost `{part}` (v1.7.1): {why}.")
+    return errors
+
+
+def check_screens(text: str) -> list:
+    if line_pos(text, SCREEN_URL) < 0:
+        return [f"{SCREENS}: upstream's entity screen URL changed (`{SCREEN_URL}` is gone): main.qml's "
+                f"passThroughScreens() tells an entity's screen by `/deviceclass/` in that path. Make it follow the "
+                f"new layout, or no entity screen gets a passed key (or the wrong items do)."]
     return []
 
 
 def check(texts: dict) -> list:
-    """Every drift in the three files, given as {relative path: text}."""
-    return check_header(texts[HEADER]) + check_source(texts[SOURCE]) + check_popup(texts[POPUP])
+    """Every drift in the five files, given as {relative path: text}."""
+    return (check_header(texts[HEADER]) + check_source(texts[SOURCE]) + check_popup(texts[POPUP])
+            + check_main(texts[MAIN]) + check_screens(texts[SCREENS]))
 
 
 def line_index(lines: list, stmt: str, start: int = 0) -> int:
@@ -264,6 +509,22 @@ def self_test(texts: dict) -> int:
     def block_of_repeats(t: str) -> str:
         return block_of(block_of(block_of(t, FILTER), KEY_PRESS), BLOCK)
 
+    def opened_block(t: str) -> str:
+        for m in re.finditer(r"^[ \t]*onOpened:\s*\{", t, re.MULTILINE):
+            block = block_after(t, m.start())
+            if line_pos(block, TAKE_CONTROL) >= 0:
+                return block
+        raise LookupError("no onOpened with " + TAKE_CONTROL)
+
+    def inside(find_block, edit):
+        """An edit made inside one block only (a line can stand elsewhere in the file too)."""
+        def doctor(t: str) -> str:
+            block = find_block(t)
+            if not block:
+                raise LookupError("block not found")
+            return t.replace(block, edit(block), 1)
+        return doctor
+
     doctored = [
         ("the declaration is not Q_INVOKABLE", HEADER, line(DECLARATION, DECLARATION.replace("Q_INVOKABLE ", "")),
          "no longer Q_INVOKABLE"),
@@ -303,6 +564,92 @@ def self_test(texts: dict) -> int:
         ("onClosed drops nothing", POPUP, line(DROP_CALL, None), "onClosed lost"),
         ("the drop is commented out", POPUP, line(DROP_CALL, "// " + DROP_CALL), "onClosed lost"),
         ("onClosed no longer gives the input back", POPUP, line(GIVE_BACK, None), "check by hand"),
+        # v1.7.1, "Buttons pass through"
+        ("setPassThroughKeys is gone", HEADER, line(PASS_DECL, None), "no `Q_INVOKABLE void setPassThroughKeys"),
+        ("setPassThroughKeys stands under private:", HEADER, lambda t: moved(t, PASS_DECL, after="private:"),
+         "not in the public part of the class: QML does not see it, and"),
+        ("keyPassedThrough is gone", HEADER, line(PASS_SIGNAL, None), "no signal"),
+        ("the pass call is gone", SOURCE, line(PASS_CALL, None), "lost `passKeyThrough"),
+        ("the pass call is commented out", SOURCE, line(PASS_CALL, "// " + PASS_CALL), "lost `passKeyThrough"),
+        ("the pass call comes after the owner is recorded", SOURCE,
+         lambda t: moved(t, PASS_CALL, after=UPSTREAM_PRESS), "must come before that part's"),
+        ("the pass call comes after the fresh press's owner", SOURCE,
+         inside(lambda t: fresh_press_part(block_of(block_of(t, FILTER), KEY_PRESS)),
+                lambda b: moved(b, PASS_CALL, after=FRESH_OWNER)), "must come before that part's"),
+        ("the pass call also runs for repeats", SOURCE, lambda t: moved(t, PASS_CALL, before=REPEAT_OWNER),
+         "for a fresh press only"),
+        ("the pass call runs for repeats only", SOURCE, lambda t: moved(t, PASS_CALL, after=REPEAT_OWNER),
+         "for a fresh press only"),
+        ("passKeyThrough is gone", SOURCE, line(PASS_METHOD, "void InputController::passNothing(int key) {"),
+         "no `void InputController::passKeyThrough"),
+        ("passKeyThrough no longer asks whether the screensaver is in front", SOURCE,
+         inside(lambda t: block_of(t, PASS_METHOD),
+                lambda b: b.replace("m_activeItem.data() != scope.data() || ", "", 1)), "is in front"),
+        ("the in-front test only stands in a comment", SOURCE,
+         inside(lambda t: block_of(t, PASS_METHOD),
+                lambda b: b.replace("m_activeItem.data() != scope.data() || !m_passKeys.contains(key)) {",
+                                    "!m_passKeys.contains(key)) {  // was: m_activeItem.data() != scope.data()", 1)),
+         "is in front"),
+        ("passKeyThrough keeps the screensaver on the stack", SOURCE, line(PASS_REMOVE, None, after=PASS_METHOD),
+         "stays on the stack"),
+        ("passKeyThrough doesn't change the active item", SOURCE, line(PASS_UPDATE, None, after=PASS_METHOD),
+         "does not change"),
+        ("passKeyThrough hands the key to a dialog", SOURCE,
+         inside(lambda t: block_of(t, PASS_METHOD), lambda b: b.replace(" && " + PASS_TARGET, "", 1)),
+         "a dialog left open"),
+        ("the target test only stands in a comment", SOURCE,
+         inside(lambda t: block_of(t, PASS_METHOD),
+                lambda b: b.replace(" && " + PASS_TARGET + ";", ";  // && " + PASS_TARGET, 1)),
+         "a dialog left open"),
+        ("passKeyThrough no longer puts the screensaver back", SOURCE, line(PASS_PUT_BACK, None, after=PASS_METHOD),
+         "leaves the screensaver off the stack"),
+        ("passKeyThrough emits under the lock", SOURCE,
+         inside(lambda t: block_of(t, PASS_METHOD), lambda b: moved(b, PASS_EMIT, after=PASS_REMOVE)),
+         "under the lock"),
+        ("passKeyThrough tells no one the input changed", SOURCE, line(PASS_NOTIFY, None, after=PASS_METHOD),
+         "is not told it has the input"),
+        ("passKeyThrough emits for a key it kept", SOURCE,
+         inside(lambda t: block_of(t, PASS_METHOD), lambda b: b.replace("if (!passed || ", "if (", 1)),
+         "return before"),
+        ("isPassTarget takes anything nested in a screen", SOURCE,
+         inside(lambda t: block_of(t, PASS_TARGET_FN),
+                lambda b: b.replace("if (owner && target.data() == owner) {",
+                                    "if (owner && target.data() == owner) {  // and its children:\n"
+                                    "            for (auto* i = qobject_cast<QQuickItem*>(owner); i; "
+                                    "i = i->parentItem()) {}", 1)),
+         "walks up the parents"),
+        ("isPassTarget compares nothing", SOURCE,
+         inside(lambda t: block_of(t, PASS_TARGET_FN),
+                lambda b: b.replace("target.data() == owner", "target.data() != nullptr", 1)),
+         "compares the owner with each target"),
+        ("onOpened registers nothing", POPUP, line(PASS_OPEN, None), "onOpened lost"),
+        ("the registration is gone", POPUP, line(PASS_REGISTER, None), "lost `ui.inputController.setPassThroughKeys"),
+        ("the registration hands over no targets", POPUP,
+         line(PASS_REGISTER, "ui.inputController.setPassThroughKeys(buttonNavigation.scope, keys, []);"),
+         "lost `ui.inputController.setPassThroughKeys"),
+        ("a passed key doesn't close it", POPUP, line(PASS_CLOSE, None, after=PASS_HANDLER), "stays in front"),
+        ("a passed key is not noted", POPUP, line(PASS_NOTE, None, after=PASS_HANDLER), "opens the screensaver again"),
+        ("a passed key is noted after the close", POPUP,
+         inside(lambda t: block_of(t, PASS_HANDLER), lambda b: moved(b, PASS_NOTE, after=PASS_CLOSE)),
+         "opens the screensaver again"),
+        ("onClosed keeps the keys", POPUP, line(PASS_CLEAR, None), "stay registered"),
+        ("onClosed is gone, its keys with it", POPUP,
+         lambda t: re.sub(r"^([ \t]*)onClosed:(\s*\{)", r"\1onHidden:\2", t, count=1, flags=re.MULTILINE),
+         "stay registered"),
+        ("main.qml hands over no screens", MAIN, line(PASS_TARGETS, None), "passes nothing"),
+        ("the screensaver doesn't follow a screen opened behind it", POPUP, line(PASS_AGAIN, None),
+         "is not registered again"),
+        ("main.qml names no screens", MAIN, line(PASS_SCREENS_FN, "function passNothing() {"),
+         "no `function passThroughScreens"),
+        ("every sheet of the main container is a screen", MAIN,
+         inside(lambda t: block_of(t, PASS_SCREENS_FN), lambda b: b.replace(" && " + PASS_HOME, "", 1)),
+         "the home screen is no longer"),
+        ("every sheet of the second and third containers is a screen", MAIN,
+         inside(lambda t: block_of(t, PASS_SCREENS_FN),
+                lambda b: b.replace(" && String(loaders[i].source)." + PASS_DEVICECLASS, "", 1)),
+         "an entity's screen is no longer told"),
+        ("upstream moved its entity screens", SCREENS,
+         line(SCREEN_URL, SCREEN_URL.replace("/deviceclass/", "/screens/")), "entity screen URL changed"),
     ]
 
     # edits the check must accept: a comment behind a guarded line, and the two onClosed lines the other way round
@@ -313,6 +660,13 @@ def self_test(texts: dict) -> int:
         (SOURCE, line(KEYPAD, KEYPAD + "  // from the first key press on")),
         (POPUP, line(DROP_CALL, DROP_CALL + "  // before the popup is destroyed")),
         (POPUP, lambda t: moved(t, DROP_CALL, after=GIVE_BACK)),
+        (HEADER, line(PASS_DECL, PASS_DECL + "  // ChargingScreen.qml registers its keys")),
+        (SOURCE, line(PASS_CALL, PASS_CALL + "  // may change the active item")),
+        (SOURCE, line(PASS_PUT_BACK, PASS_PUT_BACK + "  // on top again")),
+        (POPUP, line(PASS_CLEAR, PASS_CLEAR + "  // nothing passes once it is gone")),
+        (POPUP, line(PASS_NOTE, PASS_NOTE + "  // before the close", after=PASS_HANDLER)),
+        (MAIN, line(PASS_TARGETS, PASS_TARGETS + "  // the screens")),
+        (SCREENS, line(SCREEN_URL, SCREEN_URL + "  // the screens' layout")),
     ]
 
     failures = []
