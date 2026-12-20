@@ -3632,11 +3632,11 @@ His test (23:07 to 23:10 CET; log in `logs/v1.6.6/autorotate2-test/devlog_202612
 
 ---
 
-## 2026-12-07 Session: the screensaver on Unfolded Circle's UI 0.88.0 (v1.7.0, unreleased)
+## 2026-12-07 Session: the screensaver on Unfolded Circle's UI 0.88.0 (v1.7.0)
 
 **Status:** merged, built for the desktop simulator and run in the test suites and the simulator on 2026-12-07; run on
 the owner's remote as test build `1.6.6-catchup1` from 2026-12-07 and committed after his device OK on 2026-12-08
-(section 7). The whole merge is in CHANGELOG "Unreleased (v1.7.0)" (developer notes) and
+(section 7). The whole merge is in CHANGELOG v1.7.0 (developer notes) and
 `docs/UPSTREAM_MERGE.md` ("Rehearsal history", 2026-12-07); the records are under `logs/catchup-0.88/` (local). This
 entry holds only what concerns the screensaver.
 
@@ -3755,10 +3755,10 @@ Test build `1.6.6-catchup1` (firmware 2.14.0, core 0.87.0), installed 2026-12-07
 
 ---
 
-## 2026-12-20 Session: UI 0.89.0, the font inside the app, the Hidden messages field (v1.7.0, unreleased)
+## 2026-12-20 Session: UI 0.89.0, the font inside the app, the Hidden messages field (v1.7.0)
 
 **Status:** on the owner's remote (firmware 2.15.0) since 2026-12-20 as test build `1.7.0-ui089f`. The merge and the
-install's side of it are in CHANGELOG "Unreleased (v1.7.0)"; this entry holds what concerns the screensaver.
+install's side of it are in CHANGELOG v1.7.0; this entry holds what concerns the screensaver.
 
 ### 1. The font
 
@@ -3795,10 +3795,10 @@ screensaver opened under it; in the simulator two more commands each. Both end t
 
 ---
 
-## 2026-12-08/20 Session: Buttons pass through and Close on wake "Lifted" (v1.7.0, unreleased)
+## 2026-12-08/20 Session: Buttons pass through and Close on wake "Lifted" (v1.7.0)
 
 **Status:** on the owner's remote since 2026-12-09 (test builds `1.7.0-passthrough1`, `1.7.0-lifted1`, `1.7.0-ui089`,
-`1.7.0-ui089f`), his OK on 2026-12-20. What a user sees and the mechanism: CHANGELOG "Unreleased (v1.7.0)". Records:
+`1.7.0-ui089f`), his OK on 2026-12-20. What a user sees and the mechanism: CHANGELOG v1.7.0. Records:
 `logs/pass-through/`.
 
 ### 1. Why

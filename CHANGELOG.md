@@ -11,11 +11,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.89.0`.
 
-## Unreleased (v1.7.1)
+## v1.7.0 — 2026-12-20 — an update keeps your settings on firmware 2.15.0; Unfolded Circle's UI 0.89.0 with web views and new widgets; buttons pass through the screensaver; Close on wake "Lifted"; Hidden messages can be typed again
 
-On top of v1.7.0 below. Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 with firmware
-2.14.0 and 2.15.0. Not tried on a remote: a button pressed on the screensaver while a dialog is open under it, Buttons
-pass through on Matrix with "DPAD interactive" on, and Lifted on a Qi pad that stops charging.
+Built on Unfolded Circle's UI 0.89.0, the UI of firmware 2.15.0 (v1.6.0 to v1.6.6: 0.84.0). Needs firmware 2.12.0 or
+newer, like v1.6.0. Checked in the tests, in the desktop simulator and on the maintainer's Remote 3 with test builds of
+this release (firmware 2.14.0 and 2.15.0).
+
+**No record of a try on a remote yet:** the slider, number, toggle and colour wheel widgets, page backgrounds, holding an
+on-screen button, the touch slider on a number, on a colour temperature or in an activity without a slider setting, "Dim
+icons when off", "Shrink paused artwork" and the HOME button of a web page; a button pressed on the screensaver while a
+dialog is open under it, Buttons pass through on Matrix with "DPAD interactive" on, and Lifted on a Qi pad that stops
+charging.
+
+### Fixed
+
+- **Installing an update keeps your settings on firmware 2.15.0.** Since that firmware an install replaces the folder
+  with this UI's settings when the download brings a folder of its own, and ours did (the sounds and a font were in
+  it): installing v1.6.6 there puts Screensaver, User interface, Touch Slider, the dock chime, our options under Power
+  Saving and "Retry commands after wakeup" back to their defaults. The sounds and the font are inside the app now.
+  Checked on a remote with firmware 2.15.0, with a first install, a restart and an install over it.
+  - Going back to v1.6.6 or older on firmware 2.15.0 still resets the settings.
+- **Hidden messages can be typed again.** From v1.6.0 to v1.6.6 a tap on the text field made the on-screen keyboard
+  open and close about twice a second, and no text could be entered. The field now moves above the keyboard, and BACK
+  or HOME closes the keyboard before it leaves the page.
+- **The touch slider works in an activity for which no slider was set up** (upstream's 0.89.0): it changes, for
+  example, the volume of the activity's media player. It did nothing there.
+- Tiles no longer stay without a name and state when the remote answers slowly after a start (upstream's 0.89.0).
+- Upstream's fix for **a black screen that no button and no touch could leave**, after closing an entity screen
+  opened on top of another screen (their 0.86.0).
+- The "Join other" button at the end of the WiFi network list is fully shown again (their 0.85.1).
 
 ### Added
 
@@ -31,8 +55,64 @@ pass through on Matrix with "DPAD interactive" on, and Lifted on a Qi pad that s
   as with Undocked. With Undocked, every wake away from the charger closes it, except one by a tap on the
   dimmed screensaver.
 
+Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list is in their entries further down
+(`v0.85.0` to `v0.89.0`). In short:
+
+- **Web views**: a web page as a tile, as a widget on an activity page, or on the whole screen, with Settings → Web
+  view for its options.
+- **Page backgrounds**: a full-screen background image for an activity or remote page, set in the web configurator.
+- **Number entities**, and **slider, number, toggle and colour wheel widgets** on activity pages (the toggle also on
+  the pages of a remote). A number can be the target of the touch slider, and so can a light's colour temperature.
+- **Holding an on-screen button of a remote repeats its command**, like a held physical button.
+- **Settings → User interface has three new rows**: "Dim icons when off" and "Shrink paused artwork" (both on by
+  default), and "Selection background": how strong the background of the selected tile or menu entry is, in five
+  steps. Upstream's default is one step weaker than before, so their lists look a little darker when selected. Our
+  own settings rows use the focus ring and look as they did.
+- **SVG icons** for custom and TV channel icons.
+- **The 0–9, # and \* icons are drawn again.** Our builds since v1.6.0 lacked them.
+- Sensors with a time stamp, a date or a duration show a readable value.
+- In the web configurator: how dark a page's background image is, whether the media widget of an activity shows its row
+  of buttons, and what HOME does on a full-screen web page (also in Settings → Web view; holding HOME always leaves
+  the page).
+- A Slovak translation and keyboard.
+
+### Changed
+
+- **A web page asked for while the screensaver shows closes the screensaver and shows the page.** That is the
+  `open` command of a web view, sent for instance by an automation. On the charger the screensaver comes back later
+  through "Run after dismissal while docked".
+- **A held on-screen button stops when the screensaver opens.** Upstream ends such a hold only when the remote goes
+  to sleep, so its command went on repeating behind the screensaver until the finger was lifted.
+- **The touch slider's two new targets leave the slider to the screensaver**, as the other four do: with a number or
+  a light's colour temperature as the target, the slider does nothing behind the screensaver, and a slide under way
+  ends when the screensaver opens.
+- **"Show offline banners" also covers the new widgets**: switched off, a widget of an unavailable device shows no
+  "… is unavailable" banner, like a tile or a button.
+- **A finger on a slider or colour wheel widget stops controlling the device when the screensaver opens over it.**
+  Upstream's widgets went on sending commands behind the screensaver until the finger was lifted.
+- A button mapped to an IR command sends a short press when it is released and repeats only while held (upstream
+  0.88.0, see their entry).
+
 ### Limits
 
+- **What the new features need from the firmware is Unfolded Circle's matter.** Their docs name some: SVG icons are
+  supported from firmware 2.13.0, the toggle widget needs 2.15.0, and the colour wheel widget and the HOME button of a
+  web page a firmware that knows them. Web views need the firmware's web view library; without it "Web view" is not in
+  the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
+- **Updates not tried with the new download:** one on firmware 2.12.0 to 2.14.0, which is expected to keep the settings as
+  every update did there (the maintainer's remote can't go back to an older firmware), and one from v1.6.6 itself on
+  firmware 2.15.0 (the installs there went from one new download to another).
+- **A web view left open under the screensaver** keeps running. A dialog of its page (an alert, a question, a login)
+  can then appear over the screensaver and take the buttons until it is answered. And if the on-screen keyboard was
+  up when the screensaver opened, OK and the d-pad pressed on the screensaver also reach the page.
+- **A web page request while the display is off**: the remote wakes the display for it, and a screensaver that shows
+  closes for the page as above. With "Suppress phantom wake-ups" on, the page does not count as activity: when its grace
+  window ends (Settings → Power Saving → Grace window after wake, 500 ms by default) the remote goes back to sleep,
+  and the screensaver may then open over the page again. So a page sent to a sleeping remote shows only that long.
+- **An open web page and the idle screensaver**: with "Idle screensaver" on, the screensaver opens over an open page
+  when the display dims, as over any other screen.
+- **The media player option `hide_volume_overlay`** (set by an integration) is now off whenever the integration's
+  options no longer carry it. Up to v1.6.6 an options update without it kept the last value.
 - **A button that passes does what it always does there**: it can also move a blind or a garage door.
 - **A press that also wakes the remote can reach the device twice.** On the maintainer's remote this happened to 1 of 38
   presses on a dark screen (a Volume down).
@@ -60,95 +140,6 @@ pass through on Matrix with "DPAD interactive" on, and Lifted on a Qi pad that s
   `test_input_controller_dropped_keys.cpp`, `test_screensaver_{input,close}_policy.cpp`, `test_screensaver_config.cpp`,
   `tst_screensaver_keys.qml`, `tst_pass_through_rows.qml`, `tst_close_on_wake_row.qml`, and `test_screen_stack.cpp` with
   the real `main.qml`. Results (local): `logs/catchup-0.89/f1_*.console`, `logs/pass-through/`.
-
-## Unreleased (v1.7.0)
-
-Built on Unfolded Circle's UI 0.89.0, the UI of firmware 2.15.0 (v1.6.6 and earlier: 0.84.0). Installs on firmware
-2.12.0 or newer, as before. Checked in the tests, in the desktop simulator and on a remote with firmware 2.14.0 and
-2.15.0. Not tried on a remote yet: the new widgets, the touch slider in an activity without a slider setting, the two
-new icon and artwork switches and the HOME button of a web page.
-
-### Added
-
-Everything Unfolded Circle added to its UI from 0.85.0 to 0.89.0. The full list is in their entries further down
-(`v0.85.0` to `v0.89.0`). In short:
-
-- **Web views**: a web page as a tile, as a widget on an activity page, or on the whole screen, with Settings → Web
-  view for its options.
-- **Page backgrounds**: a full-screen background image for an activity or remote page, set in the web configurator.
-- **Number entities**, and **slider, number, toggle and colour wheel widgets** on activity pages (the toggle also on
-  the pages of a remote). A number can be the target of the touch slider, and so can a light's colour temperature.
-- **Holding an on-screen button of a remote repeats its command**, like a held physical button.
-- **Settings → User interface has three new rows**: "Dim icons when off" and "Shrink paused artwork" (both on by
-  default), and "Selection background": how strong the background of the selected tile or menu entry is, in five
-  steps. Upstream's default is one step weaker than before, so their lists look a little
-  darker when selected. Our own settings rows use the focus ring and look as they did.
-- **SVG icons** for custom and TV channel icons.
-- **The 0–9, # and \* icons are drawn again.** Our builds since v1.6.0 lacked them.
-- Sensors with a time stamp, a date or a duration show a readable value.
-- In the web configurator: how dark a page's background image is, whether the media widget of an activity shows its row
-  of buttons, and what HOME does on a full-screen web page (also in Settings → Web view; holding HOME always leaves
-  the page).
-- A Slovak translation and keyboard.
-
-### Changed
-
-- **A web page asked for while the screensaver shows closes the screensaver and shows the page.** That is the
-  `open` command of a web view, sent for instance by an automation. On the charger the screensaver comes back later
-  through "Run after dismissal while docked".
-- **A held on-screen button stops when the screensaver opens.** Upstream ends such a hold only when the remote goes
-  to sleep, so its command went on repeating behind the screensaver until the finger was lifted.
-- **The touch slider's two new targets leave the slider to the screensaver**, as the other four do: with a number or
-  a light's colour temperature as the target, the slider does nothing behind the screensaver, and a slide under way
-  ends when the screensaver opens.
-- **"Show offline banners" also covers the new widgets**: switched off, a widget of an unavailable device shows no
-  "… is unavailable" banner, like a tile or a button.
-- **A finger on a slider or colour wheel widget stops controlling the device when the screensaver opens over it.**
-  Upstream's widgets went on sending commands behind the screensaver until the finger was lifted.
-- A button mapped to an IR command sends a short press when it is released and repeats only while held (upstream
-  0.88.0, see their entry).
-
-### Fixed
-
-- **Installing an update keeps your settings on firmware 2.15.0.** Since that firmware an install replaces the folder
-  with this UI's settings when the download brings a folder of its own, and ours did (the sounds and a font were in
-  it): installing v1.6.6 there puts Screensaver, User interface, Touch Slider, the dock chime, our options under Power
-  Saving and "Retry commands after wakeup" back to their defaults. The sounds and the font are inside the app now. Checked on a remote with
-  firmware 2.15.0, with a first install, a restart and an install over it.
-  - Going back to v1.6.6 or older on firmware 2.15.0 still resets the settings.
-- **Hidden messages can be typed again.** From v1.6.0 to v1.6.6 a tap on the text field made the on-screen keyboard
-  open and close about twice a second, and no text could be entered. The field now moves above the keyboard, and BACK
-  or HOME closes the keyboard before it leaves the page.
-- **The touch slider works in an activity for which no slider was set up** (upstream's 0.89.0): it changes, for
-  example, the volume of the activity's media player. It did nothing there.
-- Tiles no longer stay without a name and state when the remote answers slowly after a start (upstream's 0.89.0).
-- Upstream's fix for **a black screen that no button and no touch could leave**, after closing an entity screen
-  opened on top of another screen (their 0.86.0).
-- The "Join other" button at the end of the WiFi network list is fully shown again (their 0.85.1).
-
-### Limits
-
-- **What the new features need from the firmware is Unfolded Circle's matter.** Their docs name some: SVG icons are
-  supported from firmware 2.13.0, the toggle widget needs 2.15.0, and the colour wheel widget and the HOME button of a
-  web page a firmware that knows them. Web views need the firmware's web view library; without it "Web view" is not in
-  the Settings menu and no web view is offered. On an older firmware the rest of the UI works as before.
-- **Updates not tried with the new download:** one on firmware 2.12.0 to 2.14.0, which is expected to keep the settings as
-  every update did there (the maintainer's remote can't go back to an older firmware), and one from v1.6.6 itself on
-  firmware 2.15.0 (the installs there went from one new download to another).
-- **A web view left open under the screensaver** keeps running. A dialog of its page (an alert, a question, a login)
-  can then appear over the screensaver and take the buttons until it is answered. And if the on-screen keyboard was
-  up when the screensaver opened, OK and the d-pad pressed on the screensaver also reach the page.
-- **A web page request while the display is off**: the remote wakes the display for it, and a screensaver that shows
-  closes for the page as above. With "Suppress phantom wake-ups" on, the page does not count as activity: when its grace
-  window ends (Settings → Power Saving → Grace window after wake, 500 ms by default) the remote goes back to sleep,
-  and the screensaver may then open over the page again. So a page sent to a sleeping remote shows only that long.
-- **An open web page and the idle screensaver**: with "Idle screensaver" on, the screensaver opens over an open page
-  when the display dims, as over any other screen.
-- **The media player option `hide_volume_overlay`** (set by an integration) is now off whenever the integration's
-  options no longer carry it. Up to v1.6.6 an options update without it kept the last value.
-
-### Developer notes
-
 - **The bundle has no `config/` folder.** `POST /api/system/install/ui` of firmware 2.15.0 (Core API 0.62.0): "`./config`
   and `./data` of an installed custom UI are kept when the archive has none." With one it replaces the installed
   folder, where `config.ini` is. The 16 sounds are in `resources/sounds/`, the rain's katakana font and its licence in

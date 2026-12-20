@@ -23,7 +23,7 @@ git fetch upstream refs/tags/vX.Y.Z:refs/upstream-public/vX.Y.Z   # the upstream
 git diff --name-status refs/upstream-public/vX.Y.Z HEAD
 ```
 
-As of the 0.89 catch-up (v1.7.0, unreleased; upstream v0.89.0): 79 upstream files modified, 3 removed (`.github/dependabot.yml`,
+As of v1.7.0 (upstream v0.89.0): 79 upstream files modified, 3 removed (`.github/dependabot.yml`,
 `.github/workflows/openspec-version.yml`, the `CLAUDE.md` symlink), the rest of the tree is upstream's or ours. v1.6.3's
 Messages settings modified four of them for the first time (`src/ui/notification.{h,cpp}`,
 `src/qml/components/Notification.qml`, `src/qml/components/entities/Base.qml`). v1.6.4 modifies none for the first
@@ -570,8 +570,8 @@ Keep the conflict-surface table in sync with [CUSTOM_FILES.md](CUSTOM_FILES.md) 
 
 ## Known upstream base
 
-Current fork base: **upstream `v0.89.0`** (`ba36089`, the UI of firmware 2.15.0), merge commit `27abf10`, for v1.7.0
-(unreleased). Before it `v0.88.0` (`5340e1a`, the UI of firmware 2.14.0), merge commit `a18a9af`. The releases v1.6.0 to v1.6.6 are on upstream
+Current fork base: **upstream `v0.89.0`** (`ba36089`, the UI of firmware 2.15.0), merge commit `27abf10`, for v1.7.0.
+Before it `v0.88.0` (`5340e1a`, the UI of firmware 2.14.0), merge commit `a18a9af`. The releases v1.6.0 to v1.6.6 are on upstream
 `v0.84.0` (`781882a`, the UI of firmware 2.12.0), which was also the merge base of the v0.88.0 merge: upstream's
 history between the two is intact. Upstream tags are fetched into `refs/upstream-public/` (the `upstream` remote
 fetches branches only). Next upstream release bump requires walking through this doc end-to-end.

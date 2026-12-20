@@ -190,9 +190,9 @@ The fork's own texts (the Screensaver page and its entry in the Settings menu, t
 
 > ### ⚠ Read this before installing on a UC3
 >
-> **On firmware 2.15.0, installing v1.6.6 or older resets the settings you made in this UI** (Screensaver, User interface with Messages, Touch Slider, the dock chime, our options under Power Saving and "Retry commands after wakeup"), because that firmware replaces the folder they are in. Updating the remote's firmware with the UI installed keeps them. If you install v1.6.6 there, write your settings down first. From v1.7.0 (not released yet) an install keeps them.
+> **On firmware 2.15.0, installing v1.6.6 or older resets the settings you made in this UI** (Screensaver, User interface with Messages, Touch Slider, the dock chime, our options under Power Saving and "Retry commands after wakeup"), because that firmware replaces the folder they are in. Updating the remote's firmware with the UI installed keeps them. v1.7.0 keeps them. If you install an older version there, write your settings down first.
 >
-> **Tested only on the maintainer's UC Remote 3, currently on firmware 2.15.0** (earlier releases soak-tested across 2.9.1 → 2.12.0). **v1.6.0 and later need firmware 2.12.0 or newer**: v1.6.0 to v1.6.6 are Unfolded Circle's 2.12.0 UI with our mods, and the release names that minimum, so the remote refuses the install on older firmware. **Check your firmware first:** a refused attempt also switches off the custom UI you had, and switching it back on is refused too (seen on firmware 2.12.0 with a test build). Installing v1.5.5 again, which sets no minimum that the remote checks, should bring it back (not tested). Other firmware versions and hardware revisions are **not** validated. Unfolded Circle's build and install steps also cover the Remote Two, and the code keeps its Remote Two support, but only a Remote 3 is tested here. If the custom UI fails to start on your device, the stock Qt UI is always available as a fallback — run:
+> **Tested only on the maintainer's UC Remote 3, currently on firmware 2.15.0** (earlier releases soak-tested across 2.9.1 → 2.12.0). **v1.6.0 and later need firmware 2.12.0 or newer**: v1.6.0 to v1.6.6 are Unfolded Circle's 2.12.0 UI with our mods, v1.7.0 is their 2.15.0 UI, and each release names that minimum, so the remote refuses the install on older firmware. **Check your firmware first:** a refused attempt also switches off the custom UI you had, and switching it back on is refused too (seen on firmware 2.12.0 with a test build). Installing v1.5.5 again, which sets no minimum that the remote checks, should bring it back (not tested). Other firmware versions and hardware revisions are **not** validated. Unfolded Circle's build and install steps also cover the Remote Two, and the code keeps its Remote Two support, but only a Remote 3 is tested here. If the custom UI fails to start on your device, the stock Qt UI is always available as a fallback — run:
 >
 > ```bash
 > curl -X PUT "http://${UC3_HOST}/api/system/install/ui?enable=false" \
@@ -208,16 +208,16 @@ Quick version for anyone who's already set up. v1.6.0 and later need firmware 2.
 
 ```bash
 # 1. Download the release tarball, its signature and the checksums
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.6/remote-ui-v1.6.6-UCR3-static.tar.gz
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.6/remote-ui-v1.6.6-UCR3-static.tar.gz.asc
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.6.6/remote-ui.hash
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.0/remote-ui-v1.7.0-UCR3-static.tar.gz
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.0/remote-ui-v1.7.0-UCR3-static.tar.gz.asc
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.0/remote-ui.hash
 
 # 2. Verify integrity (SHA256 + GPG signature, see docs/RELEASE_SIGNING.md)
-./scripts/verify-release.sh remote-ui-v1.6.6-UCR3-static.tar.gz remote-ui.hash remote-ui-v1.6.6-UCR3-static.tar.gz.asc
+./scripts/verify-release.sh remote-ui-v1.7.0-UCR3-static.tar.gz remote-ui.hash remote-ui-v1.7.0-UCR3-static.tar.gz.asc
 
 # 3. Install on your device (replace with your UC3 host and web-configurator PIN)
 curl --location "http://${UC3_HOST}/api/system/install/ui?void_warranty=yes" \
-    --form "file=@remote-ui-v1.6.6-UCR3-static.tar.gz" \
+    --form "file=@remote-ui-v1.7.0-UCR3-static.tar.gz" \
     -u "web-configurator:${UC3_PIN}"
 ```
 
@@ -285,9 +285,9 @@ All tagged releases (`v1.2.2+`) ship with a SHA256 hash file; current releases a
 ```bash
 # Verify a download (from a checkout of this repository: the script reads docs/release-pubkey.asc)
 ./scripts/verify-release.sh \
-    remote-ui-v1.6.6-UCR3-static.tar.gz \
+    remote-ui-v1.7.0-UCR3-static.tar.gz \
     remote-ui.hash \
-    remote-ui-v1.6.6-UCR3-static.tar.gz.asc
+    remote-ui-v1.7.0-UCR3-static.tar.gz.asc
 ```
 
 The script checks the hash, and that the signature was made by the project's release key (`8A6F 881E 750D 0CE1 D22A  D58B 3172 A28D ABF0 7621`). It needs `gpg` and `gpgv` and leaves your own keyring alone. A missing signature fails the check; Development Builds (`latest`) are not signed, so check those with `--checksum-only`.
@@ -298,7 +298,7 @@ Key details + rotation procedure: [`docs/RELEASE_SIGNING.md`](docs/RELEASE_SIGNI
 
 ## Upstream relationship
 
-This is a **fork** of [`unfoldedcircle/remote-ui`](https://github.com/unfoldedcircle/remote-ui), tracked via the `upstream` git remote. All custom work lives on `main`; upstream releases are merged manually per the playbook in [`docs/UPSTREAM_MERGE.md`](docs/UPSTREAM_MERGE.md). Current fork base: **`v0.89.0`**, the UI of firmware 2.15.0, merged after v1.6.6 (`v0.88.0` first; ordinary merges, not yet released). The releases v1.6.0 to v1.6.6 are built on `v0.84.0`, the UI of firmware 2.12.0, merged in v1.6.0 (upstream had rewritten its history, so that merge needed a one-off graft; the playbook has the steps).
+This is a **fork** of [`unfoldedcircle/remote-ui`](https://github.com/unfoldedcircle/remote-ui), tracked via the `upstream` git remote. All custom work lives on `main`; upstream releases are merged manually per the playbook in [`docs/UPSTREAM_MERGE.md`](docs/UPSTREAM_MERGE.md). Current fork base: **`v0.89.0`**, the UI of firmware 2.15.0, merged for v1.7.0 (`v0.88.0` first; ordinary merges). The releases v1.6.0 to v1.6.6 are built on `v0.84.0`, the UI of firmware 2.12.0, merged in v1.6.0 (upstream had rewritten its history, so that merge needed a one-off graft; the playbook has the steps).
 
 Because upstream's code is merged with its history, upstream's developers and bots (and the co-authoring AI, see below) show up in this repository's contributors graph next to the maintainer.
 
@@ -374,6 +374,8 @@ Custom modifications should follow the mod pattern documented in [`STYLE_GUIDE.m
 ## Version history
 
 [`CHANGELOG.md`](CHANGELOG.md) has the full notes of every release: the fork's releases first, then upstream Unfolded Circle's. The entries below are short summaries.
+
+**v1.7.0** (2026-12-20) — **An update keeps your settings on firmware 2.15.0**, **Unfolded Circle's UI 0.89.0**, **Buttons pass through**, **Close on wake: Lifted**, and **Hidden messages can be typed again**. Since firmware 2.15.0 an install of v1.6.6 or older resets this UI's settings; from v1.7.0 on it keeps them. The newer base brings web views, page backgrounds, number entities, slider, number, toggle and colour wheel widgets, on-screen buttons that repeat while held, and three new rows under User interface. With "Buttons pass through" (off by default) one press closes the screensaver and also does its job on the screen behind it; Power, Back and Home have their own switches. With "Close on wake" on Lifted, the screensaver stays when the remote wakes and closes when you lift it off its dock. From v1.6.0 to v1.6.6 the keyboard kept opening and closing on the Hidden messages field. Checked on the maintainer's Remote 3 on firmware 2.14.0 and 2.15.0; the CHANGELOG lists what was not tried there, the new widgets among it, and the limits.
 
 **v1.6.6** (2026-12-06) — **With Auto-rotate on, the Matrix screensaver opens rotating**, **Stream spawn works**, **the WiFi icon shows the signal strength**, and **a tap that wakes the remote no longer closes the screensaver**. The direction "Remember direction" has stored is used at the opening only while Auto-rotate is off. Rotation speed and Trail bend now apply every value; the defaults are 30 % and 13 %, and the first start corrects stored values once so that the rain looks as it did. A tap throws short streams out of the tapped spot ("Stream spawn", on by default; switch it off under Tap effects for the old look). The WiFi icon lights one to three arcs for the signal, in the status bar, on the device screens and in the list of networks. WiFi diagnostics' "Reset counters" resets the drop counter and the signal history only. With "Close on wake" on Always, and on Undocked off the charger, a tap on a dimmed screensaver is an ordinary tap: with "Double-tap to close" on, the second quick tap closes it. A tap on a screen that is fully off still closes it there. Checked on the maintainer's Remote 3 on firmware 2.13.1 and 2.14.0; the CHANGELOG has the limits.
 

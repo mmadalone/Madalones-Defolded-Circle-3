@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:274dae78-85e7-45b4-9c78-55d3ed1af4db",
+  "serialNumber": "urn:uuid:c1d8e0b4-5f3a-4c69-9a27-7be0f4d21a96",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T22:40:00Z",
+    "timestamp": "2026-12-20T14:30:00Z",
     "tools": [
       {
         "vendor": "madalone",
@@ -24,11 +24,11 @@
       }
     ],
     "component": {
-      "bom-ref": "pkg:github/mmadalone/madalones-defolded-circle-3@v1.6.6",
+      "bom-ref": "pkg:github/mmadalone/madalones-defolded-circle-3@v1.7.0",
       "type": "application",
       "group": "madalone",
       "name": "remote-ui",
-      "version": "1.6.6",
+      "version": "1.7.0",
       "description": "Custom screensaver firmware fork of unfoldedcircle/remote-ui for the UC Remote 3 (ARM64, Qt 5.15, GPL-3.0-or-later).",
       "licenses": [
         {
@@ -37,7 +37,7 @@
           }
         }
       ],
-      "purl": "pkg:github/mmadalone/madalones-defolded-circle-3@v1.6.6",
+      "purl": "pkg:github/mmadalone/madalones-defolded-circle-3@v1.7.0",
       "externalReferences": [
         {
           "type": "vcs",
@@ -191,7 +191,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:github/mmadalone/madalones-defolded-circle-3@v1.6.6",
+      "ref": "pkg:github/mmadalone/madalones-defolded-circle-3@v1.7.0",
       "dependsOn": [
         "pkg:generic/qt-static@5.15.19",
         "pkg:generic/freetype@bundled",
