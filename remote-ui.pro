@@ -79,7 +79,7 @@ REMOTE_VERSION = $$replace(GIT_VERSION, v, "")
 # The build directory is in the include path of the generated Makefile.
 
 # Custom firmware version — keep in sync with deploy/release.json
-VERSION = 1.7.0
+VERSION = 1.7.1
 
 # build timestamp
 BUILDDATE=$$system(date +"%Y-%m-%dT%H:%M:%S")

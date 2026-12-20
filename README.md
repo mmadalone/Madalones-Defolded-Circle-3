@@ -208,16 +208,16 @@ Quick version for anyone who's already set up. v1.6.0 and later need firmware 2.
 
 ```bash
 # 1. Download the release tarball, its signature and the checksums
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.0/remote-ui-v1.7.0-UCR3-static.tar.gz
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.0/remote-ui-v1.7.0-UCR3-static.tar.gz.asc
-curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.0/remote-ui.hash
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.1/remote-ui-v1.7.1-UCR3-static.tar.gz
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.1/remote-ui-v1.7.1-UCR3-static.tar.gz.asc
+curl -L -O https://github.com/mmadalone/Madalones-Defolded-Circle-3/releases/download/v1.7.1/remote-ui.hash
 
 # 2. Verify integrity (SHA256 + GPG signature, see docs/RELEASE_SIGNING.md)
-./scripts/verify-release.sh remote-ui-v1.7.0-UCR3-static.tar.gz remote-ui.hash remote-ui-v1.7.0-UCR3-static.tar.gz.asc
+./scripts/verify-release.sh remote-ui-v1.7.1-UCR3-static.tar.gz remote-ui.hash remote-ui-v1.7.1-UCR3-static.tar.gz.asc
 
 # 3. Install on your device (replace with your UC3 host and web-configurator PIN)
 curl --location "http://${UC3_HOST}/api/system/install/ui?void_warranty=yes" \
-    --form "file=@remote-ui-v1.7.0-UCR3-static.tar.gz" \
+    --form "file=@remote-ui-v1.7.1-UCR3-static.tar.gz" \
     -u "web-configurator:${UC3_PIN}"
 ```
 
@@ -285,9 +285,9 @@ All tagged releases (`v1.2.2+`) ship with a SHA256 hash file; current releases a
 ```bash
 # Verify a download (from a checkout of this repository: the script reads docs/release-pubkey.asc)
 ./scripts/verify-release.sh \
-    remote-ui-v1.7.0-UCR3-static.tar.gz \
+    remote-ui-v1.7.1-UCR3-static.tar.gz \
     remote-ui.hash \
-    remote-ui-v1.7.0-UCR3-static.tar.gz.asc
+    remote-ui-v1.7.1-UCR3-static.tar.gz.asc
 ```
 
 The script checks the hash, and that the signature was made by the project's release key (`8A6F 881E 750D 0CE1 D22A  D58B 3172 A28D ABF0 7621`). It needs `gpg` and `gpgv` and leaves your own keyring alone. A missing signature fails the check; Development Builds (`latest`) are not signed, so check those with `--checksum-only`.
@@ -374,6 +374,8 @@ Custom modifications should follow the mod pattern documented in [`STYLE_GUIDE.m
 ## Version history
 
 [`CHANGELOG.md`](CHANGELOG.md) has the full notes of every release: the fork's releases first, then upstream Unfolded Circle's. The entries below are short summaries.
+
+**v1.7.1** (2026-12-20) — **The Voice button keeps your voice profile inside activities**, and **Touchbar speed works without DPAD interactive**. In an activity without a voice assistant of its own, the Voice button used the assistant chosen in Settings → Voice Control but not its profile, so Home Assistant answered with its preferred assistant (a fault in Unfolded Circle's UI as well). On the Matrix screensaver, the touch slider changes the rain's speed whatever DPAD interactive is set to; its switch is now directly below Animation speed. If you have DPAD interactive off, it starts off after the update: switch it on once. Checked on the maintainer's Remote 3 on firmware 2.15.0.
 
 **v1.7.0** (2026-12-20) — **An update keeps your settings on firmware 2.15.0**, **Unfolded Circle's UI 0.89.0**, **Buttons pass through**, **Close on wake: Lifted**, and **Hidden messages can be typed again**. Since firmware 2.15.0 an install of v1.6.6 or older resets this UI's settings; from v1.7.0 on it keeps them. The newer base brings web views, page backgrounds, number entities, slider, number, toggle and colour wheel widgets, on-screen buttons that repeat while held, and three new rows under User interface. With "Buttons pass through" (off by default) one press closes the screensaver and also does its job on the screen behind it; Power, Back and Home have their own switches. With "Close on wake" on Lifted, the screensaver stays when the remote wakes and closes when you lift it off its dock. From v1.6.0 to v1.6.6 the keyboard kept opening and closing on the Hidden messages field. Checked on the maintainer's Remote 3 on firmware 2.14.0 and 2.15.0; the CHANGELOG lists what was not tried there, the new widgets among it, and the limits.
 

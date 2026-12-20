@@ -3835,7 +3835,7 @@ screensaver opened under it; in the simulator two more commands each. Both end t
 
 ---
 
-## 2026-12-20 Session 2: Touchbar speed without DPAD interactive (v1.7.1, unreleased)
+## 2026-12-20 Session 2: Touchbar speed without DPAD interactive (v1.7.1)
 
 **Status:** on the owner's remote as test build `1.7.0-touchbar1` since 2026-12-20, his OK the same day ("works"). Records:
 `logs/v1.7.1/`.

@@ -11,10 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases below this point are from the custom-screensaver fork maintained by [@mmadalone](https://github.com/mmadalone), not from upstream Unfolded Circle. Upstream `unfoldedcircle/remote-ui` release history continues further down starting at `v0.89.0`.
 
-## Unreleased
+## v1.7.1 — 2026-12-20 — the Voice button keeps your voice profile inside activities; Touchbar speed works without DPAD interactive
 
-Checked in the tests and on the maintainer's Remote 3 with test builds (firmware 2.15.0); the settings page also in the
-desktop simulator.
+Needs firmware 2.12.0 or newer, like v1.7.0. Checked in the tests and on the maintainer's Remote 3 with test builds
+1.7.0-touchbar1 and 1.7.0-assist1 (firmware 2.15.0); the settings page also in the desktop simulator.
 
 ### Fixed
 
