@@ -72,7 +72,7 @@ The captures of the Glitch effect, Direction change, Chaos events (1) and (2), T
 | Auto-rotate | Depth glow | Color layers |
 |:-----------:|:----------:|:------------:|
 | ![Auto-rotate with its rows](docs/screenshots/matrix-auto-rotate.png) | ![Depth glow with Min size](docs/screenshots/matrix-depth-glow.png) | ![Color layers with its rows](docs/screenshots/matrix-color-layers.png) |
-| Trail length, Trail fade, then Auto-rotate turned on: Rotation speed (50 %) and Trail bend (50 %) | Invert trail, Head glow, Glow fade, then Depth glow turned on: Min size with its help, and Rain layers | The end of Min size, Rain layers (off), then Color layers turned on: Intensity and Overlay mode (off), each with its help |
+| Trail length, Trail fade, then Auto-rotate turned on: Rotation speed (30 %) and Trail bend (13 %), their defaults | Invert trail, Head glow, Glow fade, then Depth glow turned on: Min size with its help, and Rain layers | The end of Min size, Rain layers (off), then Color layers turned on: Intensity and Overlay mode (off), each with its help |
 
 | Glitch effect | Direction change | Chaos events (1) |
 |:-------------:|:----------------:|:----------------:|
@@ -99,7 +99,7 @@ The captures of the Glitch effect, Direction change, Chaos events (1) and (2), T
 | Behavior on Matrix (defaults) | Touch directions | Idle and docked rearm |
 |:-----------------------------:|:----------------:|:---------------------:|
 | ![Behavior rows](docs/screenshots/common-toggles.png) | ![Touch directions rows](docs/screenshots/matrix-settings-07.png) | ![Idle and rearm rows](docs/screenshots/general-behavior-2.png) |
-| Close on wake (Never), Buttons pass through (off) with its help, DPAD interactive with Remember direction | Close on wake (Never), DPAD interactive (off), Touch directions turned on with its help, Remember direction, Swipe speed | Idle screensaver (off), Run after dismissal while docked (60 s) with its help, Atlas profiling overlay (off, Matrix only) with its help |
+| Close on wake (Never), Buttons pass through (off) with its help, DPAD interactive with Remember direction | The end of the help of Buttons pass through, DPAD interactive (off), Touch directions turned on with its help, Remember direction, Swipe speed, Idle screensaver (off) | Idle screensaver (off), Run after dismissal while docked (60 s) with its help, Atlas profiling overlay (off, Matrix only) with its help |
 
 | Idle screensaver turned on |
 |:--------------------------:|
@@ -108,12 +108,15 @@ The captures of the Glitch effect, Direction change, Chaos events (1) and (2), T
 
 #### Close on wake
 
-| Never (default) | Undocked | Always |
-|:---------------:|:--------:|:------:|
-| ![Close on wake set to Never](docs/screenshots/close-on-wake-never.png) | ![Close on wake set to Undocked](docs/screenshots/close-on-wake-undocked.png) | ![Close on wake set to Always](docs/screenshots/close-on-wake-always.png) |
-| "Stays until you close it." | "Stays on the dock. Closes soon after you lift the remote, or when it wakes off the dock." | "Closes whenever the remote wakes or leaves the dock." |
+| Never (default) | Lifted |
+|:---------------:|:------:|
+| ![Close on wake set to Never](docs/screenshots/close-on-wake-never.png) | ![Close on wake set to Lifted](docs/screenshots/close-on-wake-lifted.png) |
+| "Stays until you close it." | "Stays when the remote wakes, on or off the dock. Closes soon after you lift it off the dock." |
+| **Undocked** | **Always** |
+| ![Close on wake set to Undocked](docs/screenshots/close-on-wake-undocked.png) | ![Close on wake set to Always](docs/screenshots/close-on-wake-always.png) |
+| "Stays on the dock. Closes soon after you lift the remote, or when it wakes off the dock." | "Closes whenever the remote wakes or leaves the dock." |
 
-The three captures are from the Minimal theme's page: the help line under Close on wake changes with the choice. With Undocked and Always (and Lifted, v1.7.0, not pictured) the Undock delay slider (v1.6.5) comes next, then Idle screensaver, with Run after dismissal while docked below the capture (its first line shows under Always); with Never, Idle screensaver and Run after dismissal while docked follow Close on wake. The DPAD interactive and Touch directions rows are missing, as on every theme but Matrix.
+The four captures are from the Minimal theme's page: the help line under Close on wake changes with the choice. With Lifted, Undocked and Always the Undock delay slider (v1.6.5) comes next, then Buttons pass through (v1.7.0); with Never, Buttons pass through follows Close on wake, then Idle screensaver. The DPAD interactive and Touch directions rows are missing, as on every theme but Matrix.
 
 #### Starfield
 
@@ -134,7 +137,7 @@ The three captures are from the Minimal theme's page: the help line under Close 
 | Shutdown hands |
 |:--------------:|
 | ![Analog rows](docs/screenshots/analog-settings.png) |
-| Shutdown hands with its help (All three hands chosen, or Minute + hour only), then Double-tap to close and Close on wake (Never) |
+| Text size, then Shutdown hands with its help (All three hands chosen, or Minute + hour only), then Double-tap to close |
 
 #### TV Static
 

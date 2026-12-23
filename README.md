@@ -57,11 +57,13 @@ The screensaver replaces Unfolded Circle's analog charging clock. Its settings a
 
 - With "Buttons pass through" on (v1.7.0, off by default), a button closes the screensaver as you press it and also does its job on the screen behind: the home screen or the screen of an activity, a device or a web page. Over a dialog, a menu or a settings page it only closes the screensaver. Power, Back and Home need their own switch on too, and on Matrix with "DPAD interactive" on the steering buttons keep steering. Such a button can also move a blind or a garage door there.
 
-**Close on wake** (v1.6.4; up to v1.6.3 an on/off switch) has four choices, each with its own help line (the pictures show v1.6.5, before Lifted):
+**Close on wake** (v1.6.4; up to v1.6.3 an on/off switch) has four choices, each with its own help line:
 
-| Never (the default) | Undocked | Always |
-|:-------------------:|:--------:|:------:|
-| ![Close on wake set to Never, with its help line, then Idle screensaver and Run after dismissal while docked](docs/screenshots/close-on-wake-never.png) | ![Close on wake set to Undocked, with its help line, then the Undock delay slider](docs/screenshots/close-on-wake-undocked.png) | ![Close on wake set to Always, with its help line, then the Undock delay slider](docs/screenshots/close-on-wake-always.png) |
+| Never (the default) | Lifted |
+|:-------------------:|:------:|
+| ![Close on wake set to Never, with its help line, then Buttons pass through and Idle screensaver](docs/screenshots/close-on-wake-never.png) | ![Close on wake set to Lifted, with its help line, then the Undock delay slider](docs/screenshots/close-on-wake-lifted.png) |
+| **Undocked** | **Always** |
+| ![Close on wake set to Undocked, with its help line, then the Undock delay slider](docs/screenshots/close-on-wake-undocked.png) | ![Close on wake set to Always, with its help line, then the Undock delay slider and Buttons pass through](docs/screenshots/close-on-wake-always.png) |
 
 - **Never** — "Stays until you close it." Neither a wake nor lifting the remote off the dock closes it.
 - **Lifted** (v1.7.0) — "Stays when the remote wakes, on or off the dock. Closes soon after you lift it off the dock." No wake closes it, so an idle screensaver stays when you pick the remote up. Losing the charger closes it, as with Undocked (see "The lift delay" and "Qi pads" below). The tap that wakes a dark remote doesn't reach the screensaver, so closing it takes another. v1.6.4 to v1.6.6 read Lifted as Undocked.
@@ -168,7 +170,7 @@ On **Settings → User interface**:
 
 | Show volume overlay | The media-button switches |
 |:--:|:--:|
-| ![Zoom media image, Coverflow in media browser, Show volume overlay and Show shuffle button](docs/screenshots/user-interface-volume-overlay.png) | ![Show repeat button, Show media browser button and Show source picker button, then the Messages heading](docs/screenshots/user-interface-media-buttons.png) |
+| ![Shrink paused artwork, Dim icons when off, Show volume overlay and Show shuffle button](docs/screenshots/user-interface-volume-overlay.png) | ![Show repeat button, Show media browser button and Show source picker button, then the Messages heading](docs/screenshots/user-interface-media-buttons.png) |
 
 | Messages, with Show error pop-ups off | Show offline banners and Other banner duration | The error banner on the main screen |
 |:--:|:--:|:--:|
